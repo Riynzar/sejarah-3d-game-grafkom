@@ -1,0 +1,21 @@
+/** Palet era 1945 yang dipakai bersama oleh properti low-poly matte. */
+export const PALETTE = {
+  teak: '#7A5236',
+  teakDark: '#5A3A26',
+  teakLight: '#9A6B45',
+  bamboo: '#B8A060',
+  bambooDark: '#8E7A44',
+  brick: '#9A4B36',
+  plaster: '#E3D6BE',
+  cloth: '#8C7F6A',
+  oldMetal: '#5E5A52',
+  brass: '#B88A44',
+  paper: '#EFE6D2',
+  leaf: '#4E6B3A',
+  leafDark: '#3C5530',
+  roofTile: '#8A4A34',
+  khaki: '#8A8158',
+  petaGreen: '#5E6B45',
+  white: '#ECE6DA',
+  black: '#2A2522',
+} as const;

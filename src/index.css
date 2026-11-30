@@ -1,0 +1,82 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-parchment text-ink font-ui antialiased;
+    margin: 0;
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  ::selection {
+    background: rgba(184, 138, 68, 0.3);
+  }
+}
+
+@layer components {
+  /* Panel kartu bergaya toy-archive */
+  .archive-panel {
+    @apply bg-paper border-2 border-sepialine border-b-4 rounded-2xl shadow-archive;
+  }
+  /* Lembar arsip bacaan sejarah asli dengan border ganda sepia */
+  .archive-sheet {
+    @apply bg-paper rounded-2xl;
+    border: 3px double #c8b8a2;
+    box-shadow: 0 0 0 6px #faf6ee, 0 0 0 7px #c8b8a2, 0 24px 48px -24px rgba(43, 33, 26, 0.45);
+  }
+  /* Tombol game chunky tactile */
+  .btn-chunky {
+    @apply inline-flex items-center justify-center gap-2 rounded-2xl bg-maroon px-6 py-3 font-ui text-sm font-extrabold tracking-wide text-paper
+      border-2 border-maroon-dark border-b-[5px] shadow-archive transition-all
+      hover:bg-[#9C2B2B] active:translate-y-0.5 active:border-b-2
+      focus:outline-none focus-visible:ring-2 focus-visible:ring-brass disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-maroon px-4 py-2.5 font-ui text-sm font-bold text-paper
+      border-2 border-maroon-dark border-b-4 transition-all hover:bg-[#9C2B2B] active:translate-y-0.5 active:border-b-2
+      focus:outline-none focus-visible:ring-2 focus-visible:ring-brass disabled:opacity-50;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-cream px-4 py-2.5 font-ui text-sm font-bold text-ink
+      border-2 border-sepialine border-b-4 transition-all hover:bg-[#E2D7C4] active:translate-y-0.5 active:border-b-2
+      focus:outline-none focus-visible:ring-2 focus-visible:ring-brass disabled:opacity-50;
+  }
+  .btn-round {
+    @apply inline-flex h-11 w-11 items-center justify-center rounded-full bg-paper/95 text-ink
+      border-2 border-sepialine border-b-4 shadow-archive backdrop-blur-sm transition-all
+      hover:bg-cream active:translate-y-0.5 active:border-b-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-brass;
+  }
+  .btn-icon {
+    @apply inline-flex h-10 w-10 items-center justify-center rounded-xl bg-paper/95 text-ink
+      border-2 border-sepialine border-b-4 shadow-archive transition-all
+      hover:bg-cream active:translate-y-0.5 active:border-b-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-brass;
+  }
+  .kbd {
+    @apply inline-flex min-w-[2rem] items-center justify-center rounded-lg border-2 border-sepialine border-b-[3px] bg-paper px-2 py-0.5
+      font-ui text-xs font-extrabold text-ink shadow-sm;
+  }
+  .eyebrow {
+    @apply font-ui text-[11px] font-bold uppercase tracking-[0.16em] text-brass-dark;
+  }
+  .paper-texture {
+    background-color: #f4efe6;
+    background-image: radial-gradient(rgba(92, 75, 62, 0.06) 1px, transparent 1px),
+      radial-gradient(rgba(92, 75, 62, 0.04) 1px, transparent 1px);
+    background-size: 22px 22px, 37px 37px;
+    background-position: 0 0, 11px 17px;
+  }
+}
+
+.npc-label {
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+  transform: translate(-50%, -100%);
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
