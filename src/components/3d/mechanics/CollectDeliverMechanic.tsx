@@ -6,7 +6,7 @@ import { sfx } from '../../../audio/sfx';
 import { consumeAction } from '../../../store/inputState';
 import { dampAngle, dist2D, headingOf, resolveCollisions, runtime } from '../../../store/runtime';
 import { useGameStore } from '../../../store/useGameStore';
-import { WorldLabel } from '../WorldLabels';
+import { WorldLabel } from '../world/WorldLabels';
 import { Matte } from '../props/Matte';
 import { INTERACT_RADIUS, mechanicRunning } from './common';
 
@@ -71,10 +71,13 @@ export function CollectDeliverMechanic({ config, room }: { config: CollectDelive
 
   const syncHud = (nextCollected: string[], nextArrival: typeof arrivalRef.current) => {
     const store = useGameStore.getState();
-    const labels = nextCollected.map((id) => config.items.find((it) => it.id === id)?.label ?? id);
+    const labels = nextCollected.map((id) => {
+      const it = config.items.find((x) => x.id === id);
+      return { id, label: it?.label ?? id, icon: it?.icon ?? '📜' };
+    });
     if (config.arrival && nextArrival === 'greeted') {
       const arrivalName = npcNameById.get(config.arrival.npcId) ?? 'Utusan';
-      labels.push(`Jaminan ${arrivalName}`);
+      labels.push({ id: 'jaminan', label: `Jaminan ${arrivalName}`, icon: '🤝' });
     }
     store.setCarrying(labels);
     const doneSteps = nextCollected.length + (config.arrival && nextArrival === 'greeted' ? 1 : 0);
@@ -155,6 +158,7 @@ export function CollectDeliverMechanic({ config, room }: { config: CollectDelive
             collectedRef.current = next;
             setCollected(next);
             syncHud(next, arrivalRef.current);
+            store.addMistake();
             store.showToast(`Terkena ${config.hazards!.label.toLowerCase()}! Satu poin terjatuh.`, 'danger');
           } else {
             store.showToast(`Hindari ${config.hazards!.label.toLowerCase()}!`, 'danger');
@@ -219,7 +223,7 @@ export function CollectDeliverMechanic({ config, room }: { config: CollectDelive
             collectedRef.current = next;
             setCollected(next);
             sfx.pickup();
-            store.showToast(`Diperoleh: ${item.label}`, 'success');
+            announcePickup(item);
             syncHud(next, arrivalRef.current);
             if (next.length === config.items.length && config.arrival) {
               triggerArrival();
@@ -239,7 +243,7 @@ export function CollectDeliverMechanic({ config, room }: { config: CollectDelive
                 collectedRef.current = next;
                 setCollected(next);
                 sfx.pickup();
-                store.showToast(`Diperoleh: ${item.label}`, 'success');
+                announcePickup(item);
                 syncHud(next, arrivalRef.current);
                 if (next.length === config.items.length && config.arrival) {
                   triggerArrival();
@@ -300,6 +304,13 @@ export function CollectDeliverMechanic({ config, room }: { config: CollectDelive
       store.clearRoom();
     }
   });
+
+  /** Tampilkan dialog/close-up item bila ada; kalau tidak, cukup pesan singkat. */
+  function announcePickup(item: CollectDeliverConfig['items'][number]) {
+    const store = useGameStore.getState();
+    if (item.dialog?.length || item.closeup) store.openTalk(item.dialog ?? [], item.closeup);
+    else store.showToast(item.note ?? `Diperoleh: ${item.label}`, 'success');
+  }
 
   function triggerArrival() {
     if (!config.arrival) return;

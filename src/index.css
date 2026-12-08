@@ -80,3 +80,42 @@
   transform: translate(-50%, -100%);
   font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
 }
+
+/* ------------------------------------------------------------------ */
+/* Cerita v2: transisi, kartu tempat, cutscene                         */
+/* ------------------------------------------------------------------ */
+@keyframes story-fade-in { from { opacity: 0 } to { opacity: 1 } }
+@keyframes story-rise { from { opacity: 0; transform: translateY(18px) } to { opacity: 1; transform: none } }
+@keyframes story-zoom-page { 0% { transform: scale(0.6) rotate(-4deg); opacity: 0 } 60% { transform: scale(1.04) rotate(0) ; opacity: 1 } 100% { transform: scale(1) } }
+@keyframes story-swirl { from { transform: rotate(0deg) scale(1) } to { transform: rotate(540deg) scale(1.6) } }
+@keyframes story-bar { 0%,100% { transform: scaleY(0.25) } 50% { transform: scaleY(1) } }
+@keyframes story-lamp { 0% { background: #2a2620; box-shadow: none } 100% { background: #ffd98a; box-shadow: 0 0 22px 8px rgba(255, 200, 110, 0.55) } }
+@keyframes story-hand { from { transform: rotate(-150deg) } to { transform: rotate(0deg) } }
+@keyframes story-draw { from { stroke-dashoffset: 420 } to { stroke-dashoffset: 0 } }
+@keyframes story-split-l { from { transform: translateX(0) } to { transform: translateX(-100%) } }
+@keyframes story-sunset { 0% { background-position: 0% 0% } 100% { background-position: 0% 100% } }
+@keyframes story-door-close { 0% { transform: scaleX(0) } 45%,55% { transform: scaleX(1) } 100% { transform: scaleX(0) } }
+@keyframes story-dawn { 0% { background-position: 0% 0% } 100% { background-position: 0% 100% } }
+@keyframes story-flash { 0%,100% { opacity: 0 } 8% { opacity: 1 } 30% { opacity: 0 } }
+@keyframes story-stamp { 0% { transform: scale(2.4) rotate(-14deg); opacity: 0 } 70% { transform: scale(0.95) rotate(-6deg); opacity: 1 } 100% { transform: scale(1) rotate(-6deg); opacity: 1 } }
+@keyframes story-pin { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-5px) } }
+
+.story-fade-in { animation: story-fade-in 450ms ease-out both }
+.story-rise { animation: story-rise 520ms cubic-bezier(.2,.8,.2,1) both }
+.story-zoom-page { animation: story-zoom-page 700ms cubic-bezier(.2,.8,.2,1) both }
+.story-swirl { animation: story-swirl 3.2s cubic-bezier(.5,0,.3,1) both }
+.story-bar { animation: story-bar 700ms ease-in-out infinite; transform-origin: bottom }
+.story-lamp { animation: story-lamp 380ms ease-out both }
+.story-hand { animation: story-hand 2.4s cubic-bezier(.4,0,.2,1) both; transform-origin: 50% 100% }
+.story-draw { stroke-dasharray: 420; animation: story-draw 2.6s ease-in-out both }
+.story-split-l { animation: story-split-l 2.6s 0.6s cubic-bezier(.6,0,.3,1) both }
+.story-sunset { background: linear-gradient(to bottom, #f0a35c 0%, #d9653b 30%, #6d3b5d 55%, #1f2846 80%, #0f1428 100%); background-size: 100% 300%; animation: story-sunset 3s ease-in-out both }
+.story-dawn { background: linear-gradient(to top, #f6d778 0%, #e59a5b 25%, #6b5b8e 55%, #1b2238 80%, #0b0f1d 100%); background-size: 100% 300%; background-position: 0% 0%; animation: story-dawn 3s ease-in-out reverse both }
+.story-door { animation: story-door-close 3s ease-in-out both }
+.story-flash { animation: story-flash 2.6s ease-out both }
+.story-stamp { animation: story-stamp 520ms 300ms cubic-bezier(.2,.8,.2,1) both }
+.story-pin { animation: story-pin 1.2s ease-in-out infinite }
+.story-sepia-text { font-family: 'Courier New', ui-monospace, monospace; letter-spacing: 0.02em }
+
+@keyframes latar-kenburns { from { transform: scale(1.02) translate(0, 0) } to { transform: scale(1.14) translate(-1.5%, -1%) } }
+.latar-kenburns { animation: latar-kenburns 12s ease-out both; transform-origin: 50% 45% }

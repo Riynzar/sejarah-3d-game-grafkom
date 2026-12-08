@@ -3,6 +3,7 @@
  * Non-reaktif: dibaca setiap frame oleh PlayerController dan modul mekanik.
  */
 import { isGamePaused, useGameStore } from './useGameStore';
+import { runtime } from './runtime';
 
 export const input = {
   /** Arah keyboard (-1..1). */
@@ -25,6 +26,17 @@ export function isActionHeld() {
 
 /** True satu kali untuk setiap penekanan tombol aksi. */
 export function consumeAction() {
+  // Saat pemain di dekat benda lihat, tombol aksi dipakai untuk melihat benda itu
+  if (runtime.inspectNear) return false;
+  if (input.actionQueued > 0) {
+    input.actionQueued = 0;
+    return true;
+  }
+  return false;
+}
+
+/** Tombol aksi untuk melihat benda (dipakai InspectablesLayer). */
+export function consumeInspectAction() {
   if (input.actionQueued > 0) {
     input.actionQueued = 0;
     return true;

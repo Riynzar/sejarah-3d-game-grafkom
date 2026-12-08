@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Check, ChevronLeft, ChevronRight, HelpCircle, Play, ScrollText, Volume2, VolumeX } from 'lucide-react';
 import { EVENTS_REGISTRY } from '../../data/eventsRegistry';
 import { useGameStore } from '../../store/useGameStore';
-import { LobbyDiorama } from '../3d/LobbyDiorama';
+import { LobbyDiorama } from '../3d/world/LobbyDiorama';
 
 /**
  * Full-Screen Game Lobby (NO SCROLL, MINIM TEKS).
@@ -17,6 +17,9 @@ export function HomeHub() {
   const muted = useGameStore((s) => s.muted);
   const toggleMute = useGameStore((s) => s.toggleMute);
   const clearedRooms = useGameStore((s) => s.clearedRooms);
+  const storedName = useGameStore((s) => s.playerName);
+  const setPlayerName = useGameStore((s) => s.setPlayerName);
+  const [name, setName] = useState(storedName);
 
   const totalEvents = EVENTS_REGISTRY.length;
   const activeEvent = EVENTS_REGISTRY[selectedIndex % totalEvents];
@@ -144,10 +147,34 @@ export function HomeHub() {
             </div>
           )}
 
+          {/* Nama pemain: menggantikan "Raka" di semua dialog */}
+          <label className="flex w-full max-w-xs flex-col gap-1">
+            <span className="text-center text-[11px] font-extrabold uppercase tracking-[0.16em] text-sepia">Siapa namamu?</span>
+            <input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  setPlayerName(name);
+                  startEvent(activeEvent.slug);
+                }
+              }}
+              maxLength={16}
+              placeholder="Raka"
+              className="rounded-xl border-2 border-sepialine border-b-4 bg-paper/95 px-4 py-2 text-center font-display text-lg font-bold text-ink shadow-archive outline-none focus:border-maroon"
+            />
+            <span className="text-center text-[10px] font-bold text-sepia/80">
+              Tokohmu adalah tokoh rekaan. Tokoh dan peristiwa lain diambil dari catatan sejarah.
+            </span>
+          </label>
+
           {/* Tombol Utama Chunky Tactile */}
           <button
             type="button"
-            onClick={() => startEvent(activeEvent.slug)}
+            onClick={() => {
+              setPlayerName(name);
+              startEvent(activeEvent.slug);
+            }}
             className="btn-chunky w-full max-w-xs py-3.5 text-base sm:text-lg"
           >
             <Play className="h-5 w-5 fill-current" />

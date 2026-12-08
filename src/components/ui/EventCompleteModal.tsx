@@ -1,5 +1,14 @@
-import { Award, BookOpen, Home, RotateCcw } from 'lucide-react';
-import { getActiveEvent, useGameStore } from '../../store/useGameStore';
+import { Award, BookOpen, Home, Landmark, RotateCcw, Star } from 'lucide-react';
+import { getActiveEvent, starsOf, useGameStore } from '../../store/useGameStore';
+
+/** Tempat bersejarah yang masih bisa dikunjungi sekarang. */
+const VISIT = [
+  { name: 'Museum Perumusan Naskah Proklamasi', where: 'Jl. Imam Bonjol 1, Menteng, Jakarta Pusat' },
+  { name: "Museum Gedung Joang '45", where: 'Jl. Menteng Raya 31, Jakarta Pusat' },
+  { name: 'Rumah Sejarah Rengasdengklok (rumah Djiauw Kie Siong)', where: 'Jl. Perintis Kemerdekaan, Rengasdengklok, Karawang' },
+  { name: 'Monumen Kebulatan Tekad', where: 'Rengasdengklok, Karawang' },
+  { name: 'Taman Proklamasi', where: 'Jl. Proklamasi, Jakarta Pusat' },
+];
 
 /**
  * Layar penutup arsip setelah pemain menyelesaikan seluruh stage peristiwa.
@@ -11,8 +20,12 @@ export function EventCompleteModal() {
   const event = useGameStore(getActiveEvent);
   const startEvent = useGameStore((s) => s.startEvent);
   const exitToHub = useGameStore((s) => s.exitToHub);
+  const scores = useGameStore((s) => s.scores);
+  const name = useGameStore((s) => s.playerName);
 
   if (!event) return null;
+  const scored = event.rooms.map((_, i) => i).filter((i) => scores[i] && event.rooms[i].mechanic.type !== 'cutscene_only');
+  const total = scored.reduce((a, i) => a + starsOf(scores[i]), 0);
 
   return (
     <div className="paper-texture flex h-full w-full items-center justify-center overflow-hidden p-4 sm:p-6">
@@ -29,13 +42,33 @@ export function EventCompleteModal() {
               {event.year}
             </span>
             <span className="rounded-full border border-sepialine bg-cream px-2.5 py-0.5 font-ui text-[11px] font-bold text-sepia">
-              {event.rooms.length} Stage Tuntas
+              {event.rooms.length} Babak Tuntas
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-full border border-brass bg-cream px-2.5 py-0.5 font-ui text-[11px] font-bold text-brass-dark">
+              <Star className="h-3 w-3 fill-current" /> {total}/{scored.length * 3}
             </span>
           </div>
+          <p className="mx-auto mt-3 max-w-md font-reading text-sm italic leading-relaxed text-sepia">
+            Terima kasih sudah menyaksikan, {name}. Tanpa keberanian golongan muda, Proklamasi bisa tertunda. Tanpa
+            kehati-hatian golongan tua, banyak nyawa bisa melayang. Keduanya berperan.
+          </p>
         </header>
 
         {/* Area kronologi yang dapat di-scroll dengan mulus */}
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4 sm:px-8 sm:py-5">
+          <div className="mb-3 flex items-center gap-2 font-display text-base font-bold text-ink">
+            <Landmark className="h-4 w-4 text-maroon" />
+            <span>Kunjungi Tempat Aslinya</span>
+          </div>
+          <ul className="mb-5 grid gap-2 sm:grid-cols-2">
+            {VISIT.map((v) => (
+              <li key={v.name} className="rounded-xl border border-sepialine bg-cream/70 px-3 py-2">
+                <div className="font-display text-sm font-bold text-ink">{v.name}</div>
+                <div className="font-reading text-[11px] text-sepia">{v.where}</div>
+              </li>
+            ))}
+          </ul>
+
           <div className="mb-3 flex items-center gap-2 font-display text-base font-bold text-ink">
             <BookOpen className="h-4 w-4 text-maroon" />
             <span>Rekam Kronologi & Rujukan Pustaka</span>
@@ -46,9 +79,18 @@ export function EventCompleteModal() {
               <li key={r.id} className="rounded-xl border border-sepialine bg-parchment/85 p-3.5 sm:p-4">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h2 className="font-display text-sm font-bold text-ink sm:text-base">
-                    {idx + 1}. {r.historicalReading.title}
+                    {r.babak ?? idx + 1} · {r.historicalReading.title}
                   </h2>
-                  <span className="text-[11px] font-bold text-brass-dark">{r.dateLabel}</span>
+                  <span className="flex items-center gap-2 text-[11px] font-bold text-brass-dark">
+                    {r.dateLabel}
+                    {scores[idx] && r.mechanic.type !== 'cutscene_only' && (
+                      <span className="flex">
+                        {[0, 1, 2].map((i) => (
+                          <Star key={i} className={`h-3 w-3 ${i < starsOf(scores[idx]) ? 'fill-current' : 'opacity-30'}`} />
+                        ))}
+                      </span>
+                    )}
+                  </span>
                 </div>
                 <p className="mt-1.5 font-reading text-xs leading-relaxed text-ink sm:text-sm">
                   {r.historicalReading.body.join(' ')}
@@ -59,6 +101,10 @@ export function EventCompleteModal() {
               </li>
             ))}
           </ol>
+          <p className="mt-4 rounded-xl border border-sepialine bg-cream px-4 py-2.5 font-reading text-xs italic leading-relaxed text-sepia">
+            Dialog di game ini disederhanakan dari catatan sejarah. Kalimat bertanda ★ tercatat dalam sumber. Tokoh pemain
+            (Raka) dan pemandu museum adalah tokoh rekaan.
+          </p>
         </div>
 
         {/* Footer tombol aksi selalu menempel di bawah (tidak pernah terpotong) */}

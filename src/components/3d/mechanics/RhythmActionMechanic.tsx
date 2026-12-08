@@ -6,7 +6,7 @@ import { sfx } from '../../../audio/sfx';
 import { consumeAction } from '../../../store/inputState';
 import { dist2D, headingOf, runtime } from '../../../store/runtime';
 import { useGameStore } from '../../../store/useGameStore';
-import { WorldLabel } from '../WorldLabels';
+import { WorldLabel } from '../world/WorldLabels';
 import { Box, Cyl } from '../props/Furniture';
 import { Matte } from '../props/Matte';
 import { PALETTE } from '../props/palette';

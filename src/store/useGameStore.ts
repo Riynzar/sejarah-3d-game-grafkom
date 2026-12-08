@@ -4,10 +4,35 @@
  */
 import { create } from 'zustand';
 import { getEventBySlug } from '../data/eventsRegistry';
-import type { HistoricalEvent, RoomDef } from '../data/types';
+import type { Closeup, CutsceneStep, HistoricalEvent, InvItem, RoomDef } from '../data/types';
 import { sfx, setMuted } from '../audio/sfx';
+import { runtime } from './runtime';
+
+function runtimeTalkingReset() {
+  runtime.talking.clear();
+}
 
 export type Screen = 'hub' | 'playing' | 'complete';
+/** Urutan sajian di setiap babak: transisi → kartu tempat → cutscene → pembuka misi → main → cutscene sesudah → kuis. */
+export type SeqPhase = 'transition' | 'card' | 'intro' | 'mission' | 'outro' | 'quiz';
+
+export interface RoomScore {
+  /** Kuis dijawab benar pada percobaan pertama. */
+  quiz: boolean;
+  /** Jumlah kesalahan (ketahuan, salah pilih, dsb.). */
+  mistakes: number;
+}
+
+/** Bintang per babak: 1 (selesai) + 1 (tanpa kesalahan) + 1 (kuis benar). */
+export function starsOf(score: RoomScore | undefined) {
+  if (!score) return 0;
+  return 1 + (score.mistakes === 0 ? 1 : 0) + (score.quiz ? 1 : 0);
+}
+
+/** Ganti `{nama}` dengan nama pemain. */
+export function fmtName(text: string, name: string) {
+  return text.split('{nama}').join(name);
+}
 export type RoomPhase = 'playing' | 'cleared';
 export type ToastTone = 'info' | 'danger' | 'success';
 
@@ -43,13 +68,42 @@ interface GameState {
 
   progress: number;
   progressNote: string;
-  carrying: string[];
+  /** Barang yang sedang dibawa di babak ini (tampil di tas). */
+  carrying: InvItem[];
+  /** Tas: barang yang terbawa antar-babak. */
+  inventory: InvItem[];
+  /** Dialog/close-up yang sedang tampil di tengah permainan. */
+  talk: { steps: CutsceneStep[]; index: number; closeup?: Closeup } | null;
+  /** Benda yang sudah dilihat di babak ini. */
+  inspected: string[];
+  /** Ajakan interaksi benda lihat (prioritas di atas interactPrompt). */
+  inspectPrompt: string | null;
   interactPrompt: string | null;
   activeTargets: string[];
   toast: Toast | null;
   muted: boolean;
   /** Indeks room yang sudah diselesaikan pada sesi ini (per peristiwa). */
   clearedRooms: Record<string, number[]>;
+
+  /** Nama pemain (menggantikan "Raka" di semua dialog). */
+  playerName: string;
+  /** Antrian sajian babak yang sedang berjalan; kosong = bermain bebas. */
+  seqQueue: SeqPhase[];
+  /** Indeks langkah cutscene (intro/outro) yang sedang tampil. */
+  stepIndex: number;
+  journalOpen: boolean;
+  /** Skor per babak untuk peristiwa aktif. */
+  scores: Record<number, RoomScore>;
+  /** Kesalahan pada percobaan babak saat ini. */
+  mistakes: number;
+
+  setPlayerName: (name: string) => void;
+  advanceSequence: () => void;
+  skipCutscene: () => void;
+  answerQuiz: (correct: boolean) => void;
+  addMistake: () => void;
+  openJournal: () => void;
+  closeJournal: () => void;
 
   openGlobalControls: () => void;
   closeGlobalControls: () => void;
@@ -62,7 +116,7 @@ interface GameState {
   solvePuzzle: () => void;
 
   startEvent: (slug: string) => void;
-  enterRoom: (index: number) => void;
+  enterRoom: (index: number, opts?: { skipIntro?: boolean }) => void;
   restartRoom: () => void;
   clearRoom: () => void;
   nextRoom: () => void;
@@ -70,7 +124,12 @@ interface GameState {
   caught: (text?: string) => void;
 
   setProgress: (value: number, note?: string) => void;
-  setCarrying: (items: string[]) => void;
+  setCarrying: (items: InvItem[]) => void;
+  openTalk: (steps: CutsceneStep[], closeup?: Closeup) => void;
+  advanceTalk: () => void;
+  closeTalk: () => void;
+  markInspected: (id: string) => void;
+  setInspectPrompt: (text: string | null) => void;
   setInteractPrompt: (text: string | null) => void;
   setActiveTargets: (ids: string[]) => void;
   showToast: (text: string, tone?: ToastTone) => void;
@@ -99,11 +158,56 @@ export const useGameStore = create<GameState>((set, get) => ({
   progress: 0,
   progressNote: '',
   carrying: [],
+  inventory: [],
+  talk: null,
+  inspected: [],
+  inspectPrompt: null,
   interactPrompt: null,
   activeTargets: [],
   toast: null,
   muted: false,
   clearedRooms: {},
+
+  playerName: 'Raka',
+  seqQueue: [],
+  stepIndex: 0,
+  journalOpen: false,
+  scores: {},
+  mistakes: 0,
+
+  setPlayerName: (name) => {
+    const clean = name.replace(/[^\p{L}\p{N} .'-]/gu, '').trim().slice(0, 16);
+    set({ playerName: clean || 'Raka' });
+  },
+
+  advanceSequence: () => {
+    const s = get();
+    const room = getActiveRoom(s);
+    const phase = s.seqQueue[0];
+    if (!room || !phase) return;
+    const steps = phase === 'intro' ? room.intro : phase === 'outro' ? room.outro : undefined;
+    if (steps && s.stepIndex < steps.length - 1) {
+      set({ stepIndex: s.stepIndex + 1 });
+      return;
+    }
+    finishPhase(set, get);
+  },
+
+  skipCutscene: () => {
+    const s = get();
+    const phase = s.seqQueue[0];
+    if (phase === 'intro' || phase === 'outro') finishPhase(set, get);
+  },
+
+  answerQuiz: (correct) => {
+    const s = get();
+    const prev = s.scores[s.roomIndex] ?? { quiz: false, mistakes: s.mistakes };
+    set({ scores: { ...s.scores, [s.roomIndex]: { ...prev, quiz: correct } } });
+  },
+
+  addMistake: () => set((s) => ({ mistakes: s.mistakes + 1 })),
+  openJournal: () => set({ journalOpen: true }),
+  closeJournal: () => set({ journalOpen: false }),
 
   openGlobalControls: () => set({ showGlobalControls: true }),
   closeGlobalControls: () => set({ showGlobalControls: false }),
@@ -123,7 +227,8 @@ export const useGameStore = create<GameState>((set, get) => ({
     const s = get();
     if (s.screen !== 'playing') return;
     if (s.readingOpen) s.closeReading();
-    else if (!s.showGlobalControls && !s.showMechanicHint && !s.puzzle.open) s.openReading();
+    else if (!s.showGlobalControls && !s.showMechanicHint && !s.puzzle.open && s.seqQueue.length === 0 && !s.journalOpen)
+      s.openReading();
   },
   openPuzzle: () => set((s) => ({ puzzle: { ...s.puzzle, open: true } })),
   closePuzzle: () => set((s) => ({ puzzle: { ...s.puzzle, open: false } })),
@@ -131,34 +236,49 @@ export const useGameStore = create<GameState>((set, get) => ({
 
   startEvent: (slug) => {
     if (!getEventBySlug(slug)) return;
-    set({ eventSlug: slug, screen: 'playing' });
+    set({ eventSlug: slug, screen: 'playing', scores: {}, inventory: [] });
     get().enterRoom(0);
   },
 
-  enterRoom: (index) => {
+  enterRoom: (index, opts) => {
     const event = getActiveEvent(get());
     if (!event) return;
     const room = event.rooms[index];
     if (!room) return;
+    const queue: SeqPhase[] = [];
+    if (!opts?.skipIntro) {
+      if (room.transitionIn) queue.push('transition');
+      if (room.place) queue.push('card');
+      if (room.intro?.length) queue.push('intro');
+    }
+    if (room.mission) queue.push('mission');
     set((s) => ({
+      seqQueue: queue,
+      stepIndex: 0,
+      journalOpen: false,
+      mistakes: 0,
       roomIndex: index,
       roomPhase: 'playing',
       roomRunId: s.roomRunId + 1,
       resetToken: 0,
-      showMechanicHint: !s.seenMechanics.includes(room.controlHint.mechanicId),
+      showMechanicHint:
+        queue.length === 0 && room.mechanic.type !== 'cutscene_only' && !s.seenMechanics.includes(room.controlHint.mechanicId),
       readingOpen: false,
       readingAuto: false,
       puzzle: { open: false, solvedToken: 0 },
       progress: 0,
       progressNote: '',
       carrying: [],
+      talk: null,
+      inspected: [],
+      inspectPrompt: null,
       interactPrompt: null,
       activeTargets: [],
       toast: null,
     }));
   },
 
-  restartRoom: () => get().enterRoom(get().roomIndex),
+  restartRoom: () => get().enterRoom(get().roomIndex, { skipIntro: true }),
 
   clearRoom: () => {
     const s = get();
@@ -166,13 +286,26 @@ export const useGameStore = create<GameState>((set, get) => ({
     const slug = s.eventSlug;
     const prev = s.clearedRooms[slug] ?? [];
     sfx.success();
+    const room = getActiveRoom(s);
+    const queue: SeqPhase[] = [];
+    if (room?.outro?.length) queue.push('outro');
+    if (room?.quiz) queue.push('quiz');
+    let inventory = s.inventory.filter((it) => !room?.consumes?.includes(it.id));
+    for (const g of room?.grants ?? []) if (!inventory.some((it) => it.id === g.id)) inventory = [...inventory, g];
     set({
+      inventory,
+      carrying: [],
+      talk: null,
+      inspectPrompt: null,
       roomPhase: 'cleared',
       progress: 1,
       interactPrompt: null,
       activeTargets: [],
-      readingOpen: true,
-      readingAuto: true,
+      seqQueue: queue,
+      stepIndex: 0,
+      scores: { ...s.scores, [s.roomIndex]: { quiz: false, mistakes: s.mistakes } },
+      readingOpen: queue.length === 0,
+      readingAuto: queue.length === 0,
       puzzle: { ...s.puzzle, open: false },
       clearedRooms: {
         ...s.clearedRooms,
@@ -201,11 +334,13 @@ export const useGameStore = create<GameState>((set, get) => ({
       puzzle: { open: false, solvedToken: 0 },
       interactPrompt: null,
       toast: null,
+      seqQueue: [],
+      journalOpen: false,
     }),
 
   caught: (text = 'Ketahuan patroli! Kembali ke titik awal.') => {
     sfx.caught();
-    set((s) => ({ resetToken: s.resetToken + 1 }));
+    set((s) => ({ resetToken: s.resetToken + 1, mistakes: s.mistakes + 1 }));
     get().showToast(text, 'danger');
   },
 
@@ -215,6 +350,27 @@ export const useGameStore = create<GameState>((set, get) => ({
       progressNote: note ?? s.progressNote,
     })),
   setCarrying: (items) => set({ carrying: items }),
+  openTalk: (steps, closeup) => {
+    if (steps.length === 0 && !closeup) return;
+    set({ talk: { steps, index: 0, closeup }, inspectPrompt: null });
+  },
+  advanceTalk: () => {
+    const t = get().talk;
+    if (!t) return;
+    if (t.index < t.steps.length - 1) set({ talk: { ...t, index: t.index + 1 } });
+    else get().closeTalk();
+  },
+  closeTalk: () => {
+    runtimeTalkingReset();
+    set({ talk: null });
+  },
+  markInspected: (id) => {
+    const s = get();
+    if (!s.inspected.includes(id)) set({ inspected: [...s.inspected, id] });
+  },
+  setInspectPrompt: (text) => {
+    if (get().inspectPrompt !== text) set({ inspectPrompt: text });
+  },
   setInteractPrompt: (text) => {
     if (get().interactPrompt !== text) set({ interactPrompt: text });
   },
@@ -227,7 +383,7 @@ export const useGameStore = create<GameState>((set, get) => ({
     toastSeq += 1;
     set({ toast: { id: toastSeq, text, tone } });
     if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => set({ toast: null }), 2800);
+    toastTimer = setTimeout(() => set({ toast: null }), Math.max(2800, text.length * 60));
   },
   toggleMute: () => {
     const muted = !get().muted;
@@ -235,6 +391,30 @@ export const useGameStore = create<GameState>((set, get) => ({
     set({ muted });
   },
 }));
+
+type SetFn = (partial: Partial<GameState> | ((s: GameState) => Partial<GameState>)) => void;
+
+/** Tutup fase sajian saat ini dan lanjut ke fase berikutnya (atau mulai bermain / buka arsip). */
+function finishPhase(set: SetFn, get: () => GameState) {
+  const s = get();
+  const room = getActiveRoom(s);
+  const rest = s.seqQueue.slice(1);
+  runtimeTalkingReset();
+  if (rest.length > 0) {
+    set({ seqQueue: rest, stepIndex: 0 });
+    return;
+  }
+  if (s.roomPhase === 'cleared') {
+    set({ seqQueue: [], stepIndex: 0, readingOpen: true, readingAuto: true });
+  } else {
+    set({
+      seqQueue: [],
+      stepIndex: 0,
+      showMechanicHint:
+        !!room && room.mechanic.type !== 'cutscene_only' && !s.seenMechanics.includes(room.controlHint.mechanicId),
+    });
+  }
+}
 
 /* ------------------------------ Selectors ------------------------------ */
 
@@ -248,9 +428,24 @@ export function getActiveRoom(s: Pick<GameState, 'eventSlug' | 'roomIndex'>): Ro
 
 /** Permainan dijeda jika ada modal/popup yang terbuka. */
 export function isGamePaused(
-  s: Pick<GameState, 'screen' | 'showGlobalControls' | 'showMechanicHint' | 'readingOpen' | 'puzzle'>,
+  s: Pick<
+    GameState,
+    'screen' | 'showGlobalControls' | 'showMechanicHint' | 'readingOpen' | 'puzzle' | 'seqQueue' | 'journalOpen' | 'talk'
+  >,
 ) {
   return (
-    s.screen !== 'playing' || s.showGlobalControls || s.showMechanicHint || s.readingOpen || s.puzzle.open
+    s.screen !== 'playing' ||
+    s.showGlobalControls ||
+    s.showMechanicHint ||
+    s.readingOpen ||
+    s.puzzle.open ||
+    s.seqQueue.length > 0 ||
+    s.journalOpen ||
+    s.talk !== null
   );
+}
+
+// Akses store dari konsol peramban saat pengembangan (untuk uji cepat: window.__game.getState()).
+if (import.meta.env.DEV && typeof window !== 'undefined') {
+  (window as unknown as { __game: typeof useGameStore }).__game = useGameStore;
 }

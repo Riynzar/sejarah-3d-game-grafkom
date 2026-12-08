@@ -38,11 +38,29 @@ export const runtime = {
   npcs: new Map<string, ActorState>(),
   /** ID NPC yang ikut dalam rombongan pengawalan (ikut dideteksi penjaga). */
   escorts: [] as string[],
+  /** ID tokoh yang sedang berbicara (mulutnya dianimasikan). */
+  talking: new Set<string>(),
   noises: [] as Noise[],
   /** Kunci gerak pemain (mis. saat upacara bendera). */
   lockMovement: false,
   /** Tidak bisa tertangkap sebelum waktu ini (masa aman setelah reset). */
   invulnerableUntil: 0,
+  /** Kamera sinematik aktif (cutscene 3D). */
+  cine: {
+    active: false,
+    from: [0, 0, 0] as [number, number, number],
+    to: [0, 0, 0] as [number, number, number],
+    look: [0, 0, 0] as [number, number, number],
+    lookTo: [0, 0, 0] as [number, number, number],
+    t0: 0,
+    dur: 1,
+  },
+  /** Tujuan jalan tokoh saat cutscene (berjalan walau permainan dijeda). */
+  walk: new Map<string, { x: number; z: number; speed: number }>(),
+  /** Pose tokoh ('lie' = berbaring). */
+  pose: new Map<string, 'lie' | 'stand'>(),
+  /** ID benda lihat yang sedang dalam jangkauan (tombol aksi dipakai untuk melihatnya). */
+  inspectNear: null as string | null,
   /** Status mini-game ritme (dibaca oleh RhythmMeter di DOM). */
   rhythm: { active: false, marker: 0, zoneStart: 0.4, zoneWidth: 0.2, flash: 0, flashGood: true },
 };
@@ -52,8 +70,13 @@ export function resetRuntime() {
   runtime.colliders = [];
   runtime.npcs = new Map();
   runtime.escorts = [];
+  runtime.talking = new Set();
   runtime.noises = [];
   runtime.lockMovement = false;
+  runtime.inspectNear = null;
+  runtime.cine.active = false;
+  runtime.walk = new Map();
+  runtime.pose = new Map();
   runtime.invulnerableUntil = 0;
   runtime.rhythm = { active: false, marker: 0, zoneStart: 0.4, zoneWidth: 0.2, flash: 0, flashGood: true };
 }

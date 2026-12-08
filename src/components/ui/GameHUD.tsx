@@ -7,7 +7,6 @@ import {
   FileText,
   Flag,
   HelpCircle,
-  Package,
   Radio,
   RotateCcw,
   ScrollText,
@@ -17,7 +16,8 @@ import {
 } from 'lucide-react';
 import type { MechanicType } from '../../data/types';
 import { runtime } from '../../store/runtime';
-import { getActiveEvent, getActiveRoom, useGameStore } from '../../store/useGameStore';
+import { Hotbar } from './story/Hotbar';
+import { fmtName, getActiveEvent, getActiveRoom, useGameStore } from '../../store/useGameStore';
 
 function MechanicIcon({ type }: { type: MechanicType }) {
   switch (type) {
@@ -47,10 +47,13 @@ export function GameHUD() {
   const roomPhase = useGameStore((s) => s.roomPhase);
   const progress = useGameStore((s) => s.progress);
   const progressNote = useGameStore((s) => s.progressNote);
-  const carrying = useGameStore((s) => s.carrying);
+  const inspectPrompt = useGameStore((s) => s.inspectPrompt);
   const interactPrompt = useGameStore((s) => s.interactPrompt);
   const toast = useGameStore((s) => s.toast);
   const muted = useGameStore((s) => s.muted);
+  const inSequence = useGameStore((s) => s.seqQueue.length > 0);
+  const playerName = useGameStore((s) => s.playerName);
+  const openJournal = useGameStore((s) => s.openJournal);
 
   const exitToHub = useGameStore((s) => s.exitToHub);
   const openReading = useGameStore((s) => s.openReading);
@@ -59,7 +62,8 @@ export function GameHUD() {
   const toggleMute = useGameStore((s) => s.toggleMute);
   const nextRoom = useGameStore((s) => s.nextRoom);
 
-  if (!event || !room) return null;
+  if (!event || !room || inSequence) return null;
+  const who = room.playerIsRaka ? playerName : room.playerName;
 
   const pct = Math.round(progress * 100);
   const isLastRoom = roomIndex >= event.rooms.length - 1;
@@ -82,10 +86,13 @@ export function GameHUD() {
             </button>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5">
-                <span className="rounded-md bg-maroon px-1.5 py-0.5 font-ui text-[10px] font-extrabold text-paper">
-                  Room {roomIndex + 1}/{event.rooms.length}
+                <span className="shrink-0 rounded-md bg-maroon px-1.5 py-0.5 font-ui text-[10px] font-extrabold text-paper">
+                  {room.babak ?? `Room ${roomIndex + 1}/${event.rooms.length}`}
                 </span>
                 <span className="truncate font-display text-xs font-bold text-ink sm:text-sm">{room.title}</span>
+              </div>
+              <div className="mt-0.5 truncate text-[10px] font-bold text-sepia">
+                {room.dateLabel} · <span className="text-maroon">{who}</span>
               </div>
             </div>
           </div>
@@ -106,20 +113,8 @@ export function GameHUD() {
             </span>
           </div>
 
-          {/* Chip item bawaan (hanya saat ada) */}
-          {carrying.length > 0 && (
-            <div className="mt-1.5 flex flex-wrap items-center gap-1 border-t border-sepialine/60 pt-1.5">
-              <Package className="h-3 w-3 shrink-0 text-brass-dark" />
-              {carrying.map((item, idx) => (
-                <span
-                  key={`${item}-${idx}`}
-                  className="rounded-md border border-sepialine bg-cream px-1.5 py-0.5 text-[10px] font-bold text-ink"
-                >
-                  {item}
-                </span>
-              ))}
-            </div>
-          )}
+          <p className="mt-1.5 font-reading text-[11px] leading-snug text-ink">{fmtName(room.objective, playerName)}</p>
+
         </div>
 
         {/* Tombol Ikon Kanan Atas */}
@@ -133,6 +128,16 @@ export function GameHUD() {
           >
             <BookOpen className="h-4 w-4" />
             <span className="hidden sm:inline">Arsip</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={openJournal}
+            title="Jurnal"
+            aria-label="Jurnal"
+            className="btn-round"
+          >
+            <ScrollText className="h-4 w-4" />
           </button>
 
           <button
@@ -186,11 +191,13 @@ export function GameHUD() {
 
         <RhythmMeter />
 
-        {interactPrompt && roomPhase === 'playing' && (
+        {(inspectPrompt ?? interactPrompt) && roomPhase === 'playing' && (
           <div className="rounded-xl border-2 border-brass-dark border-b-4 bg-paper/95 px-4 py-1.5 text-xs font-extrabold text-ink shadow-archive sm:text-sm">
-            {interactPrompt}
+            {inspectPrompt ?? interactPrompt}
           </div>
         )}
+
+        <Hotbar />
 
         {roomPhase === 'cleared' && (
           <div className="pointer-events-auto flex items-center gap-2.5 rounded-2xl border-2 border-success border-b-4 bg-paper/95 px-3.5 py-2 shadow-archive animate-riseIn">

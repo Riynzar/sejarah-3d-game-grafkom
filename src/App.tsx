@@ -1,7 +1,7 @@
 import { Component, useEffect, type ErrorInfo, type ReactNode } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { RoomArena } from './components/3d/RoomArena';
-import { WorldLabelsLayer } from './components/3d/WorldLabels';
+import { RoomArena } from './components/3d/world/RoomArena';
+import { WorldLabelsLayer } from './components/3d/world/WorldLabels';
 import { DraftingPuzzleModal } from './components/ui/DraftingPuzzleModal';
 import { EventCompleteModal } from './components/ui/EventCompleteModal';
 import { GameHUD } from './components/ui/GameHUD';
@@ -10,6 +10,14 @@ import { HistoricalPopup } from './components/ui/HistoricalPopup';
 import { HomeHub } from './components/ui/HomeHub';
 import { MechanicControlHint } from './components/ui/MechanicControlHint';
 import { MobileControls } from './components/ui/MobileControls';
+import { DialogueChoiceModal } from './components/ui/minigames/DialogueChoiceModal';
+import { SwitchboardModal } from './components/ui/minigames/SwitchboardModal';
+import { TypingSpamModal } from './components/ui/minigames/TypingSpamModal';
+import { RadioDialModal } from './components/ui/minigames/RadioDialModal';
+import { JournalModal } from './components/ui/story/JournalModal';
+import { SequenceOverlay } from './components/ui/story/SequenceOverlay';
+import { TalkOverlay } from './components/ui/story/TalkOverlay';
+import { AudioDirector } from './audio/AudioDirector';
 import { attachKeyboard, releaseAllInput } from './store/inputState';
 import { getActiveRoom, isGamePaused, useGameStore } from './store/useGameStore';
 
@@ -59,10 +67,16 @@ export function App() {
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-parchment">
+      <AudioDirector />
       {screen === 'hub' && <HomeHub />}
 
       {screen === 'playing' && room && (
         <div className="relative h-full w-full select-none">
+          {/* Masa lalu sedikit bernuansa sepia; masa kini berwarna penuh */}
+          <div
+            className="absolute inset-0 transition-[filter] duration-700"
+            style={{ filter: room.era === 'now' ? 'none' : 'sepia(0.28) saturate(0.9)' }}
+          >
           <CanvasBoundary onBack={exitToHub}>
             <Canvas
               shadows
@@ -73,12 +87,20 @@ export function App() {
               <RoomArena key={roomRunId} room={room} />
             </Canvas>
           </CanvasBoundary>
+          </div>
           <WorldLabelsLayer />
           <GameHUD />
           <MobileControls />
           <MechanicControlHint />
           <HistoricalPopup />
           <DraftingPuzzleModal />
+          <DialogueChoiceModal />
+          <SwitchboardModal />
+          <TypingSpamModal />
+          <RadioDialModal />
+          <JournalModal />
+          <TalkOverlay />
+          <SequenceOverlay />
         </div>
       )}
 
