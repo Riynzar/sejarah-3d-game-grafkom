@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, ChevronLeft, ChevronRight, HelpCircle, Play, ScrollText, Volume2, VolumeX } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, HelpCircle, Play, RotateCcw, ScrollText, Volume2, VolumeX } from 'lucide-react';
 import { EVENTS_REGISTRY } from '../../data/eventsRegistry';
 import { useGameStore } from '../../store/useGameStore';
 import { LobbyDiorama } from '../3d/world/LobbyDiorama';
@@ -12,14 +12,16 @@ import { LobbyDiorama } from '../3d/world/LobbyDiorama';
  */
 export function HomeHub() {
   const [selectedIndex, setSelectedIndex] = useState(0);
-  const startEvent = useGameStore((s) => s.startEvent);
   const openGlobalControls = useGameStore((s) => s.openGlobalControls);
   const muted = useGameStore((s) => s.muted);
   const toggleMute = useGameStore((s) => s.toggleMute);
   const clearedRooms = useGameStore((s) => s.clearedRooms);
-  const storedName = useGameStore((s) => s.playerName);
   const setPlayerName = useGameStore((s) => s.setPlayerName);
-  const [name, setName] = useState(storedName);
+  const startEvent = useGameStore((s) => s.startEvent);
+  const save = useGameStore((s) => s.save);
+  const resumeGame = useGameStore((s) => s.resumeGame);
+  const newGame = useGameStore((s) => s.newGame);
+  const [confirmNew, setConfirmNew] = useState(false);
 
   const totalEvents = EVENTS_REGISTRY.length;
   const activeEvent = EVENTS_REGISTRY[selectedIndex % totalEvents];
@@ -28,9 +30,11 @@ export function HomeHub() {
   const clearedCount = clearedRooms[activeEvent.slug]?.length ?? 0;
   const totalStages = activeEvent.rooms.length;
   const hasMultiple = totalEvents > 1;
+  const resumable = save && save.slug === activeEvent.slug && save.roomIndex < totalStages ? save : null;
 
   const cycleEvent = (delta: number) => {
     setSelectedIndex((prev) => (prev + delta + totalEvents) % totalEvents);
+    setConfirmNew(false);
   };
 
   return (
@@ -147,39 +151,64 @@ export function HomeHub() {
             </div>
           )}
 
-          {/* Nama pemain: menggantikan "Raka" di semua dialog */}
-          <label className="flex w-full max-w-xs flex-col gap-1">
-            <span className="text-center text-[11px] font-extrabold uppercase tracking-[0.16em] text-sepia">Siapa namamu?</span>
-            <input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  setPlayerName(name);
-                  startEvent(activeEvent.slug);
-                }
-              }}
-              maxLength={16}
-              placeholder="Raka"
-              className="rounded-xl border-2 border-sepialine border-b-4 bg-paper/95 px-4 py-2 text-center font-display text-lg font-bold text-ink shadow-archive outline-none focus:border-maroon"
-            />
-            <span className="text-center text-[10px] font-bold text-sepia/80">
-              Tokohmu adalah tokoh rekaan. Tokoh dan peristiwa lain diambil dari catatan sejarah.
-            </span>
-          </label>
+          <span className="max-w-xs text-center text-[10px] font-bold text-sepia/80">
+            Kamu bermain sebagai Raka, tokoh rekaan. Tokoh dan peristiwa lain diambil dari catatan sejarah.
+          </span>
 
           {/* Tombol Utama Chunky Tactile */}
-          <button
-            type="button"
-            onClick={() => {
-              setPlayerName(name);
-              startEvent(activeEvent.slug);
-            }}
-            className="btn-chunky w-full max-w-xs py-3.5 text-base sm:text-lg"
-          >
-            <Play className="h-5 w-5 fill-current" />
-            <span>MULAI MAIN</span>
-          </button>
+          {resumable ? (
+            <div className="flex w-full max-w-xs flex-col items-stretch gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setPlayerName('Raka');
+                  resumeGame();
+                }}
+                className="btn-chunky w-full py-3.5 text-base sm:text-lg"
+              >
+                <Play className="h-5 w-5 fill-current" />
+                <span>LANJUTKAN</span>
+                <span className="text-xs font-bold opacity-80">
+                  Babak {resumable.roomIndex + 1}/{totalStages}
+                </span>
+              </button>
+              {confirmNew ? (
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setConfirmNew(false);
+                      setPlayerName('Raka');
+                      newGame(activeEvent.slug);
+                    }}
+                    className="btn-primary flex-1 py-2 text-xs"
+                  >
+                    Ya, hapus progres
+                  </button>
+                  <button type="button" onClick={() => setConfirmNew(false)} className="btn-secondary flex-1 py-2 text-xs">
+                    Batal
+                  </button>
+                </div>
+              ) : (
+                <button type="button" onClick={() => setConfirmNew(true)} className="btn-secondary w-full py-2 text-sm">
+                  <RotateCcw className="h-4 w-4" />
+                  <span>MULAI BARU</span>
+                </button>
+              )}
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setPlayerName('Raka');
+                startEvent(activeEvent.slug);
+              }}
+              className="btn-chunky w-full max-w-xs py-3.5 text-base sm:text-lg"
+            >
+              <Play className="h-5 w-5 fill-current" />
+              <span>MULAI MAIN</span>
+            </button>
+          )}
         </div>
       </div>
     </div>

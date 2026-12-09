@@ -1,8 +1,10 @@
 /**
- * Zustand store — 100% in-memory (tanpa backend, tanpa localStorage).
- * Refresh tab = progres kembali ke awal (disengaja).
+ * Zustand store — tanpa backend. Sebagian kecil progres disimpan di localStorage peramban
+ * (lihat `persist` di bawah): titik simpan awal babak, babak yang selesai, petunjuk kontrol
+ * yang sudah dilihat, dan pengaturan suara. Sisanya tetap di memori.
  */
 import { create } from 'zustand';
+import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
 import { getEventBySlug } from '../data/eventsRegistry';
 import type { Closeup, CutsceneStep, HistoricalEvent, InvItem, RoomDef } from '../data/types';
 import { sfx, setMuted } from '../audio/sfx';
@@ -34,6 +36,15 @@ export function fmtName(text: string, name: string) {
   return text.split('{nama}').join(name);
 }
 export type RoomPhase = 'playing' | 'cleared';
+
+/** Titik simpan: babak terakhir yang dimulai pemain, beserta isi tas & skor saat itu. */
+export interface SaveSlot {
+  slug: string;
+  roomIndex: number;
+  inventory: InvItem[];
+  scores: Record<number, RoomScore>;
+  savedAt: number;
+}
 export type ToastTone = 'info' | 'danger' | 'success';
 
 export interface Toast {
@@ -82,8 +93,10 @@ interface GameState {
   activeTargets: string[];
   toast: Toast | null;
   muted: boolean;
-  /** Indeks room yang sudah diselesaikan pada sesi ini (per peristiwa). */
+  /** Indeks room yang sudah diselesaikan (per peristiwa). Disimpan di localStorage. */
   clearedRooms: Record<string, number[]>;
+  /** Titik simpan untuk tombol Lanjutkan (null = tidak ada permainan yang belum selesai). */
+  save: SaveSlot | null;
 
   /** Nama pemain (menggantikan "Raka" di semua dialog). */
   playerName: string;
@@ -116,6 +129,10 @@ interface GameState {
   solvePuzzle: () => void;
 
   startEvent: (slug: string) => void;
+  /** Lanjutkan dari titik simpan (awal babak terakhir yang dimainkan). */
+  resumeGame: () => void;
+  /** Hapus progres peristiwa ini lalu mulai dari babak pertama. */
+  newGame: (slug: string) => void;
   enterRoom: (index: number, opts?: { skipIntro?: boolean }) => void;
   restartRoom: () => void;
   clearRoom: () => void;
@@ -136,10 +153,37 @@ interface GameState {
   toggleMute: () => void;
 }
 
+/** localStorage yang tidak melempar error (mode privat, kuota penuh, dsb.): gagal = tidak tersimpan. */
+const safeStorage: StateStorage = {
+  getItem: (k) => {
+    try {
+      return localStorage.getItem(k);
+    } catch {
+      return null;
+    }
+  },
+  setItem: (k, v) => {
+    try {
+      localStorage.setItem(k, v);
+    } catch {
+      /* abaikan */
+    }
+  },
+  removeItem: (k) => {
+    try {
+      localStorage.removeItem(k);
+    } catch {
+      /* abaikan */
+    }
+  },
+};
+
 let toastSeq = 0;
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
 
-export const useGameStore = create<GameState>((set, get) => ({
+export const useGameStore = create<GameState>()(
+  persist(
+    (set, get) => ({
   screen: 'hub',
   eventSlug: null,
   roomIndex: 0,
@@ -167,6 +211,7 @@ export const useGameStore = create<GameState>((set, get) => ({
   toast: null,
   muted: false,
   clearedRooms: {},
+  save: null,
 
   playerName: 'Raka',
   seqQueue: [],
@@ -240,6 +285,24 @@ export const useGameStore = create<GameState>((set, get) => ({
     get().enterRoom(0);
   },
 
+  resumeGame: () => {
+    const sv = get().save;
+    const event = sv ? getEventBySlug(sv.slug) : undefined;
+    if (!sv || !event || !event.rooms[sv.roomIndex]) {
+      set({ save: null });
+      return;
+    }
+    set({ eventSlug: sv.slug, screen: 'playing', inventory: sv.inventory, scores: sv.scores });
+    get().enterRoom(sv.roomIndex);
+  },
+
+  newGame: (slug) => {
+    const { [slug]: _dropped, ...rest } = get().clearedRooms;
+    void _dropped;
+    set({ save: null, clearedRooms: rest });
+    get().startEvent(slug);
+  },
+
   enterRoom: (index, opts) => {
     const event = getActiveEvent(get());
     if (!event) return;
@@ -276,6 +339,11 @@ export const useGameStore = create<GameState>((set, get) => ({
       activeTargets: [],
       toast: null,
     }));
+    const now = get();
+    if (now.eventSlug)
+      set({
+        save: { slug: now.eventSlug, roomIndex: index, inventory: now.inventory, scores: now.scores, savedAt: Date.now() },
+      });
   },
 
   restartRoom: () => get().enterRoom(get().roomIndex, { skipIntro: true }),
@@ -319,7 +387,7 @@ export const useGameStore = create<GameState>((set, get) => ({
     const event = getActiveEvent(s);
     if (!event) return;
     if (s.roomIndex >= event.rooms.length - 1) {
-      set({ screen: 'complete', readingOpen: false, readingAuto: false, interactPrompt: null });
+      set({ screen: 'complete', save: null, readingOpen: false, readingAuto: false, interactPrompt: null });
     } else {
       get().enterRoom(s.roomIndex + 1);
     }
@@ -390,7 +458,19 @@ export const useGameStore = create<GameState>((set, get) => ({
     setMuted(muted);
     set({ muted });
   },
-}));
+    }),
+    {
+      name: 'sejarah3d-save',
+      version: 1,
+      storage: createJSONStorage(() => safeStorage),
+      partialize: (s) => ({ save: s.save, clearedRooms: s.clearedRooms, seenMechanics: s.seenMechanics, muted: s.muted }),
+      onRehydrateStorage: () => (state) => {
+        if (state?.muted) setMuted(true);
+      },
+    },
+  ),
+);
+
 
 type SetFn = (partial: Partial<GameState> | ((s: GameState) => Partial<GameState>)) => void;
 

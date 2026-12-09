@@ -1,0 +1,1451 @@
+[
+ {
+  "id": "narrator_000",
+  "who": "narrator",
+  "voice": "EnCLbDgELIxt71zlU1XS",
+  "text": "Hari ini kelas {nama} karyawisata ke museum. Bus sekolah berhenti di depan sebuah rumah tua bergaya Belanda.",
+  "say": "Hari ini kelas Raka karyawisata ke museum. Bus sekolah berhenti di depan sebuah rumah tua bergaya Belanda.",
+  "node": "oGHgB2zFbMHTmBta2MMC",
+  "gen": "pQSjo6r7sxqjNu6t4dPY"
+ },
+ {
+  "id": "narrator_001",
+  "who": "narrator",
+  "voice": "EnCLbDgELIxt71zlU1XS",
+  "text": "Kata Bu Guru, di rumah ini dulu ada orang-orang yang begadang semalaman hanya untuk menulis satu lembar kertas.",
+  "say": "Kata Bu Guru, di rumah ini dulu ada orang-orang yang begadang semalaman hanya untuk menulis satu lembar kertas.",
+  "node": "A1vh4cfNRmpbXhn6Q4KI",
+  "gen": "jSI3ZQRZyj4EPQj9VWbw"
+ },
+ {
+  "id": "raka_002",
+  "who": "raka",
+  "voice": "IrYd4UHXbHwNdmPDOwLF",
+  "text": "Satu lembar kertas? Semalaman? Aneh.",
+  "say": "Satu lembar kertas? Semalaman? Aneh.",
+  "node": "fmqwuyrQvIrXLLgGczKE",
+  "gen": "W3KpdtXaQVAd7HFxkBkt"
+ },
+ {
+  "id": "pemandu_003",
+  "who": "pemandu",
+  "voice": "8gyW5JRM2tmNZd69QqSq",
+  "text": "Selamat datang! Rumah ini dulu milik seorang perwira Angkatan Laut Jepang, Laksamana Maeda.",
+  "say": "Selamat datang! Rumah ini dulu milik seorang perwira Angkatan Laut Jepang, Laksamana Maeda.",
+  "node": "baghA39V7uU9hLmAbJ3S",
+  "gen": "zb1vamF07NwUDkEgXHhj"
+ },
+ {
+  "id": "pemandu_004",
+  "who": "pemandu",
+  "voice": "8gyW5JRM2tmNZd69QqSq",
+  "text": "Di ruang makan ini, tanggal 17 Agustus 1945 dini hari, naskah Proklamasi dirumuskan.",
+  "say": "Di ruang makan ini, tanggal 17 Agustus 1945 dini hari, naskah Proklamasi dirumuskan.",
+  "node": "mPrjMf8bXq3zCSB4dgVt",
+  "gen": "pr4clkpdosPDsd117Xc8"
+ },
+ {
+  "id": "raka_005",
+  "who": "raka",
+  "voice": "IrYd4UHXbHwNdmPDOwLF",
+  "text": "Kok bisa di rumah orang Jepang, Bu? Bukannya Jepang yang menjajah kita?",
+  "say": "Kok bisa di rumah orang Jepang, Bu? Bukannya Jepang yang menjajah kita?",
+  "node": "VpiE2aZmMIepLDwxMWBd",
+  "gen": "qdp1t8pVUAH7PTTrQi8r"
+ },
+ {
+  "id": "pemandu_006",
+  "who": "pemandu",
+  "voice": "8gyW5JRM2tmNZd69QqSq",
+  "text": "Pertanyaan bagus! Jawabannya panjang. Coba lihat-lihat dulu, nanti kamu temukan sendiri.",
+  "say": "Pertanyaan bagus! Jawabannya panjang. Coba lihat-lihat dulu, nanti kamu temukan sendiri.",
+  "node": "rWKkas3AipUmmGNUODzF",
+  "gen": "jVDsUS3FqbVayqYhfefC"
+ },
+ {
+  "id": "raka_007",
+  "who": "raka",
+  "voice": "IrYd4UHXbHwNdmPDOwLF",
+  "text": "Teman-teman sudah pindah ruangan. Kok sepi sekali di sini?",
+  "say": "Teman-teman sudah pindah ruangan. Kok sepi sekali di sini?",
+  "node": "F4qKCGmHIFVhLD0FbpJr",
+  "gen": "OlVwhwkx0U6GPXRw95cz"
+ },
+ {
+  "id": "narrator_008",
+  "who": "narrator",
+  "voice": "EnCLbDgELIxt71zlU1XS",
+  "text": "Tik… tik… ting!",
+  "say": "Tik… tik… ting!",
+  "node": "31Npk5kbv6FrXQYWdogQ",
+  "gen": "i2LqPVel19Cs92QVfiRS"
+ },
+ {
+  "id": "raka_009",
+  "who": "raka",
+  "voice": "IrYd4UHXbHwNdmPDOwLF",
+  "text": "Lho? Siapa yang mengetik?",
+  "say": "Lho? Siapa yang mengetik?",
+  "node": "asYkOHioeSDf35T8gRbC",
+  "gen": "SslreOhSpJHvRgIAremo"
+ },
+ {
+  "id": "narrator_010",
+  "who": "narrator",
+  "voice": "EnCLbDgELIxt71zlU1XS",
+  "text": "Huruf demi huruf muncul sendiri di atas kertas: Saksikan. Bantu. Jangan ubah.",
+  "say": "Huruf demi huruf muncul sendiri di atas kertas: Saksikan. Bantu. Jangan ubah.",
+  "node": "60oiUsepvL01ZKYiOpO4",
+  "gen": "bpLJc3ZoSn6IxXvQHbuR"
+ },
+ {
+  "id": "raka_011",
+  "who": "raka",
+  "voice": "IrYd4UHXbHwNdmPDOwLF",
+  "text": "Saksikan apa? Ubah apa? …Halo?",
+  "say": "Saksikan apa? Ubah apa? …Halo?",
+  "node": "fB1IrzPCFr5EWeTB9fbB",
+  "gen": "yfP1VqBmwvF0bDQj4pqs"
+ },
+ {
+  "id": "pemandu_012",
+  "who": "pemandu",
+  "voice": "8gyW5JRM2tmNZd69QqSq",
+  "text": "Silakan lihat-lihat, ya. Benda yang bertanda kaca pembesar boleh diperiksa.",
+  "say": "Silakan lihat-lihat, ya. Benda yang bertanda kaca pembesar boleh diperiksa.",
+  "node": "VSn8vHKFYnU5tbLqK2OY",
+  "gen": "3C9HjM2mnpoeRl24lq8e"
+ },
+ {
+  "id": "pemandu_013",
+  "who": "pemandu",
+  "voice": "8gyW5JRM2tmNZd69QqSq",
+  "text": "Jangan lupa mampir ke ruang pengetikan di pojok.",
+  "say": "Jangan lupa mampir ke ruang pengetikan di pojok.",
+  "node": "uTUVuiQJVx1ECGTo0hwz",
+  "gen": "npgf36BCM2enSrfHE9gi"
+ },
+ {
+  "id": "pemandu_014",
+  "who": "pemandu",
+  "voice": "8gyW5JRM2tmNZd69QqSq",
+  "text": "Tiga patung ini Soekarno, Hatta, dan Achmad Soebardjo. Mereka merumuskan naskah Proklamasi di meja makan ini.",
+  "say": "Tiga patung ini Soekarno, Hatta, dan Achmad Soebardjo. Mereka merumuskan naskah Proklamasi di meja makan ini.",
+  "node": "YTY4jmzlNu9YgKqH5SZV",
+  "gen": "9OFRKCq6KMUHcL0xJqrv"
+ },
+ {
+  "id": "raka_015",
+  "who": "raka",
+  "voice": "IrYd4UHXbHwNdmPDOwLF",
+  "text": "Di meja makan? Bukan di kantor?",
+  "say": "Di meja makan? Bukan di kantor?",
+  "node": "kw7UAow4RI56yq7rNWxF",
+  "gen": "1GmyOy5WBP6Jx87SYVMJ"
+ },
+ {
+  "id": "pemandu_016",
+  "who": "pemandu",
+  "voice": "8gyW5JRM2tmNZd69QqSq",
+  "text": "Malam itu tidak ada tempat lain yang aman. Nanti kamu tahu ceritanya.",
+  "say": "Malam itu tidak ada tempat lain yang aman. Nanti kamu tahu ceritanya.",
+  "node": "Rzrpj90gnYIdTlRR6ITs",
+  "gen": "wCumOi9P7Nt4Lx4LHLeE"
+ },
+ {
+  "id": "raka_017",
+  "who": "raka",
+  "voice": "IrYd4UHXbHwNdmPDOwLF",
+  "text": "Foto hitam-putih. Ada tiang bambu, bendera, dan orang-orang berdiri di halaman.",
+  "say": "Foto hitam-putih. Ada tiang bambu, bendera, dan orang-orang berdiri di halaman.",
+  "node": "ymZv36CCXgfHeqQRMG3n",
+  "gen": "ZjRkneetYyJo3txdGjLr"
+ },
+ {
+  "id": "pemandu_018",
+  "who": "pemandu",
+  "voice": "8gyW5JRM2tmNZd69QqSq",
+  "text": "Foto itu diambil Frans Mendur. Kalau dia tidak memotret, kita tidak punya gambar detik-detik Proklamasi.",
+  "say": "Foto itu diambil Frans Mendur. Kalau dia tidak memotret, kita tidak punya gambar detik-detik Proklamasi.",
+  "node": "Dk0gj4AZfNaeA4ANni4h",
+  "gen": "6f2SaFToGmVJZH4KXhK1"
+ },
+ {
+  "id": "raka_019",
+  "who": "raka",
+  "voice": "IrYd4UHXbHwNdmPDOwLF",
+  "text": "Ejaannya aneh. Djakarta, boelan, tahoen 05…",
+  "say": "Ejaannya aneh. Djakarta, boelan, tahoen 05…",
+  "node": "IaLvWfIvRkP88eyKmvbA",
+  "gen": "j9OuQCxAlRomc06b2nOk"
+ },
+ {
+  "id": "pemandu_020",
+  "who": "pemandu",
+  "voice": "8gyW5JRM2tmNZd69QqSq",
+  "text": "Itu ejaan lama. Tahun 05 artinya tahun 2605 dalam kalender Jepang, sama dengan 1945.",
+  "say": "Itu ejaan lama. Tahun 05 artinya tahun 2605 dalam kalender Jepang, sama dengan 1945.",
+  "node": "gPO7beWriDbofhaYO7G8",
+  "gen": "fFTEr2MYoI4t9QTiCDsr"
+ },
+ {
+  "id": "raka_021",
+  "who": "raka",
+  "voice": "IrYd4UHXbHwNdmPDOwLF",
+  "text": "Ada coretan di sana-sini. Ini konsep sebelum diketik.",
+  "say": "Ada coretan di sana-sini. Ini konsep sebelum diketik.",
+  "node": "gWnABADfRzYYzP6oUVOv",
+  "gen": "1gdHU0govNVF3suUIYbY"
+ },
+ {
+  "id": "pemandu_022",
+  "who": "pemandu",
+  "voice": "8gyW5JRM2tmNZd69QqSq",
+  "text": "Kertas ini hampir dibuang ke tempat sampah, lho. Untung ada wartawan yang memungutnya.",
+  "say": "Kertas ini hampir dibuang ke tempat sampah, lho. Untung ada wartawan yang memungutnya.",
+  "node": "vgKO91TkIFJUaO0LAzz7",
+  "gen": "z2nhsUP3SP03elX9I7YZ"
+ },
+ {
+  "id": "narrator_023",
+  "who": "narrator",
+  "voice": "EnCLbDgELIxt71zlU1XS",
+  "text": "Ratusan tahun, negeri kita dijajah Belanda. Tahun 1942, tentara Jepang datang dan mengusir Belanda.",
+  "say": "Ratusan tahun, negeri kita dijajah Belanda. Tahun 1942, tentara Jepang datang dan mengusir Belanda.",
+  "node": "FSXoqZMUv6WzIGKUQpdo",
+  "gen": "kBtqhFMCM9zK71SXZuNP"
+ },
+ {
+  "id": "narrator_024",
+  "who": "narrator",
+  "voice": "EnCLbDgELIxt71zlU1XS",
+  "text": "Jepang berjanji akan membantu kita merdeka. Tapi hidup rakyat malah makin susah.",
+  "say": "Jepang berjanji akan membantu kita merdeka. Tapi hidup rakyat malah makin susah.",
+  "node": "AFvXR0K58vV7FOlMc3ix",
+  "gen": "9xI6ghEXLcOXqvYNUAuC"
+ },
+ {
+  "id": "narrator_025",
+  "who": "narrator",
+  "voice": "EnCLbDgELIxt71zlU1XS",
+  "text": "Tahun 1945, Jepang mulai kalah perang. Mereka membentuk PPKI, panitia untuk menyiapkan kemerdekaan. Ketuanya Soekarno, wakilnya Hatta.",
+  "say": "Tahun 1945, Jepang mulai kalah perang. Mereka membentuk PPKI, panitia untuk menyiapkan kemerdekaan. Ketuanya Soekarno, wakilnya Hatta.",
+  "node": "i9KGfwjQohO3TO2h1jCS",
+  "gen": "Vj7MWM2MG4DMkX4Xj8r3"
+ },
+ {
+  "id": "sukarni_026",
+  "who": "sukarni",
+  "voice": "YfJ5oZ4aBgYs5gWJva1W",
+  "text": "Hei, Dik! Bangun! Jangan tidur di jalan.",
+  "say": "Hei, Dik! Bangun! Jangan tidur di jalan.",
+  "node": "TdsP9KFjwFcRCD4eb97x",
+  "gen": "tLnAVniCbg1pwPj4spdQ"
+ },
+ {
+  "id": "raka_027",
+  "who": "raka",
+  "voice": "IrYd4UHXbHwNdmPDOwLF",
+  "text": "Hmm… kepalaku pusing. Suara siapa itu?",
+  "say": "Hmm… kepalaku pusing. Suara siapa itu?",
+  "node": "BpUhVzFeuoFKIxXi7PiE",
+  "gen": "MiG7JSnXwKtzK76z866L"
+ },
+ {
+  "id": "raka_028",
+  "who": "raka",
+  "voice": "IrYd4UHXbHwNdmPDOwLF",
+  "text": "Lho… ini di mana, Kak?",
+  "say": "Lho… ini di mana, Kak?",
+  "node": "1sUx17zh96FrDH909BNS",
+  "gen": "UhhFk3pD0Yr7p235VXux"
+ },
+ {
+  "id": "sukarni_029",
+  "who": "sukarni",
+  "voice": "YfJ5oZ4aBgYs5gWJva1W",
+  "text": "Menteng. Sebentar lagi ada patroli Jepang. Anak kecil tidak boleh berkeliaran malam-malam.",
+  "say": "Menteng. Sebentar lagi ada patroli Jepang. Anak kecil tidak boleh berkeliaran malam-malam.",
+  "node": "58qhHm5xf5esr0wzEAyA",
+  "gen": "wucaV4JKEqRmXkmvs6Ek"
+ },
+ {
+  "id": "raka_030",
+  "who": "raka",
+  "voice": "IrYd4UHXbHwNdmPDOwLF",
+  "text": "Jepang? Patroli? Ini… tahun berapa?",
+  "say": "Jepang? Patroli? Ini… tahun berapa?",
+  "node": "9ZsMv7isftbrfQvrf5AV",
+  "gen": "DbQUZhOzoElsq4B6zIVN"
+ },
+ {
+  "id": "sukarni_031",
+  "who": "sukarni",
+  "voice": "YfJ5oZ4aBgYs5gWJva1W",
+  "text": "Tahun berapa? Kau ini aneh sekali. Bajumu juga aneh. Ikut aku ke asrama! Aku jalan duluan. Ikuti tanda, dan jangan sampai dilihat patroli.",
+  "say": "Tahun berapa? Kau ini aneh sekali. Bajumu juga aneh. Ikut aku ke asrama! Aku jalan duluan. Ikuti tanda, dan jangan sampai dilihat patroli.",
+  "node": "9vN06cttqAJ0fMppQBY8",
+  "gen": "Bl6PFpScgIJsdmiPoNda"
+ },
+ {
+  "id": "raka_032",
+  "who": "raka",
+  "voice": "IrYd4UHXbHwNdmPDOwLF",
+  "text": "Saksikan, bantu, jangan ubah. Oke. Sekarang aku harus sampai ke pintu itu tanpa ketahuan.",
+  "say": "Saksikan, bantu, jangan ubah. Oke. Sekarang aku harus sampai ke pintu itu tanpa ketahuan.",
+  "node": "xfmar5HDGpX1py8zj6oN",
+  "gen": "eTvRmRpdFdbg8p2bTyvn"
+ },
+ {
+  "id": "sukarni_033",
+  "who": "sukarni",
+  "voice": "YfJ5oZ4aBgYs5gWJva1W",
+  "text": "Sst! Cepat, Dik, lewat sini!",
+  "say": "Sst! Cepat, Dik, lewat sini!",
+  "node": "XRwOtY9uadlwyk1WbBn4",
+  "gen": "wxAHniDw7sghK8qe9Gqm"
+ },
+ {
+  "id": "sukarni_034",
+  "who": "sukarni",
+  "voice": "YfJ5oZ4aBgYs5gWJva1W",
+  "text": "Jangan berdiri di bawah lampu jalan!",
+  "say": "Jangan berdiri di bawah lampu jalan!",
+  "node": "D6EBlG8hhVhMAUfwB9zY",
+  "gen": "obikbcspDjSMnbYPBsu5"
+ },
+ {
+  "id": "sukarni_035",
+  "who": "sukarni",
+  "voice": "YfJ5oZ4aBgYs5gWJva1W",
+  "text": "Bung Sjahrir, Chaerul, ini anak yang kutemukan di jalan. Dia tidak punya tempat tidur.",
+  "say": "Bung Sjahrir, Chaerul, ini anak yang kutemukan di jalan. Dia tidak punya tempat tidur.",
+  "node": "DOcSbVrNkLaPSoWQiimg",
+  "gen": "zJOmNFnUuXLoIeZYJFBe"
+ },
+ {
+  "id": "sjahrir_036",
+  "who": "sjahrir",
+  "voice": "p1XEs8iY6IHvMi0AGQjV",
+  "text": "Aku sudah dengar dari siaran luar negeri: Jepang hampir menyerah. Tapi kita butuh kepastian sebelum bertindak.",
+  "say": "Aku sudah dengar dari siaran luar negeri: Jepang hampir menyerah. Tapi kita butuh kepastian sebelum bertindak.",
+  "node": "agSH50EvO4Hv6TPBJ0Uc",
+  "gen": "ktcR4PiWq8NtdM7pwrQe"
+ },
+ {
+  "id": "chaerul_037",
+  "who": "chaerul",
+  "voice": "enL2MRep2LslKeCh9PrW",
+  "text": "Anak kecil tidak akan dicurigai patroli. Dik, kau tahu cara memutar tombol radio?",
+  "say": "Anak kecil tidak akan dicurigai patroli. Dik, kau tahu cara memutar tombol radio?",
+  "node": "hTdYOwOtfnUgChrqs8O1",
+  "gen": "Ncz8qoF4wW4kqNqoeGyw"
+ },
+ {
+  "id": "raka_038",
+  "who": "raka",
+  "voice": "IrYd4UHXbHwNdmPDOwLF",
+  "text": "Radio tabung? Ini seperti radio di rumah kakekku… cuma lebih besar.",
+  "say": "Radio tabung? Ini seperti radio di rumah kakekku… cuma lebih besar.",
+  "node": "fD2pmn7I7DChhDCVkQFL",
+  "gen": "yFnKhwf6WJ5XWnc86439"
+ },
+ {
+  "id": "narrator_039",
+  "who": "narrator",
+  "voice": "EnCLbDgELIxt71zlU1XS",
+  "text": "Dari balik desis radio terdengar kabar dalam bahasa Inggris: Jepang sudah menerima syarat untuk menyerah kepada Sekutu.",
+  "say": "Dari balik desis radio terdengar kabar dalam bahasa Inggris: Jepang sudah menerima syarat untuk menyerah kepada Sekutu.",
+  "node": "A1q3kweSIuUrCD4Lq4UZ",
+  "gen": "42fmgwQb7xvsRrsY1dJR"
+ },
+ {
+  "id": "chaerul_040",
+  "who": "chaerul",
+  "voice": "enL2MRep2LslKeCh9PrW",
+  "text": "Jepang kalah! Kalau begitu tidak ada lagi yang berkuasa di sini. Ini kesempatan kita!",
+  "say": "Jepang kalah! Kalau begitu tidak ada lagi yang berkuasa di sini. Ini kesempatan kita!",
+  "node": "IM3c3SL12FOhSVmU9qfZ",
+  "gen": "1lKmx1qJiyfEbBmXllS9"
+ },
+ {
+  "id": "sjahrir_041",
+  "who": "sjahrir",
+  "voice": "p1XEs8iY6IHvMi0AGQjV",
+  "text": "Kemerdekaan harus diumumkan oleh bangsa kita sendiri, jangan menunggu restu Jepang. Aku akan bicara lagi dengan Bung Hatta.",
+  "say": "Kemerdekaan harus diumumkan oleh bangsa kita sendiri, jangan menunggu restu Jepang. Aku akan bicara lagi dengan Bung Hatta.",
+  "node": "RCw7iMJOrNXEI31BorCL",
+  "gen": "WL74cF2VgEBsLCjp26NY"
+ },
+ {
+  "id": "sukarni_042",
+  "who": "sukarni",
+  "voice": "YfJ5oZ4aBgYs5gWJva1W",
+  "text": "Besok kita kumpulkan semua kawan.",
+  "say": "Besok kita kumpulkan semua kawan.",
+  "node": "SxuxGa8ZZrzqu6EjFE6x",
+  "gen": "MChAen8rDiLQGEj05OsL"
+ },
+ {
+  "id": "raka_043",
+  "who": "raka",
+  "voice": "IrYd4UHXbHwNdmPDOwLF",
+  "text": "Jepang menyerah… Jadi ini awal semuanya.",
+  "say": "Jepang menyerah… Jadi ini awal semuanya.",
+  "node": "vKJLwJonrJXkwNCf9LH4",
+  "gen": "QuxVSj8p0KeySaVM6Zbj"
+ },
+ {
+  "id": "sukarni_044",
+  "who": "sukarni",
+  "voice": "YfJ5oZ4aBgYs5gWJva1W",
+  "text": "Poster Gerakan 3A. Jepang menyebut dirinya pelindung, pemimpin, dan cahaya Asia.",
+  "say": "Poster Gerakan 3A. Jepang menyebut dirinya pelindung, pemimpin, dan cahaya Asia.",
+  "node": "eaT7adSmkDxhI6rgK8Vs",
+  "gen": "E1WNEAFwpbdlgGkU6Llm"
+ },
+ {
+  "id": "sukarni_045",
+  "who": "sukarni",
+  "voice": "YfJ5oZ4aBgYs5gWJva1W",
+  "text": "Kenyataannya, rakyat dipaksa bekerja dan hasil panen diambil untuk perang.",
+  "say": "Kenyataannya, rakyat dipaksa bekerja dan hasil panen diambil untuk perang.",
+  "node": "9zmfiQc2k7ED5xvF5fjC",
+  "gen": "7exb4ZYLudWq2FAMzzIG"
+ },
+ {
+  "id": "raka_046",
+  "who": "raka",
+  "voice": "IrYd4UHXbHwNdmPDOwLF",
+  "text": "Koran ini bilang Jepang masih menang. Padahal…",
+  "say": "Koran ini bilang Jepang masih menang. Padahal…",
+  "node": "lQxDnQTL4OA0q84MXSUU",
+  "gen": "DmHhGgSltL0B769vhxu3"
+ },
+ {
+  "id": "sjahrir_047",
+  "who": "sjahrir",
+  "voice": "p1XEs8iY6IHvMi0AGQjV",
+  "text": "Koran dikendalikan Jepang, Dik. Kalau mau tahu kebenaran, kita harus mendengar radio luar negeri.",
+  "say": "Koran dikendalikan Jepang, Dik. Kalau mau tahu kebenaran, kita harus mendengar radio luar negeri.",
+  "node": "hHmkBRSQREvQtZ2H8cN9",
+  "gen": "0qwWd8SpvcKhi5ESm9vx"
+ },
+ {
+  "id": "sukarni_048",
+  "who": "sukarni",
+  "voice": "YfJ5oZ4aBgYs5gWJva1W",
+  "text": "Jangan sampai bayanganmu terlihat dari jendela!",
+  "say": "Jangan sampai bayanganmu terlihat dari jendela!",
+  "node": "28F3HLLiU4EOkTnZjHrF",
+  "gen": "DMXGIsAR9ik5DHePy9GL"
+ },
+ {
+  "id": "sukarni_049",
+  "who": "sukarni",
+  "voice": "YfJ5oZ4aBgYs5gWJva1W",
+  "text": "Radionya di tengah, Dik. Cepat!",
+  "say": "Radionya di tengah, Dik. Cepat!",
+  "node": "Z0sIQjLmTQvW2L1rgM3V",
+  "gen": "GA276EERZCE6rB7Z1jx9"
+ },
+ {
+  "id": "chaerul_050",
+  "who": "chaerul",
+  "voice": "enL2MRep2LslKeCh9PrW",
+  "text": "Tahan tombolnya sampai lampu radio menyala.",
+  "say": "Tahan tombolnya sampai lampu radio menyala.",
+  "node": "vl3RJ8V8CHbDarGOdFzW",
+  "gen": "WKGv8xS4HXsYHVFL5Y14"
+ },
+ {
+  "id": "chaerul_051",
+  "who": "chaerul",
+  "voice": "enL2MRep2LslKeCh9PrW",
+  "text": "Pelan-pelan memutarnya, sinyalnya halus sekali.",
+  "say": "Pelan-pelan memutarnya, sinyalnya halus sekali.",
+  "node": "vC1N55hTAJ054kIgem9e",
+  "gen": "GFUKAffTcqzDW2TF7Bb4"
+ },
+ {
+  "id": "sjahrir_052",
+  "who": "sjahrir",
+  "voice": "p1XEs8iY6IHvMi0AGQjV",
+  "text": "Selamat malam, Dik. Hati-hati, Kempeitai bisa lewat kapan saja.",
+  "say": "Selamat malam, Dik. Hati-hati, Kempeitai bisa lewat kapan saja.",
+  "node": "3ZAn4ukrtt9OTPioL3Zq",
+  "gen": "sbd1fpghvP86GS6DDHZ5"
+ },
+ {
+  "id": "sjahrir_053",
+  "who": "sjahrir",
+  "voice": "p1XEs8iY6IHvMi0AGQjV",
+  "text": "Aku khawatir… Bung Karno masih terlalu percaya pada janji Jepang.",
+  "say": "Aku khawatir… Bung Karno masih terlalu percaya pada janji Jepang.",
+  "node": "JOqktn9gSpl0Y7AGu8sk",
+  "gen": "WyVBCt0T13t8583hQ5pH"
+ },
+ {
+  "id": "sjahrir_054",
+  "who": "sjahrir",
+  "voice": "p1XEs8iY6IHvMi0AGQjV",
+  "text": "Dengarkan baik-baik siarannya. Kita perlu kepastian.",
+  "say": "Dengarkan baik-baik siarannya. Kita perlu kepastian.",
+  "node": "9nyN6FEuE31IGtQPv5qZ",
+  "gen": "4CspQZiW98uuQeXColif"
+ },
+ {
+  "id": "radio_055",
+  "who": "radio",
+  "voice": "v1Oa3bMmaLK6LwTzVkOy",
+  "text": "Here is the news. Japan has accepted the terms of surrender of the Allied powers.",
+  "say": "Here is the news. Japan has accepted the terms of surrender of the Allied powers.",
+  "node": "z5O4bXpXAwgQbhN0iclg",
+  "gen": "ZKfywBZrrfp80WVAy8NC"
+ },
+ {
+  "id": "narrator_056",
+  "who": "narrator",
+  "voice": "EnCLbDgELIxt71zlU1XS",
+  "text": "Malam harinya, para pemuda berkumpul diam-diam di ruang belakang Lembaga Bakteriologi di Pegangsaan Timur. Chaerul Saleh memimpin rapat.",
+  "say": "Malam harinya, para pemuda berkumpul diam-diam di ruang belakang Lembaga Bakteriologi di Pegangsaan Timur. Chaerul Saleh memimpin rapat.",
+  "node": "2d3xvNkDH7dCWEzcx2LF",
+  "gen": "YAV23FllZzUZI8MiVfhw"
+ },
+ {
+  "id": "chaerul_057",
+  "who": "chaerul",
+  "voice": "enL2MRep2LslKeCh9PrW",
+  "text": "Kawan-kawan, kemerdekaan adalah hak rakyat Indonesia. Bukan urusan Jepang, bukan janji Jepang.",
+  "say": "Kawan-kawan, kemerdekaan adalah hak rakyat Indonesia. Bukan urusan Jepang, bukan janji Jepang.",
+  "node": "qOMd2uyDJQoKaFWY9O11",
+  "gen": "sAk3IM2jkZW6WIhQihBQ"
+ },
+ {
+  "id": "chaerul_058",
+  "who": "chaerul",
+  "voice": "enL2MRep2LslKeCh9PrW",
+  "text": "Kita perlu alasan-alasan yang kuat untuk Bung Karno. Dik, kau bisa jadi kurir? Tanyai kawan-kawan di sini, bawa alasan terbaik mereka padaku.",
+  "say": "Kita perlu alasan-alasan yang kuat untuk Bung Karno. Dik, kau bisa jadi kurir? Tanyai kawan-kawan di sini, bawa alasan terbaik mereka padaku.",
+  "node": "qf8M51XGLx9X3A8N40Cx",
+  "gen": "VXd60c1vXctQ2caABfK8"
+ },
+ {
+  "id": "raka_059",
+  "who": "raka",
+  "voice": "IrYd4UHXbHwNdmPDOwLF",
+  "text": "Siap, Kak!",
+  "say": "Siap, Kak!",
+  "node": "ovptP1Tlf1LccGAJlb4m",
+  "gen": "AJ9W3YL1zAjd6uqzWtaz"
+ },
+ {
+  "id": "chaerul_060",
+  "who": "chaerul",
+  "voice": "enL2MRep2LslKeCh9PrW",
+  "text": "Ini dia. Jepang sudah kalah, kemerdekaan hak kita, dan kita tidak perlu menunggu PPKI.",
+  "say": "Ini dia. Jepang sudah kalah, kemerdekaan hak kita, dan kita tidak perlu menunggu PPKI.",
+  "node": "kYkRhnOYj9NCtxefiLEJ",
+  "gen": "pxoZU5XG15jzAHxYfXCf"
+ },
+ {
+  "id": "chaerul_061",
+  "who": "chaerul",
+  "voice": "enL2MRep2LslKeCh9PrW",
+  "text": "Wikana, Darwis — bawa keputusan ini ke rumah Bung Karno. Malam ini juga.",
+  "say": "Wikana, Darwis — bawa keputusan ini ke rumah Bung Karno. Malam ini juga.",
+  "node": "cjXtMsWyYpzmT64AsuMT",
+  "gen": "bRnsK1fhuI4q0spI4zff"
+ },
+ {
+  "id": "raka_062",
+  "who": "raka",
+  "voice": "IrYd4UHXbHwNdmPDOwLF",
+  "text": "Aku harus ikut. Aku harus lihat apa yang terjadi.",
+  "say": "Aku harus ikut. Aku harus lihat apa yang terjadi.",
+  "node": "MyxcGdGrcWeIcYAuyfhX",
+  "gen": "MSX94rfoYvQd6LRI86Ci"
+ },
+ {
+  "id": "chaerul_063",
+  "who": "chaerul",
+  "voice": "enL2MRep2LslKeCh9PrW",
+  "text": "Tanyai Wikana, Darwis, dan Sukarni. Bawa alasan mereka padaku.",
+  "say": "Tanyai Wikana, Darwis, dan Sukarni. Bawa alasan mereka padaku.",
+  "node": "jrqvtqYuuikzKxlNcZXM",
+  "gen": "yQtAxtYilNF8mruPpoDt"
+ },
+ {
+  "id": "chaerul_064",
+  "who": "chaerul",
+  "voice": "enL2MRep2LslKeCh9PrW",
+  "text": "Jangan dengarkan keraguan, Dik!",
+  "say": "Jangan dengarkan keraguan, Dik!",
+  "node": "AJAViN0bJzWfNDizV8sJ",
+  "gen": "RlaKXqTCl3xNGPtHUuyG"
+ },
+ {
+  "id": "wikana_065",
+  "who": "wikana",
+  "voice": "ZCzIM36vXq7uJIio9s8g",
+  "text": "Kau dengar sendiri radionya, Dik. Jepang sudah kalah perang.",
+  "say": "Kau dengar sendiri radionya, Dik. Jepang sudah kalah perang.",
+  "node": "p0xGeeUz11cb2TLJ9ddY",
+  "gen": "mUI3Vgr31M3WeoSyKHba"
+ },
+ {
+  "id": "wikana_066",
+  "who": "wikana",
+  "voice": "ZCzIM36vXq7uJIio9s8g",
+  "text": "Sekarang tidak ada yang berkuasa di negeri ini. Kekosongan ini kesempatan kita. Kalau menunggu, Sekutu keburu datang!",
+  "say": "Sekarang tidak ada yang berkuasa di negeri ini. Kekosongan ini kesempatan kita. Kalau menunggu, Sekutu keburu datang!",
+  "node": "IMb9V25mw7ro7xYUNlTI",
+  "gen": "wPaGjgXrPEAoTiNURo71"
+ },
+ {
+  "id": "raka_067",
+  "who": "raka",
+  "voice": "IrYd4UHXbHwNdmPDOwLF",
+  "text": "Alasan pertama: Jepang sudah kalah. Kucatat di jurnal.",
+  "say": "Alasan pertama: Jepang sudah kalah. Kucatat di jurnal.",
+  "node": "kUWkmU1jhuWVYJ4AdyYN",
+  "gen": "mRANiT9otiynSUtFilSC"
+ },
+ {
+  "id": "darwis_068",
+  "who": "darwis",
+  "voice": "r0Mp7VJt12woQ31AENlv",
+  "text": "Merdeka itu hak kita sendiri, Dik. Bukan hadiah, bukan pemberian siapa-siapa.",
+  "say": "Merdeka itu hak kita sendiri, Dik. Bukan hadiah, bukan pemberian siapa-siapa.",
+  "node": "xh852Km26PgDsOsRi2Xx",
+  "gen": "LXdVwsOMHIAj5sTPIKy2"
+ },
+ {
+  "id": "darwis_069",
+  "who": "darwis",
+  "voice": "r0Mp7VJt12woQ31AENlv",
+  "text": "Kalau kemerdekaan diberikan Jepang, dunia akan bilang Indonesia buatan Jepang. Kita tidak mau itu.",
+  "say": "Kalau kemerdekaan diberikan Jepang, dunia akan bilang Indonesia buatan Jepang. Kita tidak mau itu.",
+  "node": "4S8kUSMfjInVzdF8QNXJ",
+  "gen": "r2LASUOq3QzBma5Gmcd2"
+ },
+ {
+  "id": "raka_070",
+  "who": "raka",
+  "voice": "IrYd4UHXbHwNdmPDOwLF",
+  "text": "Alasan kedua: kemerdekaan adalah hak rakyat, bukan hadiah.",
+  "say": "Alasan kedua: kemerdekaan adalah hak rakyat, bukan hadiah.",
+  "node": "4c96drqX8NPSLdsW3D8K",
+  "gen": "NO8RrmpC04mT8DHigMlH"
+ },
+ {
+  "id": "sukarni_071",
+  "who": "sukarni",
+  "voice": "YfJ5oZ4aBgYs5gWJva1W",
+  "text": "PPKI itu panitia bentukan Jepang. Kalau kita menunggu PPKI, kita masih menunggu izin Jepang.",
+  "say": "PPKI itu panitia bentukan Jepang. Kalau kita menunggu PPKI, kita masih menunggu izin Jepang.",
+  "node": "B1tn12YnQ8kvLoLMZ16h",
+  "gen": "Zs487Y05fKa401JNOSAf"
+ },
+ {
+  "id": "sukarni_072",
+  "who": "sukarni",
+  "voice": "YfJ5oZ4aBgYs5gWJva1W",
+  "text": "Umumkan saja oleh bangsa kita sendiri. Bung Karno dan Bung Hatta yang harus membacakannya, tapi tanpa Jepang!",
+  "say": "Umumkan saja oleh bangsa kita sendiri. Bung Karno dan Bung Hatta yang harus membacakannya, tapi tanpa Jepang!",
+  "node": "ycU8WlyOx35asYm8jNOn",
+  "gen": "9UWkXL5psQ4RlLT18tNG"
+ },
+ {
+  "id": "raka_073",
+  "who": "raka",
+  "voice": "IrYd4UHXbHwNdmPDOwLF",
+  "text": "Alasan ketiga: jangan menunggu PPKI. Sekarang bawa semuanya ke Kak Chaerul.",
+  "say": "Alasan ketiga: jangan menunggu PPKI. Sekarang bawa semuanya ke Kak Chaerul.",
+  "node": "Wu7ArQioupUGYu0xtf4k",
+  "gen": "r0Cu0ULFZBRXUNRzzCoy"
+ },
+ {
+  "id": "narrator_074",
+  "who": "narrator",
+  "voice": "EnCLbDgELIxt71zlU1XS",
+  "text": "Ruang tamu rumah Bung Karno penuh. Yang duduk orang-orang tua berjas. Yang berdiri anak-anak muda yang wajahnya tegang.",
+  "say": "Ruang tamu rumah Bung Karno penuh. Yang duduk orang-orang tua berjas. Yang berdiri anak-anak muda yang wajahnya tegang.",
+  "node": "cgPI3Uc4uVsscXPimKek",
+  "gen": "SLVjlNuxfON2OyH1aJ1o"
+ },
+ {
+  "id": "raka_075",
+  "who": "raka",
+  "voice": "IrYd4UHXbHwNdmPDOwLF",
+  "text": "Aku bersembunyi di dekat jendela. Dari sini semuanya terlihat.",
+  "say": "Aku bersembunyi di dekat jendela. Dari sini semuanya terlihat.",
+  "node": "expYhowB3qMu50V8Liu1",
+  "gen": "NzKaNxWd8ivKTrShXC2c"
+ },
+ {
+  "id": "narrator_076",
+  "who": "narrator",
+  "voice": "EnCLbDgELIxt71zlU1XS",
+  "text": "Malam ini, lihat lewat mata Wikana.",
+  "say": "Malam ini, lihat lewat mata Wikana.",
+  "node": "ahgVxqI6sxww5YMVqgFq",
+  "gen": "Ioy7tWVOGBDYMWPXXcvd"
+ },
+ {
+  "id": "wikana_077",
+  "who": "wikana",
+  "voice": "ZCzIM36vXq7uJIio9s8g",
+  "text": "Kalau Bung Karno tidak mengumumkan kemerdekaan malam ini juga, besok akan terjadi pertumpahan darah!",
+  "say": "Kalau Bung Karno tidak mengumumkan kemerdekaan malam ini juga, besok akan terjadi pertumpahan darah!",
+  "node": "4NnubGkbbQ1mrIXAuk3G",
+  "gen": "wRhxhvnHSB6LrJDHg6nb"
+ },
+ {
+  "id": "soekarno_078",
+  "who": "soekarno",
+  "voice": "XN16TD76fM7WTWg2wOlO",
+  "text": "Ini batang leherku! Seretlah aku ke pojok itu, dan potonglah leherku malam ini juga!",
+  "say": "Ini batang leherku! Seretlah aku ke pojok itu, dan potonglah leherku malam ini juga!",
+  "node": "ap9wemfhTJCQfDBaOljn",
+  "gen": "3Kt2b51ZGEnuyTepc7Bt"
+ },
+ {
+  "id": "soekarno_079",
+  "who": "soekarno",
+  "voice": "XN16TD76fM7WTWg2wOlO",
+  "text": "Kalian pikir aku tidak ingin merdeka? Tapi aku tidak bisa memutuskan sendiri. Aku harus bicara dulu dengan para pemimpin lain.",
+  "say": "Kalian pikir aku tidak ingin merdeka? Tapi aku tidak bisa memutuskan sendiri. Aku harus bicara dulu dengan para pemimpin lain.",
+  "node": "cs8ZEmTQqAzRfQCKzY1A",
+  "gen": "E3HhkgCeh5F3MYOcS79U"
+ },
+ {
+  "id": "hatta_080",
+  "who": "hatta",
+  "voice": "aAhWWwGxdDh1mLDDqRCj",
+  "text": "Kalau kalian memang sudah siap, mengapa tidak kalian sendiri yang mengumumkan kemerdekaan? Usul ini tidak diperhitungkan dengan matang. Kami menolaknya.",
+  "say": "Kalau kalian memang sudah siap, mengapa tidak kalian sendiri yang mengumumkan kemerdekaan? Usul ini tidak diperhitungkan dengan matang. Kami menolaknya.",
+  "node": "IXT5RHJghX3Itya3gsAA",
+  "gen": "E4ZRcncnnQb8LHxlG4Ib"
+ },
+ {
+  "id": "raka_081",
+  "who": "raka",
+  "voice": "IrYd4UHXbHwNdmPDOwLF",
+  "text": "Dua-duanya ingin merdeka. Mereka cuma beda soal kapan dan bagaimana.",
+  "say": "Dua-duanya ingin merdeka. Mereka cuma beda soal kapan dan bagaimana.",
+  "node": "59eJCDitfkcSKbkx2Dvd",
+  "gen": "wkV4m1fwZ8mDNbsUCRum"
+ },
+ {
+  "id": "narrator_082",
+  "who": "narrator",
+  "voice": "EnCLbDgELIxt71zlU1XS",
+  "text": "Tengah malam, para pemuda berkumpul lagi di Asrama Cikini 71. Mereka mengambil keputusan yang sangat berani.",
+  "say": "Tengah malam, para pemuda berkumpul lagi di Asrama Cikini 71. Mereka mengambil keputusan yang sangat berani.",
+  "node": "BseefG2eYmzJFFgYlGGK",
+  "gen": "FupccWgaEPPfWd4TaE5B"
+ },
+ {
+  "id": "sukarni_083",
+  "who": "sukarni",
+  "voice": "YfJ5oZ4aBgYs5gWJva1W",
+  "text": "Bung Karno dan Bung Hatta harus kita bawa keluar Jakarta. Jauh dari pengaruh Jepang.",
+  "say": "Bung Karno dan Bung Hatta harus kita bawa keluar Jakarta. Jauh dari pengaruh Jepang.",
+  "node": "NVusB7zJNjK6ckRi3Wu2",
+  "gen": "mOWV1NdkuHDmyTeZ4o04"
+ },
+ {
+  "id": "singgih_084",
+  "who": "singgih",
+  "voice": "N5BDjkQcaMakkyQKPB55",
+  "text": "Ke Rengasdengklok. Di sana ada pasukan PETA kawan kita. Tempatnya terpencil, mudah diawasi.",
+  "say": "Ke Rengasdengklok. Di sana ada pasukan PETA kawan kita. Tempatnya terpencil, mudah diawasi.",
+  "node": "884eVSTNG6s7SiXhjfWH",
+  "gen": "g1mUlqXiLtxlggBAfoP5"
+ },
+ {
+  "id": "singgih_085",
+  "who": "singgih",
+  "voice": "N5BDjkQcaMakkyQKPB55",
+  "text": "Dik, kau ikut mobil belakang. Jangan bersuara.",
+  "say": "Dik, kau ikut mobil belakang. Jangan bersuara.",
+  "node": "h6Rn2Tw0rbg5XsDLamy4",
+  "gen": "ZBiG1stc371tuB4iZxzP"
+ },
+ {
+  "id": "narrator_086",
+  "who": "narrator",
+  "voice": "EnCLbDgELIxt71zlU1XS",
+  "text": "Menjelang subuh, para pemuda membawa Soekarno dan Hatta pergi. Fatmawati dan Guntur yang masih bayi ikut serta.",
+  "say": "Menjelang subuh, para pemuda membawa Soekarno dan Hatta pergi. Fatmawati dan Guntur yang masih bayi ikut serta.",
+  "node": "jdyA3SLZ5fDYsIArLOL3",
+  "gen": "xBW3wUzRJYeGDekN857v"
+ },
+ {
+  "id": "narrator_087",
+  "who": "narrator",
+  "voice": "EnCLbDgELIxt71zlU1XS",
+  "text": "Peristiwa ini sering disebut penculikan. Tapi para pemuda tidak berniat menyakiti. Mereka ingin menjauhkan Soekarno dan Hatta dari pengaruh Jepang.",
+  "say": "Peristiwa ini sering disebut penculikan. Tapi para pemuda tidak berniat menyakiti. Mereka ingin menjauhkan Soekarno dan Hatta dari pengaruh Jepang.",
+  "node": "rrepiXIY5OeZRgPI48g0",
+  "gen": "jZDsAHaORAJtFMn9N4in"
+ },
+ {
+  "id": "narrator_088",
+  "who": "narrator",
+  "voice": "EnCLbDgELIxt71zlU1XS",
+  "text": "Kisah ini milik Shodancho Singgih.",
+  "say": "Kisah ini milik Shodancho Singgih.",
+  "node": "EvVad21h6Dj0RbdAqlW0",
+  "gen": "2GDmT93ObM8NziZH8T0u"
+ },
+ {
+  "id": "narrator_089",
+  "who": "narrator",
+  "voice": "EnCLbDgELIxt71zlU1XS",
+  "text": "Pagi hari, rombongan tiba di Rengasdengklok, kota kecil di tepi Sungai Citarum, Karawang.",
+  "say": "Pagi hari, rombongan tiba di Rengasdengklok, kota kecil di tepi Sungai Citarum, Karawang.",
+  "node": "7kLRUGaIJduxNzsX5IuP",
+  "gen": "mwNPLninro0qyBmwokUr"
+ },
+ {
+  "id": "raka_090",
+  "who": "raka",
+  "voice": "IrYd4UHXbHwNdmPDOwLF",
+  "text": "Sungai itu Citarum. Jauh sekali dari Jakarta.",
+  "say": "Sungai itu Citarum. Jauh sekali dari Jakarta.",
+  "node": "vjNSBBr2GMQ1Nu6cxsfL",
+  "gen": "rHLjCQLRmoGUDX89o8bq"
+ },
+ {
+  "id": "narrator_091",
+  "who": "narrator",
+  "voice": "EnCLbDgELIxt71zlU1XS",
+  "text": "Rombongan sempat singgah di markas PETA, lalu dibawa ke rumah seorang petani Tionghoa bernama Djiauw Kie Siong. Rumahnya sederhana dan tidak mencolok.",
+  "say": "Rombongan sempat singgah di markas PETA, lalu dibawa ke rumah seorang petani Tionghoa bernama Djiauw Kie Siong. Rumahnya sederhana dan tidak mencolok.",
+  "node": "6sZOepNaBadqvx4EEqFA",
+  "gen": "rH3nQa3jseIPW6MA8qUf"
+ },
+ {
+  "id": "djiaw_092",
+  "who": "djiaw",
+  "voice": "BPLiKRicpachCKpnyORO",
+  "text": "Silakan, silakan masuk. Rumah ini kecil, tapi aman.",
+  "say": "Silakan, silakan masuk. Rumah ini kecil, tapi aman.",
+  "node": "t3CcRdV3pDzqhAC22LiJ",
+  "gen": "Mg96X6PGcei2CTi8gMG8"
+ },
+ {
+  "id": "djiaw_093",
+  "who": "djiaw",
+  "voice": "BPLiKRicpachCKpnyORO",
+  "text": "Anak siapa ini? Kecil-kecil sudah ikut tentara.",
+  "say": "Anak siapa ini? Kecil-kecil sudah ikut tentara.",
+  "node": "pJdv7RQZOcpYtRCJG5Oa",
+  "gen": "gScFzvpehNw6D9STeUGO"
+ },
+ {
+  "id": "raka_094",
+  "who": "raka",
+  "voice": "IrYd4UHXbHwNdmPDOwLF",
+  "text": "Saya… cuma membantu, Pak. Boleh saya bantu angkat barang?",
+  "say": "Saya… cuma membantu, Pak. Boleh saya bantu angkat barang?",
+  "node": "x5xkdxUhYdn9xxZ2HrxN",
+  "gen": "Kv48nECjZ9vqgbr8piPY"
+ },
+ {
+  "id": "djiaw_095",
+  "who": "djiaw",
+  "voice": "BPLiKRicpachCKpnyORO",
+  "text": "Wah, boleh sekali. Keluargaku akan pindah sebentar ke rumah anakku di sebelah.",
+  "say": "Wah, boleh sekali. Keluargaku akan pindah sebentar ke rumah anakku di sebelah.",
+  "node": "LV2JvaUOkAVzoYcnIMrM",
+  "gen": "jhh9iGifTfIAVqt6io7p"
+ },
+ {
+  "id": "sukarni_096",
+  "who": "sukarni",
+  "voice": "YfJ5oZ4aBgYs5gWJva1W",
+  "text": "Bung, Jepang sudah kalah. Mengapa tidak hari ini juga kita umumkan kemerdekaan?",
+  "say": "Bung, Jepang sudah kalah. Mengapa tidak hari ini juga kita umumkan kemerdekaan?",
+  "node": "pFraopE80Ye5UN5yAzKp",
+  "gen": "o8yOMRCOivVZze6qV6fJ"
+ },
+ {
+  "id": "soekarno_097",
+  "who": "soekarno",
+  "voice": "XN16TD76fM7WTWg2wOlO",
+  "text": "Yang paling penting di dalam peperangan dan revolusi adalah saatnya yang tepat.",
+  "say": "Yang paling penting di dalam peperangan dan revolusi adalah saatnya yang tepat.",
+  "node": "CsP4VEomdH17hYDLI48d",
+  "gen": "PEkHueM9qpOLbwjk8wXn"
+ },
+ {
+  "id": "soekarno_098",
+  "who": "soekarno",
+  "voice": "XN16TD76fM7WTWg2wOlO",
+  "text": "Tanggal tujuh belas. Hari Jumat, bulan Ramadan, bulan suci. Aku percaya angka tujuh belas itu angka yang suci.",
+  "say": "Tanggal tujuh belas. Hari Jumat, bulan Ramadan, bulan suci. Aku percaya angka tujuh belas itu angka yang suci.",
+  "node": "gL2zeBE9ctyCiMbrEY95",
+  "gen": "aiGm2Jsn5JiQWCdOeSI8"
+ },
+ {
+  "id": "narrator_099",
+  "who": "narrator",
+  "voice": "EnCLbDgELIxt71zlU1XS",
+  "text": "Siang itu, Shodancho Singgih bicara berdua dengan Soekarno. Ia yakin Soekarno bersedia mengumumkan kemerdekaan setelah kembali ke Jakarta, lalu segera berangkat membawa kabar itu.",
+  "say": "Siang itu, Shodancho Singgih bicara berdua dengan Soekarno. Ia yakin Soekarno bersedia mengumumkan kemerdekaan setelah kembali ke Jakarta, lalu segera berangkat membawa kabar itu.",
+  "node": "pVIKSQoAtd7cSNFrAWv4",
+  "gen": "BNrPNeHHGxRH6hRgWl2x"
+ },
+ {
+  "id": "raka_100",
+  "who": "raka",
+  "voice": "IrYd4UHXbHwNdmPDOwLF",
+  "text": "Tujuh belas. Besok. Aku tahu itu benar. Tapi aku tidak boleh bilang siapa-siapa.",
+  "say": "Tujuh belas. Besok. Aku tahu itu benar. Tapi aku tidak boleh bilang siapa-siapa.",
+  "node": "NZSaaXUO4NUlGnz0fihL",
+  "gen": "KrRBr0ykzWtxL23M93Ko"
+ },
+ {
+  "id": "djiaw_101",
+  "who": "djiaw",
+  "voice": "BPLiKRicpachCKpnyORO",
+  "text": "Taruh barangnya di rumah sebelah, ya, Nak.",
+  "say": "Taruh barangnya di rumah sebelah, ya, Nak.",
+  "node": "hLuopkXbb4m53NVwERkt",
+  "gen": "XFWGSslRSIDm9myZzwIe"
+ },
+ {
+  "id": "djiaw_102",
+  "who": "djiaw",
+  "voice": "BPLiKRicpachCKpnyORO",
+  "text": "Tamu-tamu ini orang penting. Biar mereka beristirahat.",
+  "say": "Tamu-tamu ini orang penting. Biar mereka beristirahat.",
+  "node": "eppkG3qV9WtYKKRHsXfR",
+  "gen": "h5Opom3tf1os9gsBZPSf"
+ },
+ {
+  "id": "narrator_103",
+  "who": "narrator",
+  "voice": "EnCLbDgELIxt71zlU1XS",
+  "text": "Pukul sepuluh pagi, rapat PPKI seharusnya dimulai. Tapi kursi ketua dan wakil ketua kosong.",
+  "say": "Pukul sepuluh pagi, rapat PPKI seharusnya dimulai. Tapi kursi ketua dan wakil ketua kosong.",
+  "node": "KDvdam1yuLnqIo7Gzg5U",
+  "gen": "YD4UbzV3Gyo8qTiab8fX"
+ },
+ {
+  "id": "raka_104",
+  "who": "raka",
+  "voice": "IrYd4UHXbHwNdmPDOwLF",
+  "text": "Sementara aku di Rengasdengklok, di Jakarta ada orang yang sedang mencari jalan keluar.",
+  "say": "Sementara aku di Rengasdengklok, di Jakarta ada orang yang sedang mencari jalan keluar.",
+  "node": "2HFW8zeSxa9HXjOZDpa0",
+  "gen": "Jnp7UwRhpuxivIIqoDzq"
+ },
+ {
+  "id": "narrator_105",
+  "who": "narrator",
+  "voice": "EnCLbDgELIxt71zlU1XS",
+  "text": "Satu orang bisa meredakan dua kubu. Kali ini, kau Achmad Soebardjo.",
+  "say": "Satu orang bisa meredakan dua kubu. Kali ini, kau Achmad Soebardjo.",
+  "node": "0EjuPQYH2SnXzGFzISkq",
+  "gen": "MZ8tLUJrt913dYsW3F3a"
+ },
+ {
+  "id": "narrator_106",
+  "who": "narrator",
+  "voice": "EnCLbDgELIxt71zlU1XS",
+  "text": "Jusuf Kunto mengantar Soebardjo dan sekretarisnya, Sudiro, ke Rengasdengklok. Sore hari mereka tiba di markas PETA.",
+  "say": "Jusuf Kunto mengantar Soebardjo dan sekretarisnya, Sudiro, ke Rengasdengklok. Sore hari mereka tiba di markas PETA.",
+  "node": "fdMwu7gb3v8cYAcfwbEg",
+  "gen": "9onegNeRjB1d12mCS36Z"
+ },
+ {
+  "id": "subeno_107",
+  "who": "subeno",
+  "voice": "RMwK8ThMVBJ6qopVD8K9",
+  "text": "Apa jaminannya bahwa kemerdekaan benar-benar akan diumumkan?",
+  "say": "Apa jaminannya bahwa kemerdekaan benar-benar akan diumumkan?",
+  "node": "9VsytEt5RWRMfcuWgPOJ",
+  "gen": "UUHXzesZzZLqkNHj5eGS"
+ },
+ {
+  "id": "soebardjo_108",
+  "who": "soebardjo",
+  "voice": "zi2sZxzuWstqRH6ChHnS",
+  "text": "Proklamasi akan diumumkan besok, tanggal 17 Agustus, selambat-lambatnya pukul dua belas siang. Kalau tidak terjadi, aku yang menanggungnya dengan nyawaku.",
+  "say": "Proklamasi akan diumumkan besok, tanggal 17 Agustus, selambat-lambatnya pukul dua belas siang. Kalau tidak terjadi, aku yang menanggungnya dengan nyawaku.",
+  "node": "e3qo2l1SsKNvrFTKdU9R",
+  "gen": "sOCmTxt1vGxlrsHcP8iv"
+ },
+ {
+  "id": "subeno_109",
+  "who": "subeno",
+  "voice": "RMwK8ThMVBJ6qopVD8K9",
+  "text": "…Baik. Rombongan boleh kembali ke Jakarta.",
+  "say": "…Baik. Rombongan boleh kembali ke Jakarta.",
+  "node": "Wnnfs8wV72ZEHGHkRmGf",
+  "gen": "XG2VNNxg6Z3VBl3M76gZ"
+ },
+ {
+  "id": "raka_110",
+  "who": "raka",
+  "voice": "IrYd4UHXbHwNdmPDOwLF",
+  "text": "Dia mempertaruhkan nyawanya untuk satu janji.",
+  "say": "Dia mempertaruhkan nyawanya untuk satu janji.",
+  "node": "h4DaU0cJl1x7rpZ6cZo4",
+  "gen": "eE4KFCOVqRoURXPw290M"
+ },
+ {
+  "id": "narrator_111",
+  "who": "narrator",
+  "voice": "EnCLbDgELIxt71zlU1XS",
+  "text": "Malam hari, rombongan tiba di Jakarta. Fatmawati dan Guntur diantar pulang lebih dulu.",
+  "say": "Malam hari, rombongan tiba di Jakarta. Fatmawati dan Guntur diantar pulang lebih dulu.",
+  "node": "E96ZV7z7iFFeMqPLk9oG",
+  "gen": "7EJyZ7iT39ETOnnACCcX"
+ },
+ {
+  "id": "hatta_112",
+  "who": "hatta",
+  "voice": "aAhWWwGxdDh1mLDDqRCj",
+  "text": "Bung Soebardjo, kita harus rapat malam ini juga. Hubungi Hotel Des Indes, tempat anggota PPKI menginap.",
+  "say": "Bung Soebardjo, kita harus rapat malam ini juga. Hubungi Hotel Des Indes, tempat anggota PPKI menginap.",
+  "node": "vcRBd0tpSIh3osqo3udT",
+  "gen": "j7AeLy9He4uPjCSB5jZp"
+ },
+ {
+  "id": "soebardjo_113",
+  "who": "soebardjo",
+  "voice": "zi2sZxzuWstqRH6ChHnS",
+  "text": "Telepon di sini harus disambung lewat papan operator. Siapa yang bisa?",
+  "say": "Telepon di sini harus disambung lewat papan operator. Siapa yang bisa?",
+  "node": "0EcLYvSxciGT7bTQSgET",
+  "gen": "HUCxHVnxWSiSJEuEqJBc"
+ },
+ {
+  "id": "raka_114",
+  "who": "raka",
+  "voice": "IrYd4UHXbHwNdmPDOwLF",
+  "text": "Saya pernah lihat di film! …Maksud saya, saya bisa coba, Pak.",
+  "say": "Saya pernah lihat di film! …Maksud saya, saya bisa coba, Pak.",
+  "node": "w59s5KlZpbuVCYFmEN2N",
+  "gen": "hfoLssv5xqvwsjzVxtWo"
+ },
+ {
+  "id": "narrator_115",
+  "who": "narrator",
+  "voice": "EnCLbDgELIxt71zlU1XS",
+  "text": "Sebelum rapat, Soekarno dan Hatta, ditemani Maeda, menemui Mayor Jenderal Nishimura, pejabat tinggi tentara Jepang.",
+  "say": "Sebelum rapat, Soekarno dan Hatta, ditemani Maeda, menemui Mayor Jenderal Nishimura, pejabat tinggi tentara Jepang.",
+  "node": "90rrS7KZKii5GWFtxryF",
+  "gen": "o2jBMN1nk2z07WyGYyLZ"
+ },
+ {
+  "id": "nishimura_116",
+  "who": "nishimura",
+  "voice": "hTrWlhYMcFyGnJtLQRmv",
+  "text": "Jepang sudah menyerah kepada Sekutu. Kami harus menjaga keadaan tetap seperti sekarang. Rapat PPKI untuk proklamasi saya larang.",
+  "say": "Jepang sudah menyerah kepada Sekutu. Kami harus menjaga keadaan tetap seperti sekarang. Rapat PPKI untuk proklamasi saya larang.",
+  "node": "q5Xz1uz4fBC9FGWca1kr",
+  "gen": "7FpA0BDIVtduzB00PSDn"
+ },
+ {
+  "id": "hatta_117",
+  "who": "hatta",
+  "voice": "aAhWWwGxdDh1mLDDqRCj",
+  "text": "Jadi Jepang tidak akan menepati janjinya sendiri?",
+  "say": "Jadi Jepang tidak akan menepati janjinya sendiri?",
+  "node": "YNOODHeRrqjNfWhIfkS3",
+  "gen": "EOtk31gMtgv12WS1MEvL"
+ },
+ {
+  "id": "raka_118",
+  "who": "raka",
+  "voice": "IrYd4UHXbHwNdmPDOwLF",
+  "text": "Dari wajah Bung Hatta saat keluar, aku tahu jawabannya: tidak. Sekarang mereka harus berjalan sendiri.",
+  "say": "Dari wajah Bung Hatta saat keluar, aku tahu jawabannya: tidak. Sekarang mereka harus berjalan sendiri.",
+  "node": "pCXdZZYD30TKHiAUDgnf",
+  "gen": "VQHzn8JBBvxHMv8mfP4n"
+ },
+ {
+  "id": "narrator_119",
+  "who": "narrator",
+  "voice": "EnCLbDgELIxt71zlU1XS",
+  "text": "Lewat tengah malam, rumah Laksamana Maeda penuh. Ada anggota PPKI, para pemuda, dan tokoh-tokoh lain.",
+  "say": "Lewat tengah malam, rumah Laksamana Maeda penuh. Ada anggota PPKI, para pemuda, dan tokoh-tokoh lain.",
+  "node": "opINCPmfuGFJO4YJmkWW",
+  "gen": "fHxyKQ02Q79zpoN0WUfY"
+ },
+ {
+  "id": "raka_120",
+  "who": "raka",
+  "voice": "IrYd4UHXbHwNdmPDOwLF",
+  "text": "Tunggu. Aku kenal ruangan ini. Tangga ini. Ruang makan ini. Ini museum yang tadi pagi aku kunjungi!",
+  "say": "Tunggu. Aku kenal ruangan ini. Tangga ini. Ruang makan ini. Ini museum yang tadi pagi aku kunjungi!",
+  "node": "xPHCZAAaUPWVYteygDV8",
+  "gen": "jFDarTnCCoEuzD2FS5jE"
+ },
+ {
+  "id": "maeda_121",
+  "who": "maeda",
+  "voice": "NaeQoy7oTZIAiXszqRMM",
+  "text": "Saya akan naik ke kamar. Ini urusan bangsa Indonesia. Silakan.",
+  "say": "Saya akan naik ke kamar. Ini urusan bangsa Indonesia. Silakan.",
+  "node": "WYZxZC998IWc0Rq0Pq8k",
+  "gen": "cLsvNASr3aSZGRGv88xt"
+ },
+ {
+  "id": "soekarno_122",
+  "who": "soekarno",
+  "voice": "XN16TD76fM7WTWg2wOlO",
+  "text": "Kalimat pertama harus jelas. Kita menyatakan merdeka.",
+  "say": "Kalimat pertama harus jelas. Kita menyatakan merdeka.",
+  "node": "tAX5N3zs04zq4kxovO8B",
+  "gen": "nTWWZQUrFTJXY0cwW4T5"
+ },
+ {
+  "id": "soebardjo_123",
+  "who": "soebardjo",
+  "voice": "zi2sZxzuWstqRH6ChHnS",
+  "text": "Bagaimana kalau: Kami bangsa Indonesia dengan ini menyatakan kemerdekaan Indonesia.",
+  "say": "Bagaimana kalau: Kami bangsa Indonesia dengan ini menyatakan kemerdekaan Indonesia.",
+  "node": "mgrvf3EatHPosqoXQwJH",
+  "gen": "SUW9g6gDfHZeDiY7ueiA"
+ },
+ {
+  "id": "hatta_124",
+  "who": "hatta",
+  "voice": "aAhWWwGxdDh1mLDDqRCj",
+  "text": "Lalu kalimat kedua: soal pemindahan kekuasaan harus dilakukan dengan cermat dan secepat-cepatnya.",
+  "say": "Lalu kalimat kedua: soal pemindahan kekuasaan harus dilakukan dengan cermat dan secepat-cepatnya.",
+  "node": "yGEYFb4HgXNzN2t2xgQK",
+  "gen": "tuN2AqA6x7vzdP3T4UC2"
+ },
+ {
+  "id": "soekarno_125",
+  "who": "soekarno",
+  "voice": "XN16TD76fM7WTWg2wOlO",
+  "text": "Keadaan yang mendesak telah memaksa kita semua mempercepat pelaksanaan Proklamasi Kemerdekaan.",
+  "say": "Keadaan yang mendesak telah memaksa kita semua mempercepat pelaksanaan Proklamasi Kemerdekaan.",
+  "node": "qpgd7R6xvCy4YdZ3LX6G",
+  "gen": "uppiQog8GAnrraOmB97z"
+ },
+ {
+  "id": "soekarno_126",
+  "who": "soekarno",
+  "voice": "XN16TD76fM7WTWg2wOlO",
+  "text": "Saya usulkan naskah ini ditandatangani oleh semua yang hadir.",
+  "say": "Saya usulkan naskah ini ditandatangani oleh semua yang hadir.",
+  "node": "GmxDsbMKikKKINUfFa0Z",
+  "gen": "4IXMzepPjp4moMje4Eyp"
+ },
+ {
+  "id": "pemuda_umum_127",
+  "who": "pemuda_umum",
+  "voice": "2woH9YgwQsL5efY2paur",
+  "text": "Tidak bisa! Kami tidak mau tanda tangan bersama orang-orang yang pernah bekerja untuk Jepang!",
+  "say": "Tidak bisa! Kami tidak mau tanda tangan bersama orang-orang yang pernah bekerja untuk Jepang!",
+  "node": "yn2JHEwes48kE93OitX1",
+  "gen": "EPs2JQtC91nX8eqQARsP"
+ },
+ {
+  "id": "sukarni_128",
+  "who": "sukarni",
+  "voice": "YfJ5oZ4aBgYs5gWJva1W",
+  "text": "Cukup dua orang saja yang tanda tangan: Bung Karno dan Bung Hatta, atas nama bangsa Indonesia.",
+  "say": "Cukup dua orang saja yang tanda tangan: Bung Karno dan Bung Hatta, atas nama bangsa Indonesia.",
+  "node": "Pjn88V22JtQkimR3a7HW",
+  "gen": "BSWKog3pV6GeVhIAqSF9"
+ },
+ {
+  "id": "raka_129",
+  "who": "raka",
+  "voice": "IrYd4UHXbHwNdmPDOwLF",
+  "text": "Semua mengangguk. Sekarang naskah ini harus diketik rapi.",
+  "say": "Semua mengangguk. Sekarang naskah ini harus diketik rapi.",
+  "node": "jVJ6HxehzDxUzaoYa8XR",
+  "gen": "MEnQjNg7FklQKms4uR2O"
+ },
+ {
+  "id": "soekarno_130",
+  "who": "soekarno",
+  "voice": "XN16TD76fM7WTWg2wOlO",
+  "text": "Sayuti, ketik naskah ini. Cepat, sebelum fajar.",
+  "say": "Sayuti, ketik naskah ini. Cepat, sebelum fajar.",
+  "node": "n8hcT3zrb2WdGtn8nH7w",
+  "gen": "vntB77M1SQmu6Yr0hFYo"
+ },
+ {
+  "id": "narrator_131",
+  "who": "narrator",
+  "voice": "EnCLbDgELIxt71zlU1XS",
+  "text": "Fajar hampir tiba, dan naskah ini belum diketik. Jari-jari Sayuti Melik sekarang milikmu.",
+  "say": "Fajar hampir tiba, dan naskah ini belum diketik. Jari-jari Sayuti Melik sekarang milikmu.",
+  "node": "xidUr2GTAp5sVtEJlAaP",
+  "gen": "OkqFAk9tXLJBHwrGq7gq"
+ },
+ {
+  "id": "raka_132",
+  "who": "raka",
+  "voice": "IrYd4UHXbHwNdmPDOwLF",
+  "text": "Ada beberapa kata yang harus kurapikan. Tanggalnya juga harus kutulis dengan cara Jepang.",
+  "say": "Ada beberapa kata yang harus kurapikan. Tanggalnya juga harus kutulis dengan cara Jepang.",
+  "node": "mftZ0ZDVLjVPg2mbXQ0z",
+  "gen": "H3FHA83Mu7P4NqI2QnzH"
+ },
+ {
+  "id": "sukarni_133",
+  "who": "sukarni",
+  "voice": "YfJ5oZ4aBgYs5gWJva1W",
+  "text": "Rakyat sudah kami kumpulkan di Lapangan Ikada!",
+  "say": "Rakyat sudah kami kumpulkan di Lapangan Ikada!",
+  "node": "2AFxW3qq1mQAVQqmKW85",
+  "gen": "fi7CDt83x5aSdqEhJRrN"
+ },
+ {
+  "id": "soekarno_134",
+  "who": "soekarno",
+  "voice": "XN16TD76fM7WTWg2wOlO",
+  "text": "Untuk apa kita harus memancing-mancing insiden? Kita bacakan di rumahku saja, Pegangsaan Timur 56, pukul sepuluh pagi.",
+  "say": "Untuk apa kita harus memancing-mancing insiden? Kita bacakan di rumahku saja, Pegangsaan Timur 56, pukul sepuluh pagi.",
+  "node": "lj3NP7YvP1gfoqueV3Rl",
+  "gen": "0l6X4hWdlHDs5a92pvxO"
+ },
+ {
+  "id": "narrator_135",
+  "who": "narrator",
+  "voice": "EnCLbDgELIxt71zlU1XS",
+  "text": "Kertas konsep tulisan tangan Soekarno hampir dibuang. Untung B.M. Diah memungut dan menyimpannya. Kini kertas itu dijaga di Arsip Nasional Republik Indonesia.",
+  "say": "Kertas konsep tulisan tangan Soekarno hampir dibuang. Untung B.M. Diah memungut dan menyimpannya. Kini kertas itu dijaga di Arsip Nasional Republik Indonesia.",
+  "node": "dX6xjLvXAm115JqBiZln",
+  "gen": "fYJml1KMsVYX4TMAaY9l"
+ },
+ {
+  "id": "raka_136",
+  "who": "raka",
+  "voice": "IrYd4UHXbHwNdmPDOwLF",
+  "text": "Kertas yang hampir dibuang itu… nanti aku lihat di museum. Di balik kaca.",
+  "say": "Kertas yang hampir dibuang itu… nanti aku lihat di museum. Di balik kaca.",
+  "node": "PYT9pJmhli42uiY36a9n",
+  "gen": "lwZzuPihSjwy7jgXgwCR"
+ },
+ {
+  "id": "narrator_137",
+  "who": "narrator",
+  "voice": "EnCLbDgELIxt71zlU1XS",
+  "text": "Jumat pagi, 17 Agustus 1945. Orang-orang mulai berdatangan ke halaman rumah Bung Karno. Soekarno demam sejak semalam, tapi hari ini ia tidak boleh beristirahat.",
+  "say": "Jumat pagi, 17 Agustus 1945. Orang-orang mulai berdatangan ke halaman rumah Bung Karno. Soekarno demam sejak semalam, tapi hari ini ia tidak boleh beristirahat.",
+  "node": "LQvFxGRqOVDf8zLoE7S2",
+  "gen": "xL20n5V4U2NXP84qUEo6"
+ },
+ {
+  "id": "fatmawati_138",
+  "who": "fatmawati",
+  "voice": "Wqclo0zByd49jo8dSPFk",
+  "text": "Bendera ini kujahit dengan tangan. Ukurannya tidak sempurna, tapi warnanya merah dan putih.",
+  "say": "Bendera ini kujahit dengan tangan. Ukurannya tidak sempurna, tapi warnanya merah dan putih.",
+  "node": "oFN8xV8m7DleFbAgMrOy",
+  "gen": "6iBYchrh5f2MDL5W9Vm4"
+ },
+ {
+  "id": "fatmawati_139",
+  "who": "fatmawati",
+  "voice": "Wqclo0zByd49jo8dSPFk",
+  "text": "Kau anak yang ikut ke Rengasdengklok, kan? Tolong bantu Pak Suhud. Tiangnya belum ada.",
+  "say": "Kau anak yang ikut ke Rengasdengklok, kan? Tolong bantu Pak Suhud. Tiangnya belum ada.",
+  "node": "Ct9brfN8R2QHMrQJY4iK",
+  "gen": "aSq1vPaKjmzHbvp4IwIK"
+ },
+ {
+  "id": "suhud_140",
+  "who": "suhud",
+  "voice": "6OXH9jpxHot1E4qjHGbn",
+  "text": "Tiang besi tidak ada. Pakai bambu dari belakang rumah saja.",
+  "say": "Tiang besi tidak ada. Pakai bambu dari belakang rumah saja.",
+  "node": "5opLvPwEdTNgZqtmEVks",
+  "gen": "dWDAKjiaUtnnM3Ry8Mjt"
+ },
+ {
+  "id": "narrator_141",
+  "who": "narrator",
+  "voice": "EnCLbDgELIxt71zlU1XS",
+  "text": "Hatta datang beberapa menit sebelum acara. Soekarno keluar berpakaian putih. Semua diam.",
+  "say": "Hatta datang beberapa menit sebelum acara. Soekarno keluar berpakaian putih. Semua diam.",
+  "node": "PdsA47bACFWTZqbRUEir",
+  "gen": "XSCWgMzTlbuAiiUEKo1X"
+ },
+ {
+  "id": "soekarno_142",
+  "who": "soekarno",
+  "voice": "XN16TD76fM7WTWg2wOlO",
+  "text": "Hanya bangsa yang berani mengambil nasib dalam tangan sendiri, akan dapat berdiri dengan kuatnya.",
+  "say": "Hanya bangsa yang berani mengambil nasib dalam tangan sendiri, akan dapat berdiri dengan kuatnya.",
+  "node": "LBIhPKFonG7WkgMfbuJm",
+  "gen": "S1wPNdQ6lzuFlEsf0VYK"
+ },
+ {
+  "id": "soekarno_143",
+  "who": "soekarno",
+  "voice": "XN16TD76fM7WTWg2wOlO",
+  "text": "Proklamasi. Kami bangsa Indonesia dengan ini menyatakan kemerdekaan Indonesia. Hal-hal yang mengenai pemindahan kekuasaan dan lain-lain diselenggarakan dengan cara saksama dan dalam tempo yang sesingkat-singkatnya.",
+  "say": "Proklamasi. Kami bangsa Indonesia dengan ini menyatakan kemerdekaan Indonesia. Hal-hal yang mengenai pemindahan kekuasaan dan lain-lain diselenggarakan dengan cara saksama dan dalam tempo yang sesingkat-singkatnya.",
+  "node": "o3rUpwvFOQYeGvIHFDS0",
+  "gen": "Xq3V6K4DmMGDFLQOVCRs"
+ },
+ {
+  "id": "soekarno_144",
+  "who": "soekarno",
+  "voice": "XN16TD76fM7WTWg2wOlO",
+  "text": "Jakarta, 17 Agustus 1945. Atas nama bangsa Indonesia, Soekarno–Hatta.",
+  "say": "Jakarta, 17 Agustus 1945. Atas nama bangsa Indonesia, Soekarno–Hatta.",
+  "node": "PfiAa3qDd6E2fNDUGO2j",
+  "gen": "FQj0vQxcnWPldkLlaSDl"
+ },
+ {
+  "id": "wilopo_145",
+  "who": "wilopo",
+  "voice": "hRjLhhyYJUDQhx3ZrQuY",
+  "text": "Mikrofonnya sudah siap. Mau kau bawa ke depan?",
+  "say": "Mikrofonnya sudah siap. Mau kau bawa ke depan?",
+  "node": "qhHv6blURyvnjHdmc9Or",
+  "gen": "8WzBizUQAbH8TjQPfVKL"
+ },
+ {
+  "id": "soekarno_146",
+  "who": "soekarno",
+  "voice": "XN16TD76fM7WTWg2wOlO",
+  "text": "Ibu Trimurti, silakan kibarkan bendera.",
+  "say": "Ibu Trimurti, silakan kibarkan bendera.",
+  "node": "S47cbDblRfpMYz9jB7Hs",
+  "gen": "zVIshuEomR019zSP6SCI"
+ },
+ {
+  "id": "trimurti_147",
+  "who": "trimurti",
+  "voice": "ByhtTqAIWVBpr3VOqHjx",
+  "text": "Lebih baik seorang prajurit yang mengibarkannya, Bung.",
+  "say": "Lebih baik seorang prajurit yang mengibarkannya, Bung.",
+  "node": "VwSfjrM2Em3umdgHTcVa",
+  "gen": "FikFLHjzYVuCCFF0XOxX"
+ },
+ {
+  "id": "narrator_148",
+  "who": "narrator",
+  "voice": "EnCLbDgELIxt71zlU1XS",
+  "text": "Tidak ada yang menyuruhnya maju. Ia maju sendiri. Kini giliranmu, Latief.",
+  "say": "Tidak ada yang menyuruhnya maju. Ia maju sendiri. Kini giliranmu, Latief.",
+  "node": "BM6naiY1h28HlML8NkER",
+  "gen": "tsa5aUTL82wXAYZsFaLc"
+ },
+ {
+  "id": "narrator_149",
+  "who": "narrator",
+  "voice": "EnCLbDgELIxt71zlU1XS",
+  "text": "Seorang fotografer, Frans Mendur, mengabadikan peristiwa ini. Foto-fotonya yang kita lihat di buku sejarah sampai hari ini.",
+  "say": "Seorang fotografer, Frans Mendur, mengabadikan peristiwa ini. Foto-fotonya yang kita lihat di buku sejarah sampai hari ini.",
+  "node": "krLtiNfTHwXonbfHCVQK",
+  "gen": "7F5zwHiHyzJlCrI0Bl1A"
+ },
+ {
+  "id": "raka_150",
+  "who": "raka",
+  "voice": "IrYd4UHXbHwNdmPDOwLF",
+  "text": "Foto itu. Aku pernah lihat foto itu di buku pelajaranku.",
+  "say": "Foto itu. Aku pernah lihat foto itu di buku pelajaranku.",
+  "node": "hFtfUXgfO6GVcsRwPWfQ",
+  "gen": "zPZ2PZdEToDUo9usENJt"
+ },
+ {
+  "id": "pemuda_umum_151",
+  "who": "pemuda_umum",
+  "voice": "2woH9YgwQsL5efY2paur",
+  "text": "Bung! Kami terlambat! Tolong bacakan lagi Proklamasinya!",
+  "say": "Bung! Kami terlambat! Tolong bacakan lagi Proklamasinya!",
+  "node": "Um9oubF5323HPOBKmFFa",
+  "gen": "y1IEhF7035UC7EmVzCgB"
+ },
+ {
+  "id": "soekarno_152",
+  "who": "soekarno",
+  "voice": "XN16TD76fM7WTWg2wOlO",
+  "text": "Proklamasi hanya diucapkan satu kali dan berlaku untuk selama-lamanya.",
+  "say": "Proklamasi hanya diucapkan satu kali dan berlaku untuk selama-lamanya.",
+  "node": "b0s7r4fJJcrPzTEZBh8v",
+  "gen": "zRtxLdO9ckCOmVW57VyO"
+ },
+ {
+  "id": "narrator_153",
+  "who": "narrator",
+  "voice": "EnCLbDgELIxt71zlU1XS",
+  "text": "Kami diutus untuk melarang Soekarno mengucapkan Proklamasi.",
+  "say": "Kami diutus untuk melarang Soekarno mengucapkan Proklamasi.",
+  "node": "aSCVJaUwVsK0wqbDpAa5",
+  "gen": "DMiwzW77dlGQyb7TKfhZ"
+ },
+ {
+  "id": "soekarno_154",
+  "who": "soekarno",
+  "voice": "XN16TD76fM7WTWg2wOlO",
+  "text": "Proklamasi sudah saya ucapkan.",
+  "say": "Proklamasi sudah saya ucapkan.",
+  "node": "TTu1kBXZ8a51KUWrEC39",
+  "gen": "JdUrcU2r3oDiVFJuCYhl"
+ },
+ {
+  "id": "narrator_155",
+  "who": "narrator",
+  "voice": "EnCLbDgELIxt71zlU1XS",
+  "text": "Para pemuda, pelajar, dan wartawan menyebarkan berita Proklamasi ke seluruh negeri, meskipun Jepang mencoba menghalangi.",
+  "say": "Para pemuda, pelajar, dan wartawan menyebarkan berita Proklamasi ke seluruh negeri, meskipun Jepang mencoba menghalangi.",
+  "node": "VlldzrOE2xwLsgwmhgal",
+  "gen": "MET0LCLVdvMNHpvZrvXD"
+ },
+ {
+  "id": "narrator_156",
+  "who": "narrator",
+  "voice": "EnCLbDgELIxt71zlU1XS",
+  "text": "{nama} berdiri lagi di ruang pengetikan museum. Kertas di mesin tik replika kini bertuliskan: Terima kasih sudah menyaksikan.",
+  "say": "Raka berdiri lagi di ruang pengetikan museum. Kertas di mesin tik replika kini bertuliskan: Terima kasih sudah menyaksikan.",
+  "node": "te2WRapCkb5a9irlLzCD",
+  "gen": "m03SIC94Av9X0myrUUu9"
+ },
+ {
+  "id": "pemandu_157",
+  "who": "pemandu",
+  "voice": "8gyW5JRM2tmNZd69QqSq",
+  "text": "Nah, ini dia! Dari tadi dicari teman-temanmu. Sudah ketemu jawabannya? Kenapa naskahnya ditulis di rumah orang Jepang?",
+  "say": "Nah, ini dia! Dari tadi dicari teman-temanmu. Sudah ketemu jawabannya? Kenapa naskahnya ditulis di rumah orang Jepang?",
+  "node": "cbM5YOv43eh8w9s5A2Ze",
+  "gen": "9CKdR11Rb2tgGSrML3UO"
+ },
+ {
+  "id": "raka_158",
+  "who": "raka",
+  "voice": "IrYd4UHXbHwNdmPDOwLF",
+  "text": "Sudah, Bu. Hotelnya menolak rapat malam-malam, dan Laksamana Maeda menawarkan rumahnya yang aman.",
+  "say": "Sudah, Bu. Hotelnya menolak rapat malam-malam, dan Laksamana Maeda menawarkan rumahnya yang aman.",
+  "node": "JjXsKfJQobK4vdvx4fsd",
+  "gen": "be8M3Twey7af05JYMdRx"
+ },
+ {
+  "id": "pemandu_159",
+  "who": "pemandu",
+  "voice": "8gyW5JRM2tmNZd69QqSq",
+  "text": "Wah! Kamu seperti melihatnya sendiri.",
+  "say": "Wah! Kamu seperti melihatnya sendiri.",
+  "node": "wfxkAc6l55VbxUXi14js",
+  "gen": "VoQsz4xjqNrnagWinA0T"
+ },
+ {
+  "id": "raka_160",
+  "who": "raka",
+  "voice": "IrYd4UHXbHwNdmPDOwLF",
+  "text": "Memang.",
+  "say": "Memang.",
+  "node": "3BzpoSkh14ZhnkZuS85R",
+  "gen": "wzx7ljq7yjsfMm5GtPgR"
+ }
+]

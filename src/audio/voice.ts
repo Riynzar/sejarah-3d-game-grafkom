@@ -1,5 +1,9 @@
+import { Howl } from 'howler';
+import { VOICE_CLIPS } from './voiceClips';
+
 /**
- * Suara tokoh memakai Web Speech API (suara bawaan peramban/Windows, bahasa Indonesia).
+ * Suara tokoh: utamanya rekaman ElevenLabs di public/audio/vo/ (lihat voiceClips.ts).
+ * Baris yang tidak punya rekaman dibacakan memakai Web Speech API (suara bawaan peramban/Windows, bahasa Indonesia).
  * Setiap tokoh punya nada & kecepatan berbeda. Bila peramban tidak punya suara bahasa Indonesia,
  * dipakai suara bawaan apa saja.
  */
@@ -71,8 +75,40 @@ export function setVoiceEnabled(on: boolean) {
   if (!on) stopSpeaking();
 }
 
+let currentClip: Howl | null = null;
+
+function stopClip() {
+  if (currentClip) {
+    currentClip.stop();
+    currentClip.unload();
+    currentClip = null;
+  }
+}
+
 export function stopSpeaking() {
+  stopClip();
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+}
+
+/** Putar rekaman ElevenLabs bila ada untuk baris ini. Mengembalikan false bila tidak ada. */
+function playClip(clean: string, who: string, opts: { volume?: number; interrupt?: boolean }): boolean {
+  const id = VOICE_CLIPS[`${who}|${clean}`];
+  if (!id) return false;
+  if (opts.interrupt !== false) stopSpeaking();
+  const clip = new Howl({
+    src: [`${import.meta.env.BASE_URL}audio/vo/${id}.mp3`],
+    volume: opts.volume ?? 1,
+    html5: false,
+    onend: () => {
+      if (currentClip === clip) {
+        clip.unload();
+        currentClip = null;
+      }
+    },
+  });
+  currentClip = clip;
+  clip.play();
+  return true;
 }
 
 /** Bacakan teks dengan suara tokoh `who` (ID tokoh, 'narrator', atau 'radio'). */
@@ -80,6 +116,7 @@ export function speak(text: string, who = 'narrator', opts: { volume?: number; i
   if (muted || !enabled || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
   const clean = text.replace(/[“”"*★]/g, '').replace(/\s+/g, ' ').trim();
   if (!clean) return;
+  if (playClip(clean, who, opts)) return;
   const synth = window.speechSynthesis;
   if (opts.interrupt !== false) synth.cancel();
   const u = new SpeechSynthesisUtterance(clean);
