@@ -33,14 +33,14 @@ class CanvasBoundary extends Component<{ children: ReactNode; onBack: () => void
   render() {
     if (this.state.failed) {
       return (
-        <div className="paper-texture flex h-full w-full items-center justify-center p-6">
+        <div className="bg-parchment flex h-full w-full items-center justify-center p-6">
           <div className="archive-panel max-w-md p-6 text-center">
             <h2 className="font-display text-xl font-bold text-ink">Tampilan 3D Tidak Dapat Dimuat</h2>
             <p className="mt-2 font-reading text-sm text-sepia">
               Peramban ini tidak mendukung akselerasi WebGL yang diperlukan untuk menampilkan ruangan 3D.
             </p>
             <button type="button" onClick={this.props.onBack} className="btn-primary mt-5">
-              Kembali ke Katalog Arsip
+              Kembali ke menu
             </button>
           </div>
         </div>
@@ -72,11 +72,6 @@ export function App() {
 
       {screen === 'playing' && room && (
         <div className="relative h-full w-full select-none">
-          {/* Masa lalu sedikit bernuansa sepia; masa kini berwarna penuh */}
-          <div
-            className="absolute inset-0 transition-[filter] duration-700"
-            style={{ filter: room.era === 'now' ? 'none' : 'sepia(0.28) saturate(0.9)' }}
-          >
           <CanvasBoundary onBack={exitToHub}>
             <Canvas
               shadows
@@ -87,8 +82,7 @@ export function App() {
               <RoomArena key={roomRunId} room={room} />
             </Canvas>
           </CanvasBoundary>
-          </div>
-          <WorldLabelsLayer />
+          {!paused && <WorldLabelsLayer />}
           <GameHUD />
           <MobileControls />
           <MechanicControlHint />
@@ -106,8 +100,7 @@ export function App() {
 
       {screen === 'complete' && <EventCompleteModal />}
 
-      {/* Popup arahan kontrol PC & Mobile — muncul otomatis saat webgame pertama dibuka */}
-      <GlobalControlsModal />
+      {screen !== 'hub' && <GlobalControlsModal />}
     </div>
   );
 }

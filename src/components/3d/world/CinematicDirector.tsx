@@ -54,6 +54,7 @@ export function CinematicDirector() {
           if (a.teleport) {
             st.x = a.teleport[0];
             st.z = a.teleport[1];
+            st.speed = 0;
             runtime.walk.delete(a.actor);
           }
           if (a.moveTo) runtime.walk.set(a.actor, { x: a.moveTo[0], z: a.moveTo[1], speed: a.speed ?? 1.9 });
@@ -65,6 +66,22 @@ export function CinematicDirector() {
         runtime.cine.active = false;
       }
     } else if (!cur && lastKey.current) {
+      // Lewati intro sebelum adegan bangun juga harus mengembalikan kontrol pemain.
+      if (lastKey.current.startsWith('intro-')) {
+        runtime.pose.delete('player');
+        const room = getActiveRoom(useGameStore.getState());
+        // Jika intro dilewati di tengah perjalanan, mulai misi di posisi tunggu.
+        if (room?.mechanic.type === 'reach_point') {
+          for (const npc of room.npcs) {
+            const st = runtime.npcs.get(npc.id);
+            if (!st) continue;
+            runtime.walk.delete(npc.id);
+            [st.x, st.z] = npc.position;
+            st.speed = 0;
+            st.facing = ((npc.facing ?? 0) * Math.PI) / 180;
+          }
+        }
+      }
       lastKey.current = '';
       runtime.cine.active = false;
     }
@@ -76,15 +93,21 @@ export function CinematicDirector() {
       const dx = w.x - st.x;
       const dz = w.z - st.z;
       const d = Math.hypot(dx, dz);
-      if (d < 0.06) {
+      if (d <= w.speed * dt) {
+        st.x = w.x;
+        st.z = w.z;
         st.speed = 0;
+        const npc = getActiveRoom(useGameStore.getState())?.npcs.find((n) => n.id === id);
+        if (npc?.facing !== undefined && npc.position[0] === w.x && npc.position[1] === w.z) {
+          st.facing = (npc.facing * Math.PI) / 180;
+        }
         runtime.walk.delete(id);
         return;
       }
-      const step = Math.min(d, w.speed * dt);
+      const step = w.speed * dt;
       st.x += (dx / d) * step;
       st.z += (dz / d) * step;
-      st.speed = step / dt;
+      st.speed = w.speed;
       st.facing = dampAngle(st.facing, headingOf(dx, dz), 9, dt);
     });
 

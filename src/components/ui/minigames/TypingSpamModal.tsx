@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Keyboard, Sunrise, X } from 'lucide-react';
+import { Keyboard, Sunrise } from 'lucide-react';
+import { GameDialog } from '../GameDialog';
 import { sfx } from '../../../audio/sfx';
 import { getActiveRoom, useGameStore } from '../../../store/useGameStore';
 
@@ -18,12 +19,19 @@ export function TypingSpamModal() {
   const cfg = room?.mechanic.type === 'typing_spam' ? room.mechanic : null;
   const [typed, setTyped] = useState(0);
   const [timeLeft, setTimeLeft] = useState(cfg?.timeLimit ?? 30);
+  // Ikuti durasi aktual tiap percobaan tanpa mengubah penghitung waktu.
+  const [duration, setDuration] = useState(timeLeft);
   const [phase, setPhase] = useState<'type' | 'late' | 'changes' | 'done'>('type');
   const [changeIdx, setChangeIdx] = useState(0);
   const [wrong, setWrong] = useState(false);
   const typedRef = useRef(0);
 
   const total = cfg?.text.length ?? 1;
+
+  const cursor = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    cursor.current?.scrollIntoView({ block: 'nearest' });
+  }, [typed]);
 
   // Hitung mundur menuju fajar
   useEffect(() => {
@@ -71,6 +79,7 @@ export function TypingSpamModal() {
     addMistake();
     typedRef.current = 0;
     setTyped(0);
+    setDuration(cfg.timeLimit);
     setTimeLeft(cfg.timeLimit);
     setPhase('type');
   };
@@ -99,113 +108,107 @@ export function TypingSpamModal() {
     setTyped(0);
     setChangeIdx(0);
     setPhase('type');
+    setDuration(cfg.timeLimit);
     setTimeLeft(cfg.timeLimit);
     solvePuzzle();
   };
 
-  const dawn = 1 - timeLeft / cfg.timeLimit;
+  const dawn = 1 - timeLeft / duration;
 
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-ink/60 p-3 backdrop-blur-[2px] animate-fadeIn sm:p-4">
-      <div className="archive-sheet relative flex max-h-[94vh] w-full max-w-2xl flex-col overflow-hidden animate-riseIn">
-        <header className="shrink-0 border-b border-sepialine px-5 pb-3 pt-4 pr-14 sm:px-6">
-          <button type="button" onClick={closePuzzle} aria-label="Tutup" className="btn-round absolute right-3 top-3 h-9 w-9">
-            <X className="h-4 w-4" />
-          </button>
-          <div className="eyebrow flex items-center gap-1.5">
-            <Keyboard className="h-3.5 w-3.5" />
-            <span>Mesin Tik Sayuti Melik</span>
-          </div>
-          {phase === 'type' || phase === 'late' ? (
-            <div className="mt-2 flex items-center gap-2">
-              <Sunrise className="h-4 w-4 shrink-0 text-brass-dark" />
-              <div className="h-2.5 flex-1 overflow-hidden rounded-full border border-sepialine bg-[#2B3550]">
-                <div
-                  className="h-full bg-gradient-to-r from-[#6B5B8E] via-[#E59A5B] to-[#F6D778] transition-all"
-                  style={{ width: `${dawn * 100}%` }}
-                />
-              </div>
-              <span className="w-10 text-right font-ui text-xs font-extrabold text-ink">{Math.ceil(timeLeft)}s</span>
-            </div>
-          ) : (
-            <h2 className="mt-0.5 font-display text-xl font-bold text-ink">Apa yang diubah Sayuti?</h2>
-          )}
-        </header>
-
-        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4 sm:px-6">
-          {(phase === 'type' || phase === 'late') && (
-            <>
-              <div className="min-h-[9rem] whitespace-pre-wrap rounded-xl border border-sepialine bg-[#FBF8F0] px-4 py-3 font-mono text-[13px] leading-relaxed text-ink shadow-inner">
-                {cfg.text.slice(0, typed)}
-                <span className="animate-pulse">▍</span>
-              </div>
-              {phase === 'type' ? (
-                <button
-                  type="button"
-                  onPointerDown={(e) => {
-                    e.preventDefault();
-                    press();
-                  }}
-                  className="btn-chunky mt-3 w-full select-none py-4 text-base"
-                >
-                  TIK! (tekan tombol apa saja / ketuk berulang)
-                </button>
-              ) : (
-                <div className="mt-3 rounded-xl border-2 border-danger/50 bg-danger/10 p-3 text-center">
-                  <p className="font-reading text-sm text-ink">Matahari sudah terbit sebelum naskah selesai diketik.</p>
-                  <button type="button" onClick={restart} className="btn-primary mt-2 text-xs">
-                    Ulangi dari awal
-                  </button>
-                </div>
-              )}
-            </>
-          )}
-
-          {phase === 'changes' && change && (
-            <div>
-              <p className="font-reading text-sm text-ink">
-                Di konsep tulisan tangan tertulis <b>“{change.before}”</b>. Di naskah ketikan, Sayuti menggantinya menjadi…
-              </p>
-              <div className={`mt-3 grid gap-2 sm:grid-cols-2 ${wrong ? 'animate-shake' : ''}`}>
-                {options.map((o) => (
-                  <button
-                    key={o}
-                    type="button"
-                    onClick={() => pickChange(o)}
-                    className="rounded-xl border-2 border-sepialine bg-cream/80 px-4 py-3 text-left font-reading text-sm text-ink hover:border-maroon hover:bg-paper"
-                  >
-                    “{o}”
-                  </button>
-                ))}
-              </div>
-              <p className="mt-2 text-[11px] font-bold text-sepia">
-                Perubahan {changeIdx + 1}/{cfg.changes.length}
-              </p>
-            </div>
-          )}
-
-          {phase === 'done' && (
-            <div className="rounded-xl border-2 border-success/60 bg-success/10 p-4">
-              <p className="font-display text-lg font-bold text-ink">Naskah selesai diketik!</p>
-              <ul className="mt-2 space-y-1 font-reading text-sm text-ink">
-                {cfg.changes.map((c) => (
-                  <li key={c.before}>
-                    “{c.before}” → <b>“{c.after}”</b>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+    <GameDialog title="mesin tik" onClose={closePuzzle} className={phase === 'type' ? 'h-[34rem] max-w-2xl' : 'max-w-2xl'}>
+      <header className="dialog-header">
+        <div className="eyebrow flex items-center gap-1.5">
+          <Keyboard className="h-3.5 w-3.5" />
+          <span>Mesin Tik Sayuti Melik</span>
         </div>
+        {phase === 'type' || phase === 'late' ? (
+          <div className="mt-2 flex items-center gap-2">
+            <Sunrise className="h-4 w-4 shrink-0 text-brass-dark" />
+            <div className="h-2.5 flex-1 overflow-hidden rounded-full border border-sepialine bg-[#2B3550]">
+              <div
+                className="h-full bg-brass transition-[width]"
+                style={{ width: `${dawn * 100}%` }}
+              />
+            </div>
+            <span className="w-10 text-right font-ui text-sm font-bold text-ink">{Math.ceil(timeLeft)}s</span>
+          </div>
+        ) : (
+          <h2 className="mt-0.5 font-display text-xl font-bold text-ink">Apa yang diubah Sayuti?</h2>
+        )}
+      </header>
+
+      <div key={phase} className="dialog-body grow">
+        {(phase === 'type' || phase === 'late') && (
+          <>
+            <div className="min-h-24 whitespace-pre-wrap text-base leading-relaxed text-ink">
+              {cfg.text.slice(0, typed)}
+              <span className="text-maroon" ref={cursor}>▍</span>
+            </div>
+            {phase === 'late' && (
+              <div className="mt-3 rounded-lg border border-danger/50 bg-danger/10 p-3 text-center">
+                <p className="font-reading text-base text-ink">Matahari sudah terbit sebelum naskah selesai diketik.</p>
+                <button type="button" autoFocus onClick={restart} className="btn-primary mt-2 text-sm">
+                  Ulangi dari awal
+                </button>
+              </div>
+            )}
+          </>
+        )}
+
+        {phase === 'changes' && change && (
+          <div>
+            <p className="font-reading text-base text-ink">
+              Di konsep tulisan tangan tertulis <b>“{change.before}”</b>. Di naskah ketikan, Sayuti menggantinya menjadi…
+            </p>
+            <div className={`mt-3 grid gap-2 sm:grid-cols-2 ${wrong ? 'animate-shake' : ''}`}>
+              {options.map((o) => (
+                <button
+                  key={o}
+                  type="button"
+                  onClick={() => pickChange(o)}
+                  className="answer"
+                >
+                  “{o}”
+                </button>
+              ))}
+            </div>
+            {wrong && <p role="status" className="mt-2 font-bold text-danger">Belum tepat. Coba pilihan lain.</p>}
+            <p className="mt-2 text-sm font-bold text-sepia">
+              Perubahan {changeIdx + 1}/{cfg.changes.length}
+            </p>
+          </div>
+        )}
 
         {phase === 'done' && (
-          <footer className="shrink-0 border-t border-sepialine bg-cream/60 px-5 py-3 sm:px-6">
-            <button type="button" onClick={finish} className="btn-chunky w-full py-2.5 text-sm" autoFocus>
-              Selesai
-            </button>
-          </footer>
+          <div className="rounded-lg border border-success/60 bg-success/10 p-4">
+            <p className="font-display text-lg font-bold text-ink">Naskah selesai diketik!</p>
+            <ul className="mt-2 space-y-1 font-reading text-base text-ink">
+              {cfg.changes.map((c) => (
+                <li key={c.before}>
+                  “{c.before}” → <b>“{c.after}”</b>
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
       </div>
-    </div>
+
+      {phase === 'type' && (
+        <footer className="dialog-footer">
+          <button type="button" className="btn-primary w-full select-none py-3"
+            onPointerDown={(e) => { e.preventDefault(); press(); }}>
+            Ketuk atau tekan tombol berulang
+          </button>
+        </footer>
+      )}
+      {phase === 'done' && (
+        <footer className="dialog-footer">
+          <button type="button" onClick={finish} className="btn-primary w-full" autoFocus>
+            Selesai
+          </button>
+        </footer>
+      )}
+    </GameDialog>
   );
 }

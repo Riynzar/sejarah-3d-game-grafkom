@@ -65,6 +65,11 @@ export const runtime = {
   rhythm: { active: false, marker: 0, zoneStart: 0.4, zoneWidth: 0.2, flash: 0, flashGood: true },
 };
 
+export function stopRhythm() {
+  runtime.rhythm.active = false;
+  runtime.lockMovement = false;
+}
+
 export function resetRuntime() {
   runtime.time = 0;
   runtime.colliders = [];

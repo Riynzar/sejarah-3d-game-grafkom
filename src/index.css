@@ -3,73 +3,266 @@
 @tailwind utilities;
 
 @layer base {
-  html,
-  body,
-  #root {
-    height: 100%;
-  }
+  html, body, #root { height: 100%; }
   body {
-    @apply bg-parchment text-ink font-ui antialiased;
-    margin: 0;
+    @apply bg-parchment font-ui text-ink antialiased;
     overscroll-behavior: none;
     -webkit-tap-highlight-color: transparent;
   }
-  ::selection {
-    background: rgba(184, 138, 68, 0.3);
+  ::selection { @apply bg-brass/30; }
+  button {
+    @apply transition duration-150;
+    touch-action: manipulation;
   }
+  button:focus-visible {
+    outline: 3px solid #A04732;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 3px #FFFAF0;
+  }
+  button:enabled:active { scale: .97; }
+  button:disabled { cursor: not-allowed; }
+  button svg { flex-shrink: 0; }
+  :where(p, h1, h2, h3, li) { overflow-wrap: anywhere; }
 }
 
 @layer components {
-  /* Panel kartu bergaya toy-archive */
-  .archive-panel {
-    @apply bg-paper border-2 border-sepialine border-b-4 rounded-2xl shadow-archive;
+  .archive-panel, .archive-sheet {
+    @apply rounded-xl border border-sepialine bg-paper text-ink shadow-archive;
   }
-  /* Lembar arsip bacaan sejarah asli dengan border ganda sepia */
-  .archive-sheet {
-    @apply bg-paper rounded-2xl;
-    border: 3px double #c8b8a2;
-    box-shadow: 0 0 0 6px #faf6ee, 0 0 0 7px #c8b8a2, 0 24px 48px -24px rgba(43, 33, 26, 0.45);
-  }
-  /* Tombol game chunky tactile */
-  .btn-chunky {
-    @apply inline-flex items-center justify-center gap-2 rounded-2xl bg-maroon px-6 py-3 font-ui text-sm font-extrabold tracking-wide text-paper
-      border-2 border-maroon-dark border-b-[5px] shadow-archive transition-all
-      hover:bg-[#9C2B2B] active:translate-y-0.5 active:border-b-2
-      focus:outline-none focus-visible:ring-2 focus-visible:ring-brass disabled:opacity-50;
+  .btn-primary, .btn-secondary, .btn-quiet, .btn-icon {
+    @apply inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg px-4 py-2 font-ui text-base font-bold disabled:opacity-50;
   }
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-maroon px-4 py-2.5 font-ui text-sm font-bold text-paper
-      border-2 border-maroon-dark border-b-4 transition-all hover:bg-[#9C2B2B] active:translate-y-0.5 active:border-b-2
-      focus:outline-none focus-visible:ring-2 focus-visible:ring-brass disabled:opacity-50;
+    @apply bg-forest text-paper shadow-[0_3px_0_#2B4232] enabled:hover:bg-forest-dark enabled:active:translate-y-0.5 enabled:active:shadow-none;
   }
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-cream px-4 py-2.5 font-ui text-sm font-bold text-ink
-      border-2 border-sepialine border-b-4 transition-all hover:bg-[#E2D7C4] active:translate-y-0.5 active:border-b-2
-      focus:outline-none focus-visible:ring-2 focus-visible:ring-brass disabled:opacity-50;
+    @apply border border-sepialine bg-paper text-forest enabled:hover:border-forest enabled:hover:bg-forest-light;
   }
-  .btn-round {
-    @apply inline-flex h-11 w-11 items-center justify-center rounded-full bg-paper/95 text-ink
-      border-2 border-sepialine border-b-4 shadow-archive backdrop-blur-sm transition-all
-      hover:bg-cream active:translate-y-0.5 active:border-b-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-brass;
+  .btn-quiet, .btn-icon { @apply px-2 text-forest enabled:hover:bg-forest-light; }
+  .btn-icon { @apply h-11 w-11 shrink-0; }
+  .kbd { @apply inline-flex min-w-9 justify-center rounded-md border border-sepialine border-b-2 bg-parchment px-2 py-1 text-center text-sm font-bold; }
+  .eyebrow { @apply text-[15px] font-bold text-maroon; }
+  .page-title { @apply font-display text-[1.75rem] font-bold leading-tight text-forest sm:text-3xl; }
+  .guide-tab {
+    @apply flex min-h-12 flex-1 items-center justify-center gap-1.5 border-b-[3px] border-transparent text-sm font-bold text-sepia hover:text-forest aria-pressed:border-forest aria-pressed:text-forest sm:text-base;
   }
-  .btn-icon {
-    @apply inline-flex h-10 w-10 items-center justify-center rounded-xl bg-paper/95 text-ink
-      border-2 border-sepialine border-b-4 shadow-archive transition-all
-      hover:bg-cream active:translate-y-0.5 active:border-b-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-brass;
+  .answer {
+    @apply min-h-12 w-full rounded-lg border border-sepialine bg-parchment px-4 py-3 text-left text-base leading-snug text-ink enabled:hover:border-forest enabled:hover:bg-forest-light;
   }
-  .kbd {
-    @apply inline-flex min-w-[2rem] items-center justify-center rounded-lg border-2 border-sepialine border-b-[3px] bg-paper px-2 py-0.5
-      font-ui text-xs font-extrabold text-ink shadow-sm;
+  .game-dialog {
+    @apply m-auto w-[calc(100%-1.5rem)] overflow-hidden p-0;
+    max-height: calc(100dvh - 1.5rem);
   }
-  .eyebrow {
-    @apply font-ui text-[11px] font-bold uppercase tracking-[0.16em] text-brass-dark;
+  .game-dialog[open] { @apply flex flex-col; }
+  .game-dialog:focus { outline: none; }
+  .game-dialog::backdrop { @apply bg-ink/60; }
+  .dialog-header { @apply min-h-14 shrink-0 border-b border-sepialine px-5 py-3 pr-14 sm:pl-7 sm:py-4; }
+  .dialog-body { @apply min-h-0 scroll-py-4 overflow-y-auto overscroll-contain px-5 py-4 sm:px-7 sm:py-5; }
+  .dialog-footer { @apply shrink-0 border-t border-sepialine px-5 py-3 sm:px-7 sm:py-4; }
+  .reading { @apply space-y-4 text-base leading-relaxed sm:text-lg sm:leading-relaxed; }
+  .sources { @apply mt-5 space-y-1 border-t border-sepialine pt-3 text-sm leading-relaxed text-sepia; }
+  .game-hud {
+    padding: max(.75rem, env(safe-area-inset-top)) max(.75rem, env(safe-area-inset-right))
+      max(1rem, env(safe-area-inset-bottom)) max(.75rem, env(safe-area-inset-left));
   }
-  .paper-texture {
-    background-color: #f4efe6;
-    background-image: radial-gradient(rgba(92, 75, 62, 0.06) 1px, transparent 1px),
-      radial-gradient(rgba(92, 75, 62, 0.04) 1px, transparent 1px);
-    background-size: 22px 22px, 37px 37px;
-    background-position: 0 0, 11px 17px;
+  .mission-sheet, .mission-tools {
+    @apply rounded-md border border-sepialine bg-paper text-ink shadow-archive;
+  }
+  .mission-sheet {
+    @apply pointer-events-auto relative min-w-0 max-w-[22rem];
+    box-shadow: 0 2px 0 #d4c6ad, 0 5px 14px #302c262e;
+  }
+  .mission-sheet::before {
+    content: '';
+    @apply pointer-events-none absolute -top-px left-4 h-6 w-3 bg-maroon;
+    clip-path: polygon(0 0,100% 0,100% 100%,50% 78%,0 100%);
+  }
+  .mission-sheet summary {
+    @apply flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-md pl-9 pr-3 focus-visible:outline-forest;
+  }
+  .mission-sheet summary::-webkit-details-marker { display: none; }
+  .mission-sheet[open] summary svg { transform: rotate(180deg); }
+  .mission-sheet[open] summary { @apply -mb-1.5; }
+  .mission-chapter { @apply text-xs font-bold uppercase tracking-[.13em] text-maroon-dark; }
+  .mission-sheet p { @apply pointer-events-none px-4 pb-2.5 font-semibold leading-snug; }
+  .mission-sheet progress { @apply block h-1 w-full rounded-b bg-cream; appearance: none; }
+  .mission-sheet progress::-webkit-progress-bar { @apply bg-cream; }
+  .mission-sheet progress::-webkit-progress-value { @apply bg-forest; }
+  .mission-sheet progress::-moz-progress-bar { @apply bg-forest; }
+  .mission-tools { @apply flex items-center gap-1 p-1; }
+  .mission-tools button { @apply rounded px-2; }
+  .mission-tools .btn-icon { @apply border-l border-sepialine; }
+  .interaction-hint {
+    @apply flex items-center gap-2.5 rounded-md border border-cream/40 bg-ink/95 px-3 py-2 font-semibold text-paper shadow-archive;
+  }
+  .interaction-hint kbd {
+    @apply shrink-0 rounded border-b-2 border-brass bg-paper px-2 font-ui text-sm font-bold leading-6 text-ink;
+  }
+  .mission-menu { @apply z-10 w-48; }
+  .menu-books { display: none; }
+  .mission-menu button { @apply flex min-h-11 items-center gap-2 rounded-md px-2 text-left font-semibold hover:bg-forest-light; }
+  .hud-bottom { @apply mx-auto max-w-full; }
+  .inspect-label {
+    @apply flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-1 text-xs font-bold shadow-sm;
+  }
+  .hotbar { position: relative; }
+  .touch-pad {
+    padding: 0 max(16px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  }
+  @media (max-width: 600px) {
+    .game-hud { padding-top: max(6px, env(safe-area-inset-top)); }
+    .mission-sheet p { @apply px-2.5 pb-2; }
+    .mission-sheet summary { @apply pr-2; }
+    .mission-sheet[open] summary { @apply -mb-2; }
+    .mission-sheet, .hud-bottom { font-size: 15px; }
+    .game-hud:has(+ .touch-pad) .hud-bottom {
+      margin-bottom: max(155px, calc(env(safe-area-inset-bottom) + 135px));
+    }
+  }
+  @media (max-width: 600px) and (min-height: 501px) {
+    .mission-tools { @apply p-0.5; }
+    .mission-tools .btn-quiet { display: none; }
+    .mission-tools .btn-icon { @apply border-0; }
+    .menu-books { @apply grid border-b border-sepialine; }
+    .menu-books button { @apply justify-start; }
+  }
+  @media (min-width: 601px) {
+    .game-hud:has(+ .touch-pad) .hud-bottom { max-width: calc(100vw - 288px); }
+  }
+  @media (max-height: 500px) {
+    .game-hud { padding-block: 6px; }
+    .mission-sheet { @apply max-w-[min(35vw,320px)] text-sm; }
+    .mission-sheet summary { @apply pl-8 pr-2; }
+    .mission-sheet p { @apply px-2.5 pb-1.5; }
+    .mission-sheet::before { @apply left-3 h-5; }
+    .mission-tools { @apply p-0.5; }
+    .mission-tools .btn-quiet { @apply py-1; }
+    .mission-tools span { display: none; }
+    .mission-menu { @apply w-[min(94vw,352px)] grid-cols-2 text-sm; }
+    .touch-pad { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+    .hud-bottom { @apply gap-1 text-sm; }
+    .hotbar li { @apply h-8 w-8; }
+    .game-hud:has(+ .touch-pad) .hud-bottom { max-width: calc(100vw - 256px); margin-bottom: 0; }
+  }
+  .journal-entry { @apply border-b border-sepialine open:pb-5; }
+  .journal-entry > summary {
+    @apply flex min-h-12 cursor-pointer list-none items-center gap-2 py-3 font-bold leading-snug hover:text-maroon focus-visible:outline-forest;
+  }
+  .journal-entry > summary::-webkit-details-marker { display: none; }
+  .journal-entry[open] > summary { @apply text-maroon; }
+  .journal-entry[open] > summary > svg { transform: rotate(180deg); }
+  .journey-report { @apply rounded-md border-t-[5px] border-t-forest; }
+  .report-heading { @apply flex items-center justify-between gap-2 pb-4; }
+  .completion-seal {
+    @apply w-[clamp(4rem,19vw,6.5rem)] shrink-0 text-maroon;
+    transform: rotate(-10deg);
+  }
+  .report-totals {
+    @apply grid grid-cols-3 divide-x divide-sepialine border-y-[3px] border-double border-forest/60 py-2 text-center;
+  }
+  .report-totals > div { @apply flex flex-col-reverse justify-end px-1; }
+  .report-totals dt { @apply text-xs font-semibold leading-tight text-sepia sm:text-sm; }
+  .report-totals dd { @apply font-display text-xl font-bold leading-tight text-forest sm:text-2xl; }
+  .report-section { @apply flex items-center gap-3 font-display text-2xl font-bold text-forest; }
+  .report-section::after { content: ''; @apply grow border-t border-sepialine; }
+  .journey-report .dialog-footer { @apply bg-cream; }
+  @media (max-width: 420px) {
+    .report-heading h1 { @apply text-[1.35rem]; }
+    .journey-report .dialog-body, .journey-report .dialog-footer { @apply px-3; }
+    .journey-report .dialog-footer button { @apply px-2 text-sm; }
+    .journey-report .journal-entry > summary { @apply flex-wrap gap-1; }
+    .journey-report .journal-entry > summary > span:first-child { @apply basis-full; }
+    .journey-report .journal-entry > summary > svg { @apply ml-auto; }
+  }
+  .speech-scene {
+    @apply fixed inset-0 z-50 flex cursor-pointer flex-col justify-end gap-3;
+    padding: 12px 12px max(3vh, env(safe-area-inset-bottom));
+  }
+  .speech-object { @apply relative flex min-h-0 flex-1 cursor-auto items-center justify-center; }
+  .dialogue {
+    @apply w-full max-w-3xl shrink-0 overflow-y-auto px-4 py-3 sm:px-6 sm:py-4;
+    max-height: 64dvh;
+  }
+  .dialogue p { @apply text-[17px] leading-relaxed sm:text-[19px]; }
+  .speaker { @apply text-lg font-bold text-maroon; }
+  .speech-frame { @apply relative mx-auto w-full max-w-3xl shrink-0; }
+  .speaker-picture {
+    @apply pointer-events-none absolute bottom-[calc(100%-1.5rem)] left-2 select-none object-contain drop-shadow-md;
+    width: clamp(104px, 23dvh, 192px);
+    aspect-ratio: 1;
+  }
+  .speech-frame:not(.player-speaking) .speaker-picture { transform: scaleX(-1); }
+  .player-speaking .speaker-picture { left: auto; right: clamp(1.5rem, 7%, 3.5rem); }
+  .speech-box {
+    @apply relative flex flex-col gap-2 rounded-lg border border-sepialine border-t-[3px] border-t-maroon bg-paper;
+    box-shadow: 0 3px 0 #d4c6ad, 0 10px 30px #211a133d;
+    max-height: 62dvh;
+    overflow: hidden;
+  }
+  .speech-box p { @apply min-h-0 overflow-y-auto overscroll-contain pr-1; }
+  .speech-heading { @apply flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1; }
+  .speaker-tag { @apply break-words font-display text-[1.375rem] font-bold leading-tight text-maroon-dark; }
+  .speech-heading::after { content: ''; @apply grow border-t border-sepialine; }
+  .speech-box .btn-primary { @apply rounded-md bg-maroon shadow-none enabled:hover:bg-maroon-dark; }
+  .speech-box .dialogue-controls { @apply mt-0 shrink-0; }
+
+  /* Sisakan ruang untuk dokumen, juga saat layar pendek. */
+  .with-object .speaker-picture { @apply bottom-auto left-3 right-auto top-1 z-10 w-12; }
+  .with-object .speech-frame:has(.speaker-picture) .speech-heading { @apply min-h-10 pl-12; }
+  .with-object .speech-box { max-height: 52dvh; }
+  @media (max-height: 500px) {
+    .speech-scene { padding: 6px; }
+    .speech-scene.with-object { @apply grid grid-cols-[2fr_3fr] items-center; }
+    .speech-object { height: calc(100dvh - 20px); }
+    .dialogue { @apply px-4 py-2; }
+    .with-object .dialogue { max-height: 94dvh; }
+    .dialogue p { @apply text-base leading-snug; }
+    .speech-box { @apply gap-1; }
+    .speaker-tag { @apply text-lg; }
+    .speaker-picture { width: 28dvh; bottom: calc(100% - .5rem); }
+  }
+
+  .lobby {
+    @apply grid h-dvh justify-items-center gap-2 overflow-auto bg-parchment;
+    grid-template-rows: auto minmax(150px, 1fr) auto;
+    padding: max(.75rem, env(safe-area-inset-top)) max(12px, 2vw) max(.5rem, env(safe-area-inset-bottom));
+  }
+  .lobby > header { @apply w-full; }
+  .lobby-brand, .lobby-tool, .lobby-title {
+    @apply border-2 border-b-4 border-sepialine bg-paper shadow-archive;
+  }
+  .lobby-brand { @apply mr-auto inline-flex items-center gap-2 rounded-2xl px-3 py-2 font-display text-lg font-bold sm:text-xl; }
+  .lobby-tool { @apply grid h-12 w-12 shrink-0 place-items-center rounded-full hover:bg-cream; }
+  .lobby-model {
+    @apply w-full min-w-0 self-center;
+    height: min(100%, 62vw);
+    min-height: 0;
+  }
+  .lobby-actions { @apply grid w-full max-w-md gap-3; }
+  .lobby-title { @apply grid w-full max-w-sm gap-1 rounded-2xl px-3 py-2 text-center; }
+  .lobby-title h1 { @apply font-display text-2xl font-bold leading-tight sm:text-3xl; }
+  .lobby-play {
+    @apply mx-auto flex min-h-14 w-full max-w-xs flex-wrap items-center justify-center gap-x-3 rounded-2xl border-2 border-b-[5px] border-maroon-dark bg-maroon px-3 py-2 text-lg font-bold text-paper shadow-archive hover:bg-maroon-dark active:translate-y-0.5;
+  }
+  @media (max-height: 660px) {
+    .lobby { gap: 4px; padding-block: 6px; }
+    .lobby-actions { gap: 6px; }
+    .lobby-play { min-height: 48px; }
+  }
+  @media (max-height: 500px) and (orientation: landscape) {
+    .lobby { grid-template: 'header header' auto 'model menu' 1fr / 1fr min(52%, 370px); }
+    .lobby > header { grid-area: header; }
+    .lobby-model { grid-area: model; height: min(100%, 28vw); }
+    .lobby-actions { grid-area: menu; align-self: center; gap: 4px; }
+    .lobby-actions p { font-size: 13px; }
+    .lobby-title { padding-block: 4px; }
+    .lobby-actions .btn-quiet { padding-inline: 4px; }
+  }
+  @media (max-height: 480px) {
+    .dialog-header, .dialog-footer { @apply py-2; }
+    .dialog-header { max-height: 35dvh; overflow-y: auto; }
+    .dialog-body { @apply py-3; }
+    .page-title { @apply text-2xl; }
   }
 }
 
@@ -78,15 +271,21 @@
   user-select: none;
   white-space: nowrap;
   transform: translate(-50%, -100%);
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
 }
 
-/* ------------------------------------------------------------------ */
-/* Cerita v2: transisi, kartu tempat, cutscene                         */
-/* ------------------------------------------------------------------ */
+@media (max-height: 500px) {
+  .npc-label { transform: translate(-50%, 0); }
+}
+
+@media (max-height: 500px), (max-width: 600px) {
+  .inspect-label { padding: 5px; }
+  .inspect-label span { @apply sr-only; }
+}
+
+@keyframes archive-loading { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes story-fade-in { from { opacity: 0 } to { opacity: 1 } }
-@keyframes story-rise { from { opacity: 0; transform: translateY(18px) } to { opacity: 1; transform: none } }
-@keyframes story-zoom-page { 0% { transform: scale(0.6) rotate(-4deg); opacity: 0 } 60% { transform: scale(1.04) rotate(0) ; opacity: 1 } 100% { transform: scale(1) } }
+@keyframes story-rise { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
+@keyframes story-zoom-page { from { opacity: 0; transform: scale(.97) } to { opacity: 1; transform: none } }
 @keyframes story-swirl { from { transform: rotate(0deg) scale(1) } to { transform: rotate(540deg) scale(1.6) } }
 @keyframes story-bar { 0%,100% { transform: scaleY(0.25) } 50% { transform: scaleY(1) } }
 @keyframes story-lamp { 0% { background: #2a2620; box-shadow: none } 100% { background: #ffd98a; box-shadow: 0 0 22px 8px rgba(255, 200, 110, 0.55) } }
@@ -97,12 +296,12 @@
 @keyframes story-door-close { 0% { transform: scaleX(0) } 45%,55% { transform: scaleX(1) } 100% { transform: scaleX(0) } }
 @keyframes story-dawn { 0% { background-position: 0% 0% } 100% { background-position: 0% 100% } }
 @keyframes story-flash { 0%,100% { opacity: 0 } 8% { opacity: 1 } 30% { opacity: 0 } }
-@keyframes story-stamp { 0% { transform: scale(2.4) rotate(-14deg); opacity: 0 } 70% { transform: scale(0.95) rotate(-6deg); opacity: 1 } 100% { transform: scale(1) rotate(-6deg); opacity: 1 } }
+@keyframes story-stamp { from { transform: scale(1.08); opacity: 0 } to { transform: scale(1); opacity: 1 } }
 @keyframes story-pin { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-5px) } }
 
-.story-fade-in { animation: story-fade-in 450ms ease-out both }
-.story-rise { animation: story-rise 520ms cubic-bezier(.2,.8,.2,1) both }
-.story-zoom-page { animation: story-zoom-page 700ms cubic-bezier(.2,.8,.2,1) both }
+.story-fade-in { animation: story-fade-in 210ms ease-out both }
+.story-rise { animation: story-rise 210ms cubic-bezier(.2,.8,.2,1) both }
+.story-zoom-page { animation: story-zoom-page 210ms cubic-bezier(.2,.8,.2,1) both }
 .story-swirl { animation: story-swirl 3.2s cubic-bezier(.5,0,.3,1) both }
 .story-bar { animation: story-bar 700ms ease-in-out infinite; transform-origin: bottom }
 .story-lamp { animation: story-lamp 380ms ease-out both }
@@ -113,9 +312,19 @@
 .story-dawn { background: linear-gradient(to top, #f6d778 0%, #e59a5b 25%, #6b5b8e 55%, #1b2238 80%, #0b0f1d 100%); background-size: 100% 300%; background-position: 0% 0%; animation: story-dawn 3s ease-in-out reverse both }
 .story-door { animation: story-door-close 3s ease-in-out both }
 .story-flash { animation: story-flash 2.6s ease-out both }
-.story-stamp { animation: story-stamp 520ms 300ms cubic-bezier(.2,.8,.2,1) both }
-.story-pin { animation: story-pin 1.2s ease-in-out infinite }
-.story-sepia-text { font-family: 'Courier New', ui-monospace, monospace; letter-spacing: 0.02em }
+.story-stamp { animation: story-stamp 210ms 300ms cubic-bezier(.2,.8,.2,1) both }
+.story-pin { animation: story-pin 1.2s ease-in-out 2 }
 
 @keyframes latar-kenburns { from { transform: scale(1.02) translate(0, 0) } to { transform: scale(1.14) translate(-1.5%, -1%) } }
 .latar-kenburns { animation: latar-kenburns 12s ease-out both; transform-origin: 50% 45% }
+
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

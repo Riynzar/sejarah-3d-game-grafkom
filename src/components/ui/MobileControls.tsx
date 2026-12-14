@@ -1,37 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import { Hand, Sparkles } from 'lucide-react';
+import { Hand, Mountain } from 'lucide-react';
 import { input, pressTouchAction, pressTouchSecondary } from '../../store/inputState';
 import { getActiveRoom, isGamePaused, useGameStore } from '../../store/useGameStore';
+import { useTouchDevice } from './useTouchDevice';
 
 const MAX_RADIUS = 44;
 
-function detectTouchDevice() {
-  if (typeof window === 'undefined') return false;
-  return (
-    window.matchMedia('(pointer: coarse)').matches ||
-    'ontouchstart' in window ||
-    navigator.maxTouchPoints > 0
-  );
-}
-
-/**
- * Kontrol layar sentuh untuk perangkat Mobile:
- * - Kiri bawah: Virtual Joystick.
- * - Kanan bawah: Tombol Aksi Utama (tekan / tahan).
- * - Di atas Tombol Aksi: Tombol Aksi Sekunder (mis. lempar batu distraksi di Room 3).
- */
 export function MobileControls() {
-  const [isTouch, setIsTouch] = useState(detectTouchDevice);
+  const isTouch = useTouchDevice();
   const room = useGameStore(getActiveRoom);
   const paused = useGameStore(isGamePaused);
-
-  useEffect(() => {
-    const mq = window.matchMedia('(pointer: coarse)');
-    const onChange = () => setIsTouch(detectTouchDevice());
-    mq.addEventListener?.('change', onChange);
-    return () => mq.removeEventListener?.('change', onChange);
-  }, []);
-
   if (!isTouch || paused || !room) return null;
 
   return <TouchControlsPad hasSecondary={room.mechanic.type === 'stealth_escort'} />;
@@ -78,7 +56,7 @@ function TouchControlsPad({ hasSecondary }: { hasSecondary: boolean }) {
   };
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex items-end justify-between p-5 pb-6 select-none">
+    <div className="touch-pad pointer-events-none fixed inset-x-0 bottom-0 z-30 flex items-end justify-between select-none">
       {/* Virtual Joystick (Kiri Bawah) */}
       <div
         ref={padRef}
@@ -99,11 +77,11 @@ function TouchControlsPad({ hasSecondary }: { hasSecondary: boolean }) {
           if (pointerId.current === e.pointerId) resetStick();
         }}
         aria-label="Joystick Virtual"
-        className="pointer-events-auto relative flex h-28 w-28 touch-none items-center justify-center rounded-full border-2 border-sepialine bg-paper/70 shadow-archive backdrop-blur-sm"
+        className="pointer-events-auto relative flex h-28 w-28 touch-none items-center justify-center rounded-full border-2 border-sepialine bg-paper/70 shadow-archive"
       >
         <div className="h-10 w-10 rounded-full border border-sepialine/70" />
         <div
-          className="absolute h-12 w-12 rounded-full border-2 border-maroon-dark bg-maroon/90 shadow-md"
+          className="absolute h-12 w-12 rounded-full border-2 border-forest-dark bg-forest/90 shadow-md"
           style={{ transform: `translate(${knob.x}px, ${knob.y}px)` }}
         />
       </div>
@@ -118,10 +96,10 @@ function TouchControlsPad({ hasSecondary }: { hasSecondary: boolean }) {
               pressTouchSecondary();
             }}
             aria-label="Aksi Sekunder — Lempar Batu"
-            className="flex h-14 w-14 touch-none flex-col items-center justify-center rounded-full border-2 border-brass-dark bg-brass text-paper shadow-archive active:scale-95"
+            className="flex h-14 w-14 touch-none flex-col items-center justify-center rounded-full border-2 border-brass-dark bg-paper text-ink shadow-archive active:scale-95"
           >
-            <Sparkles className="h-4 w-4" />
-            <span className="text-[10px] font-bold leading-tight">Batu</span>
+            <Mountain className="h-4 w-4" />
+            <span className="text-sm font-bold leading-tight">Batu</span>
           </button>
         )}
 
@@ -142,12 +120,12 @@ function TouchControlsPad({ hasSecondary }: { hasSecondary: boolean }) {
             pressTouchAction(false);
           }}
           aria-label="Tombol Aksi Utama"
-          className={`flex h-20 w-20 touch-none flex-col items-center justify-center rounded-full border-2 border-maroon-dark text-paper shadow-archive transition-transform ${
-            actionDown ? 'scale-95 bg-maroon-dark' : 'bg-maroon'
+          className={`flex h-20 w-20 touch-none flex-col items-center justify-center rounded-full border-2 border-forest-dark text-paper shadow-archive transition-transform ${
+            actionDown ? 'scale-95 bg-forest-dark' : 'bg-forest'
           }`}
         >
           <Hand className="h-5 w-5" />
-          <span className="mt-0.5 text-xs font-bold tracking-wide">AKSI</span>
+          <span className="mt-0.5 text-base font-bold">Aksi</span>
         </button>
       </div>
     </div>

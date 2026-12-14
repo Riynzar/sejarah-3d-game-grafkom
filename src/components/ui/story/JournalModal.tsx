@@ -1,11 +1,11 @@
-import { BookOpen, Star, X } from 'lucide-react';
-import { fmtName, getActiveEvent, starsOf, useGameStore } from '../../../store/useGameStore';
+import { ChevronDown } from 'lucide-react';
+import { JournalIcon } from '../ArchiveIcons';
+import { fmtName, getActiveEvent, useGameStore } from '../../../store/useGameStore';
+import { GameDialog } from '../GameDialog';
+import { Reading } from '../HistoricalPopup';
+import { Stars } from '../Stars';
 import { PlaceCardView } from './PlaceCardView';
 
-/**
- * Jurnal Raka: catatan perjalanan pemain. Berisi misi saat ini dan galeri kartu tempat
- * yang sudah dikunjungi, lengkap dengan bintang per babak.
- */
 export function JournalModal() {
   const open = useGameStore((s) => s.journalOpen);
   const close = useGameStore((s) => s.closeJournal);
@@ -15,55 +15,35 @@ export function JournalModal() {
   const name = useGameStore((s) => s.playerName);
   if (!open || !event) return null;
   const room = event.rooms[roomIndex];
-  const visited = event.rooms.slice(0, roomIndex + 1).filter((r) => r.place);
+  const visited = event.rooms.slice(0, roomIndex + 1).filter((r) => r.place).reverse();
 
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-ink/60 p-3 backdrop-blur-[2px] animate-fadeIn sm:p-4">
-      <div className="relative flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-r-3xl border-l-[14px] border-maroon bg-paper shadow-2xl animate-riseIn">
-        <header className="shrink-0 border-b border-sepialine px-5 pb-3 pt-4 pr-14 sm:px-7">
-          <button type="button" onClick={close} aria-label="Tutup jurnal" className="btn-round absolute right-3 top-3 h-9 w-9">
-            <X className="h-4 w-4" />
-          </button>
-          <div className="eyebrow flex items-center gap-1.5">
-            <BookOpen className="h-3.5 w-3.5" /> Jurnal {name}
-          </div>
-          <h2 className="mt-0.5 font-display text-2xl font-bold text-ink">{room?.dateLabel}</h2>
-          {room && (
-            <p className="mt-1 font-reading text-sm text-sepia">
-              {room.babak} · {room.title} — <i>{fmtName(room.objective, name)}</i>
-            </p>
-          )}
-        </header>
-        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4 sm:px-7">
-          <div className="text-[11px] font-extrabold uppercase tracking-wider text-sepia">
-            Tempat yang sudah kamu datangi ({visited.length})
-          </div>
-          {visited
-            .slice()
-            .reverse()
-            .map((r) => {
-              const idx = event.rooms.indexOf(r);
-              const stars = starsOf(scores[idx]);
-              return (
-                <div key={r.id}>
-                  <div className="mb-1 flex items-center justify-between text-xs font-extrabold text-ink">
-                    <span>
-                      {r.babak} · {r.title}
-                    </span>
-                    {scores[idx] && (
-                      <span className="flex items-center gap-0.5 text-brass">
-                        {[0, 1, 2].map((i) => (
-                          <Star key={i} className={`h-3.5 w-3.5 ${i < stars ? 'fill-current' : 'opacity-30'}`} />
-                        ))}
-                      </span>
-                    )}
-                  </div>
-                  {r.place && <PlaceCardView place={r.place} compact />}
-                </div>
-              );
-            })}
-        </div>
+    <GameDialog title="jurnal" onClose={close} className="max-w-2xl">
+      <header className="dialog-header">
+        <h2 className="page-title flex items-center gap-2"><JournalIcon /> Jurnal {name}</h2>
+      </header>
+      <div className="dialog-body">
+        <p className="eyebrow">{room.dateLabel} · {room.babak}</p>
+        <h3 className="font-display text-2xl font-bold">{room.title}</h3>
+        <p className="mt-1 text-base">{fmtName(room.objective, name)}</p>
+        {!room.playerIsRaka && <p className="mt-1 text-sepia">Kamu berperan sebagai {room.playerName}.</p>}
+        <h3 className="mt-6 border-b border-sepialine pb-2 font-bold text-forest">Tempat yang dikunjungi ({visited.length})</h3>
+        {visited.map((r, i) => {
+          const score = scores[event.rooms.indexOf(r)];
+          return (
+            <details key={r.id} open={i === 0} className="journal-entry">
+              <summary>
+                <span className="grow">{r.babak} · {r.title}</span>
+                {score && r.mechanic.type !== 'cutscene_only' && <Stars score={score} room={r} />}
+                <ChevronDown size={19} className="shrink-0" />
+              </summary>
+              {r.place && <PlaceCardView place={r.place} compact />}
+              <h3 className="mb-3 font-display text-2xl font-bold text-forest">{r.historicalReading.title}</h3>
+              <Reading room={r} />
+            </details>
+          );
+        })}
       </div>
-    </div>
+    </GameDialog>
   );
 }

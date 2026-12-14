@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { Check, Search } from 'lucide-react';
 import { useFrame } from '@react-three/fiber';
 import type { Group } from 'three';
 import type { RoomDef } from '../../../data/types';
@@ -63,8 +64,9 @@ export function InspectablesLayer({ room }: { room: RoomDef }) {
             </mesh>
             <group ref={(g) => { marks.current[it.id] = g; }} position={[0, 1.35, 0]}>
               <WorldLabel position={[0, 0, 0]} center>
-                <div className={`whitespace-nowrap rounded-full border px-2 py-0.5 font-ui text-[10px] font-bold shadow-sm ${seen ? 'border-sepialine bg-cream/90 text-sepia' : 'border-[#4f7fa6] bg-paper/95 text-ink'}`}>
-                  {seen ? '✓' : '🔍'} {it.label}
+                <div className={`inspect-label ${seen ? 'border-forest bg-forest-light text-forest-dark' : 'border-[#4f7fa6] bg-paper text-ink'}`}>
+                  {seen ? <Check size={15} strokeWidth={3} /> : <Search size={15} />}
+                  <span>{it.label}</span>
                 </div>
               </WorldLabel>
             </group>

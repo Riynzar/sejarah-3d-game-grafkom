@@ -14,7 +14,7 @@ export function TransitionScene({ def }: { def: TransitionDef }) {
     <div className="absolute inset-0 overflow-hidden bg-ink">
       <Visual kind={def.kind} />
       <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-3 bg-gradient-to-t from-ink/90 via-ink/50 to-transparent px-6 pb-10 pt-24">
-        <div className="story-stamp rounded-md border-[3px] border-maroon bg-paper/90 px-4 py-1.5 font-ui text-sm font-extrabold uppercase tracking-[0.16em] text-maroon shadow-archive sm:text-base">
+        <div className="story-stamp rounded-md bg-paper px-4 py-2 text-center font-display text-xl font-bold text-maroon">
           {def.stamp}
         </div>
         <p className="story-rise max-w-xl text-center font-reading text-base italic leading-relaxed text-paper sm:text-lg" style={{ animationDelay: '500ms' }}>
@@ -57,7 +57,7 @@ function Visual({ kind }: { kind: TransitionDef['kind'] }) {
             }}
           />
           <div className="absolute inset-0" style={{ background: 'radial-gradient(circle, transparent 10%, rgba(30,20,12,0.85) 70%)' }} />
-          <div className="relative font-display text-6xl font-extrabold tracking-wider text-paper drop-shadow-lg sm:text-8xl">
+          <div className="relative font-display text-6xl font-bold text-paper drop-shadow-lg sm:text-8xl">
             {back ? <YearCounter from={2026} to={1945} /> : <YearCounter from={1945} to={2026} />}
           </div>
         </div>

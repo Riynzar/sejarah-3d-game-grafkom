@@ -10,12 +10,14 @@ import { ModelChibi } from './ModelChibi';
 
 interface Props {
   look: CharacterLook;
+  seated?: boolean;
   /** Fungsi pembaca kecepatan saat ini (dipanggil di dalam useFrame untuk animasi waddle). */
   getSpeed?: () => number;
   /** Aktifkan bobbing idle sedikit lebih ceria (mis. untuk panggung Lobby 3D). */
   showcase?: boolean;
   /** Fungsi pembaca apakah tokoh sedang berbicara (menggerakkan mulut model .glb). */
   getTalking?: () => boolean;
+  getSleeping?: () => boolean;
 }
 
 const SKIN = '#E5BE9E';
@@ -40,7 +42,9 @@ export function ChibiCharacter(props: Props) {
             look={{ ...look, model: look.model }}
             getSpeed={props.getSpeed}
             getTalking={props.getTalking}
+            getSleeping={props.getSleeping}
             showcase={props.showcase}
+            seated={props.seated}
           />
         </Suspense>
       </ModelErrorBoundary>
@@ -60,7 +64,7 @@ class ModelErrorBoundary extends Component<{ fallback: ReactNode; children: Reac
   }
 }
 
-function BlockChibi({ look, getSpeed, showcase = false }: Props) {
+function BlockChibi({ look, getSpeed, getSleeping, showcase = false, seated }: Props) {
   const root = useRef<Group>(null);
   const head = useRef<Group>(null);
   const eyes = useRef<Group>(null);
@@ -79,8 +83,8 @@ function BlockChibi({ look, getSpeed, showcase = false }: Props) {
     phase.current += dt * (3.2 + speed * 2.9);
 
     const swing = Math.sin(phase.current) * 0.85 * moving;
-    if (legL.current) legL.current.rotation.x = swing;
-    if (legR.current) legR.current.rotation.x = -swing;
+    if (legL.current) legL.current.rotation.x = seated ? -1.35 : swing;
+    if (legR.current) legR.current.rotation.x = seated ? -1.35 : -swing;
     if (armL.current) armL.current.rotation.x = -swing * 0.9;
     if (armR.current) armR.current.rotation.x = swing * 0.9;
 
@@ -88,7 +92,7 @@ function BlockChibi({ look, getSpeed, showcase = false }: Props) {
       const idleAmp = showcase ? 0.045 : 0.022;
       const idleBob = Math.sin(clock.current * (showcase ? 3.0 : 2.2)) * idleAmp * (1 - moving);
       const walkBounce = Math.abs(Math.sin(phase.current)) * 0.1 * moving;
-      root.current.position.y = walkBounce + Math.max(0, idleBob);
+      root.current.position.y = seated ? 0 : walkBounce + Math.max(0, idleBob);
       // Waddle kiri-kanan lucu saat berjalan
       root.current.rotation.z = Math.sin(phase.current) * 0.085 * moving;
     }
@@ -104,7 +108,7 @@ function BlockChibi({ look, getSpeed, showcase = false }: Props) {
     // Kedipan mata ringan tiap ~4 detik
     if (eyes.current) {
       const blinkCycle = clock.current % 4.2;
-      const blinking = blinkCycle > 4.06;
+      const blinking = getSleeping?.() || blinkCycle > 4.06;
       eyes.current.scale.y = blinking ? 0.14 : 1;
     }
   });
@@ -117,7 +121,7 @@ function BlockChibi({ look, getSpeed, showcase = false }: Props) {
   const hasTie = look.accessory === 'tie' || look.accessory === 'glasses_tie';
 
   return (
-    <group scale={s}>
+    <group scale={s} position={[0, seated ? 0.46 - 0.17 * s : 0, seated ? 0.07 : 0]}>
       <group ref={root}>
         {/* Kaki pendek membulat */}
         <group ref={legL} position={[-0.125, 0.27, 0]}>

@@ -4,7 +4,7 @@ import type { Group, Mesh } from 'three';
 import type { RhythmActionConfig } from '../../../data/types';
 import { sfx } from '../../../audio/sfx';
 import { consumeAction } from '../../../store/inputState';
-import { dist2D, headingOf, runtime } from '../../../store/runtime';
+import { dist2D, headingOf, runtime, stopRhythm } from '../../../store/runtime';
 import { useGameStore } from '../../../store/useGameStore';
 import { WorldLabel } from '../world/WorldLabels';
 import { Box, Cyl } from '../props/Furniture';
@@ -27,7 +27,6 @@ export function RhythmActionMechanic({ config }: { config: RhythmActionConfig })
   const flagY = useRef(FLAG_MIN_Y);
   const phase = useRef(0);
   const hits = useRef(0);
-  const started = useRef(false);
 
   const [px, pz] = config.polePosition;
 
@@ -42,10 +41,7 @@ export function RhythmActionMechanic({ config }: { config: RhythmActionConfig })
       flash: 0,
       flashGood: true,
     };
-    return () => {
-      runtime.rhythm.active = false;
-      runtime.lockMovement = false;
-    };
+    return stopRhythm;
   }, [config.beatsRequired, config.zoneWidth]);
 
   useFrame((_, rawDt) => {
@@ -66,7 +62,7 @@ export function RhythmActionMechanic({ config }: { config: RhythmActionConfig })
     if (ring.current) {
       const s = 1 + Math.sin(t * 3.2) * 0.06;
       ring.current.scale.set(s, s, s);
-      ring.current.visible = !started.current && store.roomPhase === 'playing';
+      ring.current.visible = !runtime.rhythm.active && store.roomPhase === 'playing';
     }
 
     if (!mechanicRunning()) return;
@@ -74,12 +70,11 @@ export function RhythmActionMechanic({ config }: { config: RhythmActionConfig })
     const p = runtime.player;
     const actionPressed = consumeAction();
 
-    if (!started.current) {
+    if (!runtime.rhythm.active) {
       const near = dist2D(p.x, p.z, px, pz) < INTERACT_RADIUS + 0.3;
       store.setActiveTargets([]);
-      store.setInteractPrompt(near ? '[E / SPASI] Kibarkan Bendera' : null);
+      store.setInteractPrompt(near ? (hits.current ? '[E / SPASI] Lanjutkan pengibaran' : '[E / SPASI] Kibarkan Bendera') : null);
       if (near && actionPressed) {
-        started.current = true;
         runtime.lockMovement = true;
         p.facing = headingOf(px - p.x, pz - p.z);
         runtime.rhythm.active = true;
@@ -111,12 +106,12 @@ export function RhythmActionMechanic({ config }: { config: RhythmActionConfig })
         store.setProgress(hits.current / config.beatsRequired, `${hits.current}/${config.beatsRequired}`);
 
         if (hits.current >= config.beatsRequired) {
-          runtime.rhythm.active = false;
-          runtime.lockMovement = false;
+          stopRhythm();
           store.clearRoom();
         }
       } else {
         runtime.rhythm.flashGood = false;
+        store.addMistake();
         sfx.miss();
         store.showToast('Tepatkan penanda di zona hijau!', 'danger');
       }

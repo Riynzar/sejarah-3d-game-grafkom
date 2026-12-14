@@ -1,5 +1,5 @@
 import { withCharacterModel } from '../characterModels';
-import type { CharacterLook, CutsceneStep, HistoricalEvent, PlaceCard } from '../types';
+import type { CharacterLook, CutsceneStep, HistoricalEvent, NPCDef, PlaceCard } from '../types';
 import { MAP_POINTS } from '../mapPoints';
 
 /* Palet tokoh ikonik bergaya Cute Blocky Chibi (dipakai bila model .glb belum ada) */
@@ -110,6 +110,13 @@ const SRC_SETNEG =
   'Dadan Wildan, "Membuka Catatan Sejarah: Detik-Detik Proklamasi, 17 Agustus 1945", Kementerian Sekretariat Negara RI, 2019.';
 const SRC_SNI = 'Poesponegoro & Notosusanto (ed.). Sejarah Nasional Indonesia Jilid VI. Balai Pustaka.';
 const SRC_HATTA = 'Mohammad Hatta. Sekitar Proklamasi. Tintamas, 1970.';
+
+// Kursi Babak 3 mengikuti posisi dan arah hadap masing-masing tokoh.
+const seatedLeaders: NPCDef[] = [
+  { id: 'soekarno', name: 'Soekarno', role: 'Golongan Tua', position: [-1.6, -2.4], facing: 0, seated: true, look: LOOK.soekarno },
+  { id: 'hatta', name: 'Moh. Hatta', role: 'Golongan Tua', position: [1.6, -2.4], facing: 0, seated: true, look: LOOK.hatta },
+  { id: 'soebardjo', name: 'A. Soebardjo', role: 'Golongan Tua', position: [3.2, -2.4], facing: -20, seated: true, look: LOOK.soebardjo },
+];
 
 /**
  * Peristiwa Rengasdengklok (14–17 Agustus 1945) — versi 2.
@@ -330,7 +337,7 @@ const RAW_EVENT: HistoricalEvent = {
           caption: 'Asrama Menteng 31 di ujung jalan. Patroli Kempeitai berjaga.',
           hold: 3.6,
           camera: { from: [0, 5.5, 9.5], to: [0, 7.5, 7.5], look: [0, 0.5, -2], lookTo: [0, 0, -3.5], duration: 3.6 },
-          actions: [{ actor: 'sukarni', teleport: [1.4, -4.7], face: 180 }],
+          actions: [{ actor: 'sukarni', teleport: [1.4, -4.7], face: -40 }],
         },
         { kind: 'monolog', text: 'Saksikan, bantu, jangan ubah. Oke. Sekarang aku harus sampai ke pintu itu tanpa ketahuan.' },
       ],
@@ -365,7 +372,7 @@ const RAW_EVENT: HistoricalEvent = {
           name: 'Sukarni',
           role: 'Golongan Muda',
           position: [1.4, -4.7],
-          facing: 180,
+          facing: -40,
           look: LOOK.sukarni,
           barks: ['Sst! Cepat, Dik, lewat sini!', 'Jangan berdiri di bawah lampu jalan!'],
         },
@@ -621,7 +628,7 @@ const RAW_EVENT: HistoricalEvent = {
       props: [
         { type: 'lab_bench', position: [-5.6, -0.8], rotation: 90 },
         { type: 'lab_bench', position: [5.6, -0.8], rotation: 90 },
-        { type: 'jar_shelf', position: [0, -4.3] },
+        { type: 'jar_shelf', position: [5.8, -4.55] },
         { type: 'table', position: [-4.8, 3.0] },
         { type: 'table', position: [4.8, 3.0] },
       ],
@@ -729,17 +736,13 @@ const RAW_EVENT: HistoricalEvent = {
       props: [
         { type: 'rug', position: [0, -1.2], color: '#7A3B32' },
         { type: 'table', position: [0, -1.4] },
-        { type: 'chair', position: [-1.6, -2.4] },
-        { type: 'chair', position: [1.6, -2.4] },
-        { type: 'chair', position: [3.2, -2.4] },
+        ...seatedLeaders.map(({ position, facing }) => ({ type: 'chair' as const, position, rotation: facing })),
         { type: 'cabinet', position: [-5.4, -3.6] },
         { type: 'plant', position: [5.9, -3.8] },
         { type: 'plant', position: [-5.9, 3.8] },
       ],
       npcs: [
-        { id: 'soekarno', name: 'Soekarno', role: 'Golongan Tua', position: [-1.6, -2.9], facing: 0, look: LOOK.soekarno },
-        { id: 'hatta', name: 'Moh. Hatta', role: 'Golongan Tua', position: [1.6, -2.9], facing: 0, look: LOOK.hatta },
-        { id: 'soebardjo', name: 'A. Soebardjo', role: 'Golongan Tua', position: [3.2, -2.9], facing: -20, look: LOOK.soebardjo },
+        ...seatedLeaders,
         { id: 'darwis', name: 'Darwis', role: 'Golongan Muda', position: [-3.6, 1.6], facing: 150, look: LOOK.darwis },
       ],
       mechanic: {
@@ -1450,8 +1453,8 @@ const RAW_EVENT: HistoricalEvent = {
         mechanicId: 'rhythm_action',
         mechanicName: 'Kibar Merah Putih',
         summary: 'Tekan tombol tepat di zona hijau.',
-        pcInstruction: [['WASD', 'Dekati Tiang'], ['SPASI / E', 'Ketuk Zona Hijau']],
-        mobileInstruction: [['Joystick', 'Dekati Tiang'], ['AKSI', 'Ketuk Zona Hijau']],
+        pcInstruction: [['WASD', 'Dekati tiang'], ['Spasi / E', 'Mulai, lanjut, atau ketuk di zona hijau'], ['Esc', 'Jeda dan berjalan lagi']],
+        mobileInstruction: [['Joystick', 'Dekati tiang'], ['Aksi', 'Mulai, lanjut, atau ketuk di zona hijau'], ['Jeda', 'Berjalan lagi']],
       },
       historicalReading: {
         title: 'Pembacaan Proklamasi dan Pengibaran Bendera',

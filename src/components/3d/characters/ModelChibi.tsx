@@ -13,14 +13,16 @@ interface Props {
   look: CharacterLook & { model: string };
   getSpeed?: () => number;
   getTalking?: () => boolean;
+  getSleeping?: () => boolean;
   showcase?: boolean;
+  seated?: boolean;
 }
 
 /**
  * Tokoh dari file .glb (hasil Hunyuan + engsel). Animasi tetap prosedural (fungsi sin),
  * sama seperti karakter balok: bagian tubuh dicari lewat nama lalu diputar/diskalakan.
  */
-export function ModelChibi({ look, getSpeed, getTalking, showcase = false }: Props) {
+export function ModelChibi({ look, getSpeed, getTalking, getSleeping, showcase = false, seated }: Props) {
   const { scene } = useGLTF(look.model);
   const root = useRef<Group>(null);
   const phase = useRef(0);
@@ -69,15 +71,15 @@ export function ModelChibi({ look, getSpeed, getTalking, showcase = false }: Pro
     const s = Math.sin(phase.current) * moving;
     const p = parts.current;
 
-    if (p.kakiKiri) p.kakiKiri.rotation.x = s * legAmp;
-    if (p.kakiKanan) p.kakiKanan.rotation.x = -s * legAmp;
-    if (p.lenganKiri) p.lenganKiri.rotation.x = -s * armAmp;
-    if (p.lenganKanan) p.lenganKanan.rotation.x = s * armAmp;
+    if (p.kakiKiri) p.kakiKiri.rotation.x = seated ? -1.4 : s * legAmp;
+    if (p.kakiKanan) p.kakiKanan.rotation.x = seated ? -1.4 : -s * legAmp;
+    if (p.lenganKiri) p.lenganKiri.rotation.x = seated ? -0.45 : -s * armAmp;
+    if (p.lenganKanan) p.lenganKanan.rotation.x = seated ? -0.45 : s * armAmp;
 
     if (root.current) {
       const idleAmp = showcase ? 0.04 : 0.02;
       const idleBob = Math.sin(clock.current * (showcase ? 3.0 : 2.2)) * idleAmp * (1 - moving);
-      root.current.position.y = Math.abs(Math.sin(phase.current)) * 0.07 * moving + Math.max(0, idleBob);
+      root.current.position.y = seated ? 0 : Math.abs(Math.sin(phase.current)) * 0.07 * moving + Math.max(0, idleBob);
       root.current.rotation.z = Math.sin(phase.current) * 0.06 * moving;
     }
 
@@ -96,14 +98,15 @@ export function ModelChibi({ look, getSpeed, getTalking, showcase = false }: Pro
 
     // Kedipan mata tiap ~4 detik
     if (p.kelopak) {
-      const blinking = clock.current % 4.2 > 4.06;
+      const blinking = getSleeping?.() || clock.current % 4.2 > 4.06;
       p.kelopak.scale.y = blinking ? 1 : 0.001;
     }
   });
 
   const s = (look.scale ?? 1) * fit;
+  // Paha model chibi terangkat 0.16 saat duduk. Sejajarkan dengan permukaan kursi (y = 0.46).
   return (
-    <group scale={s}>
+    <group scale={s} position={[0, seated ? 0.46 - 0.16 : 0, seated ? 0.08 : 0]}>
       <group ref={root}>
         <primitive object={model} />
       </group>

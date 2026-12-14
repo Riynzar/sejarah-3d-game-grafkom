@@ -1,45 +1,13 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
-  ArrowLeft,
-  ArrowRight,
-  BookOpen,
-  CheckCircle2,
-  FileText,
-  Flag,
-  HelpCircle,
-  Radio,
-  RotateCcw,
-  ScrollText,
-  Shield,
-  Volume2,
-  VolumeX,
+  ArrowRight, CheckCircle2, ChevronDown, HelpCircle, Home, Menu, RotateCcw, Volume2, VolumeX, X,
 } from 'lucide-react';
-import type { MechanicType } from '../../data/types';
-import { runtime } from '../../store/runtime';
+import { ArchiveIcon, JournalIcon } from './ArchiveIcons';
+import { runtime, stopRhythm } from '../../store/runtime';
+import { useTouchDevice } from './useTouchDevice';
 import { Hotbar } from './story/Hotbar';
-import { fmtName, getActiveEvent, getActiveRoom, useGameStore } from '../../store/useGameStore';
+import { fmtName, getActiveEvent, getActiveRoom, isGamePaused, useGameStore } from '../../store/useGameStore';
 
-function MechanicIcon({ type }: { type: MechanicType }) {
-  switch (type) {
-    case 'stealth_tune':
-      return <Radio className="h-3.5 w-3.5 shrink-0 text-maroon" />;
-    case 'stealth_escort':
-      return <Shield className="h-3.5 w-3.5 shrink-0 text-maroon" />;
-    case 'puzzle_assemble':
-      return <FileText className="h-3.5 w-3.5 shrink-0 text-maroon" />;
-    case 'rhythm_action':
-      return <Flag className="h-3.5 w-3.5 shrink-0 text-maroon" />;
-    default:
-      return <ScrollText className="h-3.5 w-3.5 shrink-0 text-maroon" />;
-  }
-}
-
-/**
- * HUD minimalis dalam game:
- * - Kiri atas: badge Stage (`Room X/Y`) + progress bar kecil dengan ikon (tanpa paragraf instruksi).
- * - Kanan atas: tombol ikon bulat Buku (Arsip), `?` (Kontrol), Ulang, Suara.
- * - Bawah tengah: badge aksi singkat & meter ritme.
- */
 export function GameHUD() {
   const event = useGameStore(getActiveEvent);
   const room = useGameStore(getActiveRoom);
@@ -51,7 +19,24 @@ export function GameHUD() {
   const interactPrompt = useGameStore((s) => s.interactPrompt);
   const toast = useGameStore((s) => s.toast);
   const muted = useGameStore((s) => s.muted);
-  const inSequence = useGameStore((s) => s.seqQueue.length > 0);
+  const touch = useTouchDevice();
+  const paused = useGameStore(isGamePaused);
+  const [menu, setMenu] = useState(false);
+  const nav = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!menu) return;
+    const outside = (e: PointerEvent) => {
+      if (!nav.current?.contains(e.target as Node)) setMenu(false);
+    };
+    const dismiss = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenu(false); };
+    window.addEventListener('keydown', dismiss);
+    window.addEventListener('pointerdown', outside);
+    return () => {
+      window.removeEventListener('keydown', dismiss);
+      window.removeEventListener('pointerdown', outside);
+    };
+  }, [menu]);
+
   const playerName = useGameStore((s) => s.playerName);
   const openJournal = useGameStore((s) => s.openJournal);
 
@@ -62,150 +47,93 @@ export function GameHUD() {
   const toggleMute = useGameStore((s) => s.toggleMute);
   const nextRoom = useGameStore((s) => s.nextRoom);
 
-  if (!event || !room || inSequence) return null;
-  const who = room.playerIsRaka ? playerName : room.playerName;
-
+  if (!event || !room || paused) return null;
+  const prompt = inspectPrompt ?? interactPrompt;
+  const action = prompt?.match(/^\[([^\]]+)\]\s*(.*)$/);
+  const note = roomPhase === 'cleared' ? '' : touch ? progressNote.replace(' [F]', '') : progressNote;
   const pct = Math.round(progress * 100);
+  const showMeter = note.endsWith('%') && pct > 0;
   const isLastRoom = roomIndex >= event.rooms.length - 1;
+  const books = (
+    <>
+      <button className="btn-quiet" onClick={() => { setMenu(false); openReading(); }} title="Arsip sejarah (B)" aria-label="Arsip sejarah">
+        <ArchiveIcon /><span>Arsip</span>
+      </button>
+      <button className="btn-quiet" onClick={() => { setMenu(false); openJournal(); }} title="Jurnal" aria-label="Jurnal">
+        <JournalIcon /><span>Jurnal</span>
+      </button>
+    </>
+  );
 
   return (
-    <div className="pointer-events-none fixed inset-0 z-30 flex flex-col justify-between p-3 sm:p-4">
-      {/* Baris atas super ringkas */}
+    <div className="game-hud pointer-events-none fixed inset-0 z-30 flex flex-col justify-between">
       <div className="flex items-start justify-between gap-2">
-        {/* Badge Stage + Progress Bar Kecil */}
-        <div className="pointer-events-auto archive-panel w-56 bg-paper/95 px-3 py-2 backdrop-blur-sm sm:w-64">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={exitToHub}
-              title="Kembali ke Lobby"
-              aria-label="Kembali ke Lobby"
-              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-sepialine border-b-2 bg-cream text-ink transition-colors hover:bg-[#E2D7C4]"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-            </button>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1.5">
-                <span className="shrink-0 rounded-md bg-maroon px-1.5 py-0.5 font-ui text-[10px] font-extrabold text-paper">
-                  {room.babak ?? `Room ${roomIndex + 1}/${event.rooms.length}`}
+        <details key={room.id} className="mission-sheet" open>
+          <summary>
+            <span className="flex grow flex-wrap items-baseline justify-between gap-x-2">
+              <span className="mission-chapter"><span className="sr-only">Misi </span>{room.babak ?? `Bagian ${roomIndex + 1}`}</span>
+              {note && note !== '0%' && (
+                <span className="text-sm font-bold tabular-nums text-forest">
+                  {room.mechanic.type !== 'stealth_escort' && <>{room.mechanic.progressLabel} </>}{note}
                 </span>
-                <span className="truncate font-display text-xs font-bold text-ink sm:text-sm">{room.title}</span>
-              </div>
-              <div className="mt-0.5 truncate text-[10px] font-bold text-sepia">
-                {room.dateLabel} · <span className="text-maroon">{who}</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Progress bar ringkas + ikon */}
-          <div className="mt-2 flex items-center gap-2">
-            <MechanicIcon type={room.mechanic.type} />
-            <div className="h-2.5 flex-1 overflow-hidden rounded-full border border-sepialine bg-cream">
-              <div
-                className={`h-full transition-all duration-150 ${
-                  roomPhase === 'cleared' ? 'bg-success' : 'bg-gradient-to-r from-maroon to-brass'
-                }`}
-                style={{ width: `${pct}%` }}
-              />
-            </div>
-            <span className={`shrink-0 text-[11px] font-extrabold ${roomPhase === 'cleared' ? 'text-success' : 'text-ink'}`}>
-              {roomPhase === 'cleared' ? '✓' : progressNote || `${pct}%`}
+              )}
             </span>
+            <ChevronDown size={16} className="shrink-0 text-sepia" />
+          </summary>
+          <p>{roomPhase === 'cleared' ? room.title : fmtName(room.objective, playerName)}</p>
+          {showMeter && <progress aria-label="Progres misi" value={pct} max={100} />}
+        </details>
+
+        <nav ref={nav} className="pointer-events-auto relative" aria-label="Menu permainan">
+          <div className="mission-tools">
+            {books}
+            <button className="btn-icon" aria-expanded={menu} aria-label="Menu" onClick={() => setMenu(!menu)}>
+              {menu ? <X size={21} /> : <Menu size={21} />}
+            </button>
           </div>
-
-          <p className="mt-1.5 font-reading text-[11px] leading-snug text-ink">{fmtName(room.objective, playerName)}</p>
-
-        </div>
-
-        {/* Tombol Ikon Kanan Atas */}
-        <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2">
-          <button
-            type="button"
-            onClick={openReading}
-            title="Arsip Sejarah (B)"
-            aria-label="Arsip Sejarah"
-            className="inline-flex h-11 items-center gap-1.5 rounded-full border-2 border-maroon-dark border-b-4 bg-maroon px-3.5 text-xs font-extrabold text-paper shadow-archive transition-all hover:bg-[#9C2B2B] active:translate-y-0.5 active:border-b-2"
-          >
-            <BookOpen className="h-4 w-4" />
-            <span className="hidden sm:inline">Arsip</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={openJournal}
-            title="Jurnal"
-            aria-label="Jurnal"
-            className="btn-round"
-          >
-            <ScrollText className="h-4 w-4" />
-          </button>
-
-          <button
-            type="button"
-            onClick={openGlobalControls}
-            title="Kontrol (?)"
-            aria-label="Kontrol"
-            className="btn-round"
-          >
-            <HelpCircle className="h-5 w-5" />
-          </button>
-
-          <button
-            type="button"
-            onClick={restartRoom}
-            title="Ulang Stage"
-            aria-label="Ulang Stage"
-            className="btn-round"
-          >
-            <RotateCcw className="h-4 w-4" />
-          </button>
-
-          <button
-            type="button"
-            onClick={toggleMute}
-            title={muted ? 'Aktifkan Suara' : 'Bisukan Suara'}
-            aria-label={muted ? 'Aktifkan Suara' : 'Bisukan Suara'}
-            className="btn-round"
-          >
-            {muted ? <VolumeX className="h-4 w-4 text-sepia" /> : <Volume2 className="h-4 w-4" />}
-          </button>
-        </div>
+          {menu && (
+            <div className="mission-menu archive-panel absolute right-0 top-full mt-2 grid p-1 animate-riseIn">
+              <div className="menu-books">{books}</div>
+              <button onClick={() => { setMenu(false); openGlobalControls(); }}><HelpCircle size={18} />Cara bermain</button>
+              <button onClick={toggleMute}>
+                {muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
+                {muted ? 'Aktifkan suara' : 'Bisukan suara'}
+              </button>
+              <button onClick={() => { setMenu(false); restartRoom(); }}><RotateCcw size={18} />Ulangi babak</button>
+              <button onClick={exitToHub}><Home size={18} />Kembali ke lobi</button>
+            </div>
+          )}
+        </nav>
       </div>
 
-      {/* Baris bawah tengah: toast, ritme, badge aksi singkat */}
-      <div className="mb-2 flex flex-col items-center gap-2 sm:mb-3">
+      <div className="hud-bottom flex flex-col items-center gap-2 text-center">
         {toast && (
-          <div
-            key={toast.id}
-            className={`rounded-xl border-2 border-b-4 px-4 py-1.5 text-xs font-extrabold shadow-archive animate-riseIn sm:text-sm ${
-              toast.tone === 'danger'
-                ? 'border-maroon-dark bg-danger text-paper'
-                : toast.tone === 'success'
-                  ? 'border-[#1E4E2B] bg-success text-paper'
-                  : 'border-sepialine bg-paper/95 text-ink'
-            }`}
-          >
+          <div role="status" key={toast.id}
+            className={`rounded-lg px-4 py-2 font-semibold shadow-archive animate-riseIn ${
+              toast.tone === 'danger' ? 'bg-danger text-paper' :
+              toast.tone === 'success' ? 'bg-success text-paper' : 'bg-paper text-ink'
+            }`}>
             {toast.text}
           </div>
         )}
-
-        <RhythmMeter />
-
-        {(inspectPrompt ?? interactPrompt) && roomPhase === 'playing' && (
-          <div className="rounded-xl border-2 border-brass-dark border-b-4 bg-paper/95 px-4 py-1.5 text-xs font-extrabold text-ink shadow-archive sm:text-sm">
-            {inspectPrompt ?? interactPrompt}
+        <RhythmMeter touch={touch} />
+        {prompt && roomPhase === 'playing' && (
+          <div className="interaction-hint" role="status">
+            {action ? (
+              <>
+                <kbd>{touch ? 'Aksi' : action[1]}</kbd>
+                {action[2]}
+              </>
+            ) : prompt}
           </div>
         )}
-
         <Hotbar />
-
         {roomPhase === 'cleared' && (
-          <div className="pointer-events-auto flex items-center gap-2.5 rounded-2xl border-2 border-success border-b-4 bg-paper/95 px-3.5 py-2 shadow-archive animate-riseIn">
-            <CheckCircle2 className="h-5 w-5 text-success" />
-            <span className="text-xs font-extrabold text-success sm:text-sm">Stage Selesai!</span>
-            <button type="button" onClick={nextRoom} className="btn-primary py-1.5 text-xs">
-              <span>{isLastRoom ? 'Selesai' : 'Lanjut'}</span>
-              <ArrowRight className="h-3.5 w-3.5" />
+          <div className="archive-panel pointer-events-auto flex items-center gap-2 p-2">
+            <CheckCircle2 className="text-success" />
+            <span className="font-bold text-success">Babak selesai!</span>
+            <button type="button" onClick={nextRoom} className="btn-primary">
+              {isLastRoom ? 'Selesai' : 'Lanjut'} <ArrowRight size={16} />
             </button>
           </div>
         )}
@@ -215,7 +143,7 @@ export function GameHUD() {
 }
 
 /** Pengukur ritme 60fps untuk upacara bendera (Room 6). */
-function RhythmMeter() {
+function RhythmMeter({ touch }: { touch: boolean }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const zoneRef = useRef<HTMLDivElement>(null);
   const markerRef = useRef<HTMLDivElement>(null);
@@ -246,11 +174,13 @@ function RhythmMeter() {
     <div
       ref={wrapRef}
       style={{ display: 'none' }}
-      className="archive-panel w-72 max-w-[85vw] bg-paper/95 px-4 py-2.5 shadow-archive sm:w-80"
+      className="archive-panel w-72 max-w-full bg-paper/95 px-4 py-2.5 shadow-archive sm:w-80"
     >
-      <div className="mb-1.5 flex items-center justify-between text-[11px] font-extrabold">
-        <span className="text-ink">Ritme Bendera</span>
-        <span className="text-success">[SPASI / E] Zona Hijau</span>
+      <div className="mb-1.5 flex items-center justify-between text-sm font-bold">
+        <span className="text-success">{touch ? 'Aksi' : 'Spasi / E'} di zona hijau</span>
+        <button className="btn-quiet pointer-events-auto text-sm" onClick={stopRhythm}>
+          Jeda{!touch && ' (Esc)'}
+        </button>
       </div>
       <div className="relative h-5 w-full overflow-hidden rounded-lg border-2 border-sepialine bg-cream">
         <div

@@ -206,7 +206,7 @@ export function ReachPointMechanic({ config }: { config: ReachPointConfig }) {
             arrows.current[m.i] = el;
           }}
           position={[m.x, 0.035, m.z]}
-          rotation={[-Math.PI / 2, 0, m.rot]}
+          rotation={[-Math.PI / 2, 0, m.rot + Math.PI]}
         >
           <shapeGeometry args={[ARROW]} />
           <meshBasicMaterial color="#F2C14E" transparent opacity={0.5} depthWrite={false} />

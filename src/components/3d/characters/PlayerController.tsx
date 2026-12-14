@@ -98,7 +98,12 @@ export function PlayerController({ start, look }: Props) {
         <meshBasicMaterial color="#B88A44" transparent opacity={0.85} />
       </mesh>
       <group ref={body}>
-        <ChibiCharacter look={look} getSpeed={() => runtime.player.speed} getTalking={() => runtime.talking.has('player')} />
+        <ChibiCharacter
+          look={look}
+          getSpeed={() => runtime.player.speed}
+          getTalking={() => runtime.talking.has('player')}
+          getSleeping={() => runtime.pose.get('player') === 'lie'}
+        />
       </group>
     </group>
   );

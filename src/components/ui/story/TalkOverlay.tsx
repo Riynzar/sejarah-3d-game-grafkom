@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { X } from 'lucide-react';
+import { Landmark, X } from 'lucide-react';
 import type { Closeup } from '../../../data/types';
 import { clearQueuedInput } from '../../../store/inputState';
 import { useGameStore } from '../../../store/useGameStore';
@@ -9,35 +9,30 @@ import { CutsceneStepView } from './SequenceOverlay';
 /** Tampilan dekat benda: dokumen bertulisan, foto, atau benda. */
 export function CloseupPanel({ closeup }: { closeup: Closeup }) {
   if (closeup.kind === 'document') {
-    const font =
-      closeup.style === 'hand'
-        ? "italic font-['Caveat','Segoe Script','Brush Script MT',cursive] text-[19px] sm:text-[22px] leading-snug"
-        : closeup.style === 'print'
-          ? 'font-reading text-[13px] leading-relaxed'
-          : 'font-mono text-[12px] leading-relaxed sm:text-[13px]';
+    const font = closeup.style === 'hand' ? 'font-display text-xl italic' : 'text-base';
     return (
-      <div className="story-zoom-page max-h-full w-full max-w-md overflow-y-auto rotate-[-1.5deg] rounded-sm border border-[#cdbb98] bg-[#f6eedb] px-6 py-5 shadow-2xl sm:px-8 sm:py-6" style={{ backgroundImage: 'radial-gradient(circle at 20% 10%, rgba(255,255,255,.5), transparent 40%), radial-gradient(circle at 90% 90%, rgba(150,110,60,.18), transparent 50%)' }}>
-        <div className="mb-2 text-center font-ui text-[10px] font-extrabold uppercase tracking-[0.2em] text-sepia">{closeup.title}</div>
+      <div className="archive-sheet story-zoom-page max-h-full w-full max-w-md overflow-y-auto p-5">
+        <div className="mb-2 text-center font-bold text-forest">{closeup.title}</div>
         <div className={`whitespace-pre-wrap text-ink ${font}`}>{closeup.text}</div>
       </div>
     );
   }
   if (closeup.kind === 'photo') {
     return (
-      <div className="story-zoom-page rotate-[2deg] bg-[#f4efe6] p-3 pb-2 shadow-2xl">
-        <div className="h-44 w-72 overflow-hidden sm:h-56 sm:w-96" style={{ filter: 'grayscale(1) contrast(1.1) sepia(0.25)' }}>
+      <div className="story-zoom-page archive-sheet max-h-full w-full max-w-sm overflow-auto p-3">
+        <div className="aspect-video overflow-hidden" style={{ filter: 'grayscale(1) contrast(1.1) sepia(0.25)' }}>
           <LatarArt art={closeup.art} />
         </div>
-        <div className="pt-2 text-center font-reading text-xs italic text-sepia">{closeup.caption}</div>
+        <div className="pt-2 text-center text-base italic text-sepia">{closeup.caption}</div>
       </div>
     );
   }
   return (
     <div className="story-zoom-page flex flex-col items-center gap-2">
-      <div className="flex h-36 w-36 items-center justify-center rounded-full border-4 border-brass bg-[radial-gradient(circle,#fff8e8,#d9c39a)] text-7xl shadow-2xl sm:h-44 sm:w-44 sm:text-8xl">
-        {closeup.icon}
+      <div className="archive-panel flex flex-col items-center gap-3 p-5">
+        {closeup.icon === '🗿' ? <Landmark size={52} className="text-forest" /> : <span className="text-5xl">{closeup.icon}</span>}
       </div>
-      <div className="rounded-full bg-ink/70 px-3 py-1 font-reading text-xs italic text-paper">{closeup.caption}</div>
+      <div className="rounded-md bg-ink/90 px-3 py-1 text-base text-paper">{closeup.caption}</div>
     </div>
   );
 }
@@ -54,7 +49,7 @@ export function TalkOverlay() {
   useEffect(() => {
     if (!talk) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.repeat) return;
+      if (e.repeat || (e.target instanceof HTMLButtonElement && (e.code === 'Enter' || e.code === 'Space'))) return;
       if (e.code === 'Escape') return close();
       if (e.code !== 'Space' && e.code !== 'Enter' && e.code !== 'KeyE') return;
       e.preventDefault();
@@ -73,9 +68,10 @@ export function TalkOverlay() {
 
   if (!step) {
     return (
-      <div className="fixed inset-0 z-50 flex cursor-pointer flex-col items-center justify-center gap-4 bg-ink/60 p-4" onClick={close}>
+      <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-ink/60 p-4"
+        onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
         {panel}
-        <button type="button" className="btn-chunky px-6 py-2 text-sm">
+        <button type="button" onClick={close} className="btn-primary shrink-0">
           <X className="h-4 w-4" /> Tutup
         </button>
       </div>

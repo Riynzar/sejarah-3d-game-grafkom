@@ -25,7 +25,7 @@ export interface ActorAction {
   /** Berjalan ke posisi ini. */
   moveTo?: Vec2;
   speed?: number;
-  /** Pose tubuh: berbaring atau berdiri (perubahan dianimasikan). */
+  /** Langsung berbaring atau bangun dengan animasi. */
   pose?: 'lie' | 'stand';
   /** Arah hadap (derajat, 0 = menghadap +z / ke kamera). */
   face?: number;
@@ -70,6 +70,8 @@ export interface NPCDef {
   position: Vec2;
   /** Arah hadap dalam derajat (0 = menghadap kamera / +z). */
   facing?: number;
+  /** Duduk menghadap arah kursi selama berada di ruangan ini. */
+  seated?: boolean;
   look: CharacterLook;
   /** NPC dekoratif tidak memiliki interaksi dan tidak menampilkan label. */
   decorative?: boolean;

@@ -3,7 +3,7 @@
  * Non-reaktif: dibaca setiap frame oleh PlayerController dan modul mekanik.
  */
 import { isGamePaused, useGameStore } from './useGameStore';
-import { runtime } from './runtime';
+import { runtime, stopRhythm } from './runtime';
 
 export const input = {
   /** Arah keyboard (-1..1). */
@@ -88,15 +88,24 @@ function recomputeAxes() {
   input.actionHeldKey = pressed.has('Space') || pressed.has('KeyE');
 }
 
-const GAME_KEYS = new Set([
+const MOVE_KEYS = new Set([
   'KeyW', 'KeyA', 'KeyS', 'KeyD',
   'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+]);
+
+const GAME_KEYS = new Set([
+  ...MOVE_KEYS,
   'Space', 'KeyE', 'KeyF', 'KeyB',
 ]);
 
 /** Pasang listener keyboard global. Mengembalikan fungsi pelepas. */
 export function attachKeyboard() {
   const onDown = (e: KeyboardEvent) => {
+    if (e.code === 'Escape' && runtime.rhythm.active && !isGamePaused(useGameStore.getState())) {
+      clearQueuedInput();
+      stopRhythm();
+      return;
+    }
     if (!GAME_KEYS.has(e.code)) return;
     const state = useGameStore.getState();
     if (state.screen !== 'playing') return;
@@ -110,7 +119,14 @@ export function attachKeyboard() {
     }
 
     const paused = isGamePaused(state);
-    if (paused) return; // biarkan Spasi/Enter mengaktifkan tombol modal secara normal
+    if (paused) {
+      // Catat arah yang ditahan saat mulai misi. PlayerController tetap diam selama jeda.
+      if ((state.showMechanicHint || state.seqQueue[0] === 'mission') && MOVE_KEYS.has(e.code)) {
+        pressed.add(e.code);
+        recomputeAxes();
+      }
+      return;
+    }
 
     e.preventDefault();
     // Lepas fokus tombol HUD agar Spasi tidak "mengeklik" tombol tersebut

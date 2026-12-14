@@ -20,6 +20,7 @@ export function HistoricalNPC({ def }: { def: NPCDef }) {
   const ring = useRef<Mesh>(null);
   const label = useRef<HTMLDivElement>(null);
   const isTarget = useGameStore((s) => s.activeTargets.includes(def.id));
+  const labelOffset = def.seated ? 0.25 : 0;
   // Sapaan saat pemain mendekat
   const [bubble, setBubble] = useState<string | null>(null);
   const barkState = useRef({ inside: false, next: 0, idx: 0, hideAt: 0 });
@@ -58,7 +59,7 @@ export function HistoricalNPC({ def }: { def: NPCDef }) {
     }
     // Menoleh ke pemain saat didekati (jika tidak sedang berjalan)
     applyPose(def.id, body.current, dt);
-    if (!def.decorative && st.speed < 0.1 && pd < 3.5 && !runtime.cine.active && runtime.pose.get(def.id) !== 'lie') {
+    if (!def.seated && !def.decorative && st.speed < 0.1 && pd < 3.5 && !runtime.cine.active && runtime.pose.get(def.id) !== 'lie') {
       st.facing = dampAngle(st.facing, headingOf(runtime.player.x - st.x, runtime.player.z - st.z), 5, dt);
     }
     g.position.set(st.x, 0, st.z);
@@ -66,7 +67,7 @@ export function HistoricalNPC({ def }: { def: NPCDef }) {
 
     const t = runtime.time;
     if (marker.current) {
-      marker.current.position.y = 1.85 + Math.sin(t * 3) * 0.08;
+      marker.current.position.y = 1.85 + labelOffset + Math.sin(t * 3) * 0.08;
       marker.current.rotation.y = t * 1.6;
     }
     if (ring.current) {
@@ -83,13 +84,14 @@ export function HistoricalNPC({ def }: { def: NPCDef }) {
       <group ref={body}>
         <ChibiCharacter
           look={withCharacterModel(def.id, def.look)}
+          seated={def.seated}
           getSpeed={() => runtime.npcs.get(def.id)?.speed ?? 0}
           getTalking={() => runtime.talking.has(def.id)}
         />
       </group>
       {isTarget && (
         <>
-          <mesh ref={marker} position={[0, 1.85, 0]} castShadow>
+          <mesh ref={marker} position={[0, 1.85 + labelOffset, 0]} castShadow>
             <octahedronGeometry args={[0.14, 0]} />
             <Matte color="#B88A44" roughness={0.75} metalness={0.15} />
           </mesh>
@@ -107,7 +109,7 @@ export function HistoricalNPC({ def }: { def: NPCDef }) {
         </WorldLabel>
       )}
       {!def.decorative && (
-        <WorldLabel position={[0, isTarget ? 2.22 : 1.78, 0]}>
+        <WorldLabel position={[0, (isTarget ? 2.22 : 1.78) + labelOffset, 0]}>
           <div ref={label} className="npc-label" style={{ opacity: 0, transition: 'opacity 200ms' }}>
             <div
               className={`rounded-lg border px-2.5 py-0.5 text-center shadow-sm ${
