@@ -6,7 +6,7 @@ import { sfx } from '../../../audio/sfx';
 import { consumeSecondary } from '../../../store/inputState';
 import { dampAngle, dist2D, headingOf, resolveCollisions, runtime } from '../../../store/runtime';
 import { useGameStore } from '../../../store/useGameStore';
-import { WorldLabel } from '../WorldLabels';
+import { WorldLabel } from '../world/WorldLabels';
 import { Matte } from '../props/Matte';
 import { mechanicRunning } from './common';
 

@@ -1,80 +1,108 @@
-import { Award, BookOpen, Home, RotateCcw } from 'lucide-react';
-import { getActiveEvent, useGameStore } from '../../store/useGameStore';
+import { ChevronDown, Home, RotateCcw } from 'lucide-react';
+import { GameDialog } from './GameDialog';
+import { Reading } from './HistoricalPopup';
+import { Stars } from './Stars';
+import { getActiveEvent, maxStars, starsOf, useGameStore } from '../../store/useGameStore';
 
-/**
- * Layar penutup arsip setelah pemain menyelesaikan seluruh stage peristiwa.
- * Menggunakan layout fixed-height card (`flex-col max-h-[92vh] overflow-hidden`)
- * dengan daftar kronologi yang dapat di-scroll (`flex-1 min-h-0 overflow-y-auto`)
- * serta footer tombol aksi (`Kembali ke Lobby` & `Main Ulang`) yang selalu terlihat.
- */
+/** Tempat bersejarah yang masih bisa dikunjungi sekarang. */
+const VISIT = [
+  { name: 'Museum Perumusan Naskah Proklamasi', where: 'Jl. Imam Bonjol 1, Menteng, Jakarta Pusat' },
+  { name: "Museum Gedung Joang '45", where: 'Jl. Menteng Raya 31, Jakarta Pusat' },
+  { name: 'Rumah Sejarah Rengasdengklok (rumah Djiauw Kie Siong)', where: 'Jl. Perintis Kemerdekaan, Rengasdengklok, Karawang' },
+  { name: 'Monumen Kebulatan Tekad', where: 'Rengasdengklok, Karawang' },
+  { name: 'Taman Proklamasi', where: 'Jl. Proklamasi, Jakarta Pusat' },
+];
+
+function CompletionSeal() {
+  return (
+    <svg className="completion-seal" viewBox="0 0 108 108" aria-label="Selesai" role="img">
+      <g stroke="currentColor" fill="none">
+        <circle cx="54" cy="54" r="50" strokeWidth="2.5" />
+        <circle cx="54" cy="54" r="45" />
+        <path d="M41 48V19m0 3c11-6 18 6 30 0v20c-12 6-19-6-30 0" strokeWidth="2" />
+        <path d="M41 22c11-6 18 6 30 0v10c-12 6-19-6-30 0z" fill="currentColor" />
+        <path d="M13 51h82M13 75h82" strokeWidth="2" />
+      </g>
+      <g fill="currentColor" textAnchor="middle">
+        <text x="55" y="69" fontSize="17" fontWeight="bold" letterSpacing="1.5">SELESAI</text>
+        <text x="54" y="90" fontSize="14">★</text>
+      </g>
+    </svg>
+  );
+}
+
 export function EventCompleteModal() {
   const event = useGameStore(getActiveEvent);
   const startEvent = useGameStore((s) => s.startEvent);
   const exitToHub = useGameStore((s) => s.exitToHub);
+  const scores = useGameStore((s) => s.scores);
+  const name = useGameStore((s) => s.playerName);
 
   if (!event) return null;
+  const scored = event.rooms.map((_, i) => i).filter((i) => scores[i] && event.rooms[i].mechanic.type !== 'cutscene_only');
+  const total = scored.reduce((a, i) => a + starsOf(scores[i]), 0);
+  const possible = scored.reduce((a, i) => a + maxStars(event.rooms[i]), 0);
 
   return (
-    <div className="paper-texture flex h-full w-full items-center justify-center overflow-hidden p-4 sm:p-6">
-      <div className="archive-sheet flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden animate-riseIn">
-        {/* Header tetap */}
-        <header className="shrink-0 border-b border-sepialine px-6 py-5 text-center sm:px-8">
-          <div className="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-full border-2 border-brass bg-cream text-maroon">
-            <Award className="h-5 w-5" />
+    <GameDialog title="Laporan perjalanan" className="journey-report max-w-2xl">
+      <div className="dialog-body">
+        <header className="report-heading">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[.15em] text-maroon-dark">Laporan perjalanan</p>
+            <h1 className="page-title my-1">{event.title}</h1>
+            <p className="text-sepia">Jurnal {name} · {event.year}</p>
           </div>
-          <div className="eyebrow">Peristiwa Selesai</div>
-          <h1 className="mt-0.5 font-display text-2xl font-extrabold text-ink sm:text-3xl">{event.title}</h1>
-          <div className="mt-2 flex items-center justify-center gap-2">
-            <span className="rounded-full bg-maroon px-2.5 py-0.5 font-ui text-[11px] font-bold text-paper">
-              {event.year}
-            </span>
-            <span className="rounded-full border border-sepialine bg-cream px-2.5 py-0.5 font-ui text-[11px] font-bold text-sepia">
-              {event.rooms.length} Stage Tuntas
-            </span>
-          </div>
+          <CompletionSeal />
         </header>
-
-        {/* Area kronologi yang dapat di-scroll dengan mulus */}
-        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4 sm:px-8 sm:py-5">
-          <div className="mb-3 flex items-center gap-2 font-display text-base font-bold text-ink">
-            <BookOpen className="h-4 w-4 text-maroon" />
-            <span>Rekam Kronologi & Rujukan Pustaka</span>
-          </div>
-
-          <ol className="space-y-3.5">
-            {event.rooms.map((r, idx) => (
-              <li key={r.id} className="rounded-xl border border-sepialine bg-parchment/85 p-3.5 sm:p-4">
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h2 className="font-display text-sm font-bold text-ink sm:text-base">
-                    {idx + 1}. {r.historicalReading.title}
-                  </h2>
-                  <span className="text-[11px] font-bold text-brass-dark">{r.dateLabel}</span>
-                </div>
-                <p className="mt-1.5 font-reading text-xs leading-relaxed text-ink sm:text-sm">
-                  {r.historicalReading.body.join(' ')}
-                </p>
-                <div className="mt-2 rounded-lg border border-sepialine/70 bg-cream px-3 py-1.5 font-reading text-[11px] italic text-sepia">
-                  Sumber: {r.historicalReading.source.join(' · ')}
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-
-        {/* Footer tombol aksi selalu menempel di bawah (tidak pernah terpotong) */}
-        <footer className="shrink-0 border-t border-sepialine bg-cream/70 px-5 py-3.5 sm:px-8 sm:py-4">
-          <div className="flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-between">
-            <button type="button" onClick={exitToHub} className="btn-secondary w-full sm:w-auto">
-              <Home className="h-4 w-4" />
-              <span>Kembali ke Lobby</span>
-            </button>
-            <button type="button" onClick={() => startEvent(event.slug)} className="btn-chunky w-full sm:w-auto">
-              <RotateCcw className="h-4 w-4" />
-              <span>Main Ulang</span>
-            </button>
-          </div>
-        </footer>
+        <dl className="report-totals">
+          <div><dt>Bagian selesai</dt><dd>{event.rooms.length}</dd></div>
+          <div><dt>Bintang</dt><dd>{total} / {possible}</dd></div>
+          <div><dt>Tanpa kesalahan</dt><dd>{scored.filter((i) => scores[i].mistakes === 0).length} / {scored.length}</dd></div>
+        </dl>
+        <p className="my-5 font-display text-xl italic leading-snug">
+          Kamu menemani Wikana di Pegangsaan dan menyaksikan Proklamasi. Bagian mana yang paling kamu ingat?
+        </p>
+        <h2 className="report-section">Catatan per babak</h2>
+        <p className="mb-1 text-sm text-sepia">Pilih bagian untuk membaca kembali kisah dan sumbernya.</p>
+        {event.rooms.map((room, i) => (
+          <details key={room.id} className="journal-entry">
+            <summary>
+              <span className="min-w-0 grow">
+                <span className="block text-sm font-semibold text-sepia">{room.babak ?? i + 1} · {room.dateLabel}</span>
+                {room.historicalReading.title}
+              </span>
+              {scores[i] && room.mechanic.type !== 'cutscene_only' && <Stars score={scores[i]} room={room} />}
+              <ChevronDown size={19} className="shrink-0" />
+            </summary>
+            {scores[i] && room.mechanic.type !== 'cutscene_only' && (
+              <p className="mb-3 text-sm font-semibold text-forest">
+                {scores[i].mistakes === 0 ? 'Tanpa kesalahan dalam misi' : `${scores[i].mistakes} kesalahan dalam misi`}
+                {room.quiz && (scores[i].quiz ? ' · Kuis benar di percobaan pertama' : ' · Kuis diulang')}
+              </p>
+            )}
+            <Reading room={room} />
+          </details>
+        ))}
+        <p className="my-5 text-[15px] leading-relaxed text-sepia">
+          Dialog di game ini disederhanakan dari catatan sejarah. Kalimat bertanda ★ tercatat dalam sumber. Tokoh pemain
+          (Raka) dan pemandu museum adalah tokoh rekaan.
+        </p>
+        <h2 className="report-section">Kunjungi tempat aslinya</h2>
+        <ul className="divide-y divide-sepialine">
+          {VISIT.map((v) => (
+            <li key={v.name} className="py-3">
+              <div className="font-bold">{v.name}</div>
+              <div className="text-[15px] text-sepia">{v.where}</div>
+            </li>
+          ))}
+        </ul>
       </div>
-    </div>
+      <footer className="dialog-footer flex flex-wrap justify-between gap-2">
+        <button onClick={exitToHub} className="btn-secondary grow"><Home size={18} /> Ke lobi</button>
+        <button onClick={() => startEvent(event.slug)} className="btn-primary grow">
+          <RotateCcw size={18} /> Main lagi
+        </button>
+      </footer>
+    </GameDialog>
   );
 }

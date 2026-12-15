@@ -4,25 +4,25 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Classic Historical Archive palette
         parchment: '#F4EFE6',
-        cream: '#EBE3D5',
-        paper: '#FAF6EE',
-        sepialine: '#C8B8A2',
-        ink: '#2B211A',
-        sepia: '#5C4B3E',
-        maroon: { DEFAULT: '#8B2626', dark: '#6E1D1D' },
-        brass: { DEFAULT: '#B88A44', dark: '#94702F' },
-        danger: '#A82424',
-        success: '#2E6F40',
+        cream: '#F1E9D9',
+        paper: '#FFFAF0',
+        sepialine: '#D4C6AD',
+        ink: '#302C26',
+        sepia: '#655C50',
+        forest: { DEFAULT: '#405B46', dark: '#2B4232', light: '#E4ECDF' },
+        maroon: { DEFAULT: '#A04732', dark: '#7D3325' },
+        brass: { DEFAULT: '#C49A45', dark: '#805914' },
+        danger: '#A13229',
+        success: '#28623E',
       },
       fontFamily: {
-        display: ['"Playfair Display"', 'Georgia', 'serif'],
-        reading: ['Lora', 'Merriweather', 'Georgia', 'serif'],
-        ui: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+        display: ['Alegreya', 'Georgia', 'serif'],
+        reading: ['"Nunito Sans"', 'system-ui', 'sans-serif'],
+        ui: ['"Nunito Sans"', 'system-ui', 'sans-serif'],
       },
       boxShadow: {
-        archive: '0 1px 0 rgba(43,33,26,0.04), 0 8px 24px -12px rgba(43,33,26,0.25)',
+        archive: '0 4px 14px rgba(48,44,38,0.12)',
       },
       keyframes: {
         fadeIn: { from: { opacity: '0' }, to: { opacity: '1' } },
@@ -38,8 +38,8 @@ export default {
       },
       animation: {
         fadeIn: 'fadeIn 200ms ease-out',
-        riseIn: 'riseIn 260ms ease-out',
-        shake: 'shake 360ms ease-in-out',
+        riseIn: 'riseIn 200ms ease-out',
+        shake: 'shake 230ms ease-in-out',
       },
     },
   },

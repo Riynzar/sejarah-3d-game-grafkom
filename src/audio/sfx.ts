@@ -3,6 +3,8 @@
  * jadi tidak ada file audio eksternal yang perlu diunduh.
  */
 import { Howl, Howler } from 'howler';
+import { setAudioMuted } from './engine';
+import { setVoiceMuted } from './voice';
 
 type Wave = 'sine' | 'triangle' | 'square';
 
@@ -119,4 +121,6 @@ export const sfx = {
 
 export function setMuted(muted: boolean) {
   Howler.mute(muted);
+  setAudioMuted(muted);
+  setVoiceMuted(muted);
 }

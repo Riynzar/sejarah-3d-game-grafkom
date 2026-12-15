@@ -54,7 +54,7 @@ export function PuzzleAssembleMechanic({ config, room }: { config: PuzzleAssembl
             sfx.pickup();
             const carried = collected.current.map((id) => {
               const found = config.pieces.find((x) => x.id === id);
-              return found ? npcName.get(found.fromNpcId) ?? '' : id;
+              return { id, label: `Konsep ${found ? npcName.get(found.fromNpcId) ?? '' : id}`, icon: '📜' };
             });
             store.setCarrying(carried);
             store.setProgress(

@@ -1,0 +1,13 @@
+{
+ "raka": {"shirt":"#F7F5EF","pants":"#B3261E","hat":"none","hair":"#2A1E16"},
+ "sayuti": {"shirt":"#D2C8B2","pants":"#463F38","hat":"none","accessory":"glasses"},
+ "darwis": {"shirt":"#CFC0A3","pants":"#4A433B","hat":"none"},
+ "sudiro": {"shirt":"#DDD3BE","pants":"#4B443B","hat":"peci","hatColor":"#2A2522"},
+ "suhud": {"shirt":"#E4DCCB","pants":"#55493D","hat":"peci","hatColor":"#2A2522"},
+ "wilopo": {"shirt":"#D8CDB5","pants":"#4B443B","hat":"peci","hatColor":"#2A2522","accessory":"glasses"},
+ "diah": {"shirt":"#E5DAC4","pants":"#3E3630","hat":"blangkon","hatColor":"#6E4E34","accessory":"tie"},
+ "pemandu": {"shirt":"#2F5D62","pants":"#2B2B2B","hat":"kerudung","hatColor":"#E3C9A8"},
+ "subeno": {"shirt":"#5E6B45","pants":"#4B5538","hat":"peta_cap","hatColor":"#5E6B45"},
+ "trimurti": {"shirt":"#E8DCC6","pants":"#5A4232","hat":"kerudung","hatColor":"#EDE3D0"},
+ "pemuda_umum": {"shirt":"#EFE8D8","pants":"#4E433A","hat":"headband"}
+}

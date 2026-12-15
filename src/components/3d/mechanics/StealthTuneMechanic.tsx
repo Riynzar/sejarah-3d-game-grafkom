@@ -3,7 +3,8 @@ import { useFrame } from '@react-three/fiber';
 import type { Mesh, MeshStandardMaterial } from 'three';
 import type { StealthTuneConfig } from '../../../data/types';
 import { sfx } from '../../../audio/sfx';
-import { isActionHeld } from '../../../store/inputState';
+import { setRadio, stopRadio } from '../../../audio/engine';
+import { consumeAction, isActionHeld } from '../../../store/inputState';
 import { dist2D, runtime } from '../../../store/runtime';
 import { useGameStore } from '../../../store/useGameStore';
 import { TubeRadio } from '../props/Furniture';
@@ -30,6 +31,13 @@ export function StealthTuneMechanic({ config }: { config: StealthTuneConfig }) {
     if (resetToken > 0) progress.current *= 0.5;
   }, [resetToken]);
 
+  useEffect(() => () => stopRadio(), []);
+
+  const solvedToken = useGameStore((s) => s.puzzle.solvedToken);
+  useEffect(() => {
+    if (solvedToken > 0) useGameStore.getState().clearRoom();
+  }, [solvedToken]);
+
   useFrame((_, rawDt) => {
     const dt = Math.min(rawDt, 0.05);
     const store = useGameStore.getState();
@@ -38,7 +46,9 @@ export function StealthTuneMechanic({ config }: { config: StealthTuneConfig }) {
     const tuning = running && near && isActionHeld();
 
     if (running) {
-      if (tuning) {
+      if (config.dial && progress.current >= 0.99) {
+        if (near && consumeAction()) store.openPuzzle();
+      } else if (tuning) {
         progress.current = Math.min(1, progress.current + dt / config.tuneDuration);
         tickAcc.current += dt;
         if (tickAcc.current > 0.22) {
@@ -49,14 +59,38 @@ export function StealthTuneMechanic({ config }: { config: StealthTuneConfig }) {
         progress.current = Math.max(0, progress.current - dt * 0.06);
       }
       store.setInteractPrompt(
-        near ? (tuning ? 'Menyetel… tahan terus!' : '[SPASI / E] Tahan — Setel Radio') : null,
+        near
+          ? config.dial && progress.current >= 0.99
+            ? '[E] Putar frekuensi radio'
+            : tuning
+              ? config.dial
+                ? 'Menyalakan radio… tahan terus!'
+                : 'Menyetel… tahan terus!'
+              : config.dial
+                ? '[SPASI / E] Tahan — Nyalakan Radio'
+                : '[SPASI / E] Tahan — Setel Radio'
+          : null,
       );
       store.setActiveTargets([]);
       if (Math.abs(progress.current - lastSent.current) > 0.01) {
         lastSent.current = progress.current;
         store.setProgress(progress.current, `${Math.round(progress.current * 100)}%`);
       }
-      if (progress.current >= 1) store.clearRoom();
+      if (progress.current >= 1) {
+        if (config.dial) {
+          // Radio menyala → minigame putar frekuensi
+          progress.current = 0.999;
+          if (!store.puzzle.open) store.openPuzzle();
+        } else store.clearRoom();
+      }
+    }
+
+    // Suara radio: makin dekat makin keras, makin lama disetel makin jelas
+    if (!store.puzzle.open) {
+      const d = dist2D(runtime.player.x, runtime.player.z, rx, rz);
+      const prox = Math.max(0, 1 - d / 8);
+      if (store.roomPhase === 'playing') setRadio(prox * (0.35 + progress.current * 0.65), progress.current * 0.45);
+      else stopRadio();
     }
 
     // Visual: jarum skala, batang sinyal, cincin jangkauan

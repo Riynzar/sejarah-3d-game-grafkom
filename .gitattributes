@@ -1,0 +1,10 @@
+# Normalisasi akhir baris: repo memakai LF, Windows boleh CRLF di working copy
+* text=auto
+
+# File biner (jangan diubah git)
+*.glb binary
+*.png binary
+*.jpg binary
+*.webp binary
+*.mp3 binary
+*.wav binary
