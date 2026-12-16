@@ -22,6 +22,7 @@ import { useGLTF } from '@react-three/drei';
 import { withCharacterModel } from '../../../data/characterModels';
 import { PropRenderer } from '../props/PropRenderer';
 import { lookFromAvatar } from '../../../data/avatar';
+import { EYE_HEIGHT, ZOOM_MIN, camView, clamp, resetCameraView, useCamMode, zoomCamera } from '../../../store/cameraView';
 
 const WALL_H = 2.05;
 const FRONT_H = 0.36;
@@ -145,27 +146,136 @@ function GameClock() {
 }
 
 function CameraRig() {
-  const { camera, size } = useThree();
+  const { camera, size, gl } = useThree();
   const target = useRef(new Vector3());
   const look = useRef(new Vector3(runtime.player.x, 0, runtime.player.z));
+  const lookGoal = useRef(new Vector3());
   const initialized = useRef(false);
+  const wasCine = useRef(false);
+
+  // Mulai setiap ruangan dengan kamera bawaan.
+  useEffect(() => resetCameraView(), []);
+
+  // Drag mouse / geser layar untuk memutar, scroll / cubit untuk zoom.
+  useEffect(() => {
+    const el = gl.domElement;
+    const pts = new Map<number, { x: number; y: number }>();
+    let moved = 0;
+    let pinch = 0;
+    const blocked = () => runtime.cine.active || isGamePaused(useGameStore.getState());
+    const down = (e: PointerEvent) => {
+      if (e.pointerType === 'mouse' && e.button !== 0 && e.button !== 2) return;
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      moved = 0;
+      pinch = 0;
+      el.setPointerCapture?.(e.pointerId);
+    };
+    const move = (e: PointerEvent) => {
+      const prev = pts.get(e.pointerId);
+      if (!prev) return;
+      const dx = e.clientX - prev.x;
+      const dy = e.clientY - prev.y;
+      prev.x = e.clientX;
+      prev.y = e.clientY;
+      if (blocked()) return;
+      if (pts.size >= 2) {
+        const [a, b] = [...pts.values()];
+        const d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (pinch > 0 && d > 0) zoomCamera(pinch / d);
+        pinch = d;
+        return;
+      }
+      moved += Math.abs(dx) + Math.abs(dy);
+      if (moved < 4) return;
+      camView.dragging = true;
+      if (useCamMode.getState().fpv) {
+        camView.fpvYaw -= dx * 0.005;
+        camView.fpvPitch = clamp(camView.fpvPitch - dy * 0.004, -1.1, 0.9);
+      } else {
+        camView.yaw -= dx * 0.006;
+        camView.pitch = clamp(camView.pitch + dy * 0.004, -0.6, 0.5);
+      }
+    };
+    const up = (e: PointerEvent) => {
+      pts.delete(e.pointerId);
+      if (pts.size < 2) pinch = 0;
+      if (pts.size === 0) camView.dragging = false;
+    };
+    const wheel = (e: WheelEvent) => {
+      if (blocked()) return;
+      e.preventDefault();
+      zoomCamera(Math.exp(e.deltaY * 0.0012));
+    };
+    const menu = (e: MouseEvent) => e.preventDefault();
+    el.addEventListener('pointerdown', down);
+    el.addEventListener('pointermove', move);
+    el.addEventListener('pointerup', up);
+    el.addEventListener('pointercancel', up);
+    el.addEventListener('wheel', wheel, { passive: false });
+    el.addEventListener('contextmenu', menu);
+    return () => {
+      el.removeEventListener('pointerdown', down);
+      el.removeEventListener('pointermove', move);
+      el.removeEventListener('pointerup', up);
+      el.removeEventListener('pointercancel', up);
+      el.removeEventListener('wheel', wheel);
+      el.removeEventListener('contextmenu', menu);
+    };
+  }, [gl]);
 
   useFrame((_, rawDt) => {
     const dt = Math.min(rawDt, 0.05);
-    if (runtime.cine.active) return; // kamera sedang dipegang CinematicDirector
-    const portrait = size.width < size.height;
-    const k = portrait ? 1.42 : 1;
+    if (runtime.cine.active) {
+      wasCine.current = true;
+      return; // kamera sedang dipegang CinematicDirector
+    }
     const px = runtime.player.x;
     const pz = runtime.player.z;
-    target.current.set(px * 0.72, 11.2 * k, pz * 0.72 + 8.9 * k);
+
+    if (useCamMode.getState().fpv) {
+      // Orang pertama: kamera di mata tokoh, menghadap arah pandang.
+      const yaw = camView.fpvYaw;
+      const cp = Math.cos(camView.fpvPitch);
+      const fx = -Math.sin(yaw) * cp;
+      const fy = Math.sin(camView.fpvPitch);
+      const fz = -Math.cos(yaw) * cp;
+      target.current.set(px + fx * 0.12, EYE_HEIGHT, pz + fz * 0.12);
+      const a = 1 - Math.exp(-dt * 22);
+      camera.position.lerp(target.current, a);
+      lookGoal.current.set(camera.position.x + fx, camera.position.y + fy, camera.position.z + fz);
+      look.current.copy(lookGoal.current);
+      camera.lookAt(look.current);
+      initialized.current = true;
+      return;
+    }
+
+    const portrait = size.width < size.height;
+    const k = portrait ? 1.42 : 1;
+    // Sudut & jarak bawaan sama seperti kamera lama: (0, 11, 9.5) dari titik tatap.
+    const baseDist = Math.hypot(11 * k, 9.5 * k);
+    const basePitch = Math.atan2(11, 9.5);
+    const pitch = clamp(basePitch + camView.pitch, 0.25, 1.45);
+    const dist = baseDist * camView.zoom;
+    // Semakin dekat, titik tatap semakin tepat di tokoh (bawaan: sedikit diredam agar diorama terlihat).
+    const follow = 0.72 + 0.28 * clamp((1 - camView.zoom) / (1 - ZOOM_MIN), 0, 1);
+    const lx = px * follow;
+    const lz = pz * follow - 0.6 * camView.zoom;
+    lookGoal.current.set(lx, 0.2 + (1 - Math.min(1, camView.zoom)) * 0.6, lz);
+    target.current.set(
+      lx + Math.sin(camView.yaw) * Math.cos(pitch) * dist,
+      lookGoal.current.y + Math.sin(pitch) * dist,
+      lz + Math.cos(camView.yaw) * Math.cos(pitch) * dist,
+    );
     if (!initialized.current) {
       camera.position.copy(target.current);
-      look.current.set(px * 0.72, 0.2, pz * 0.72 - 0.6);
+      look.current.copy(lookGoal.current);
       initialized.current = true;
     }
-    const a = 1 - Math.exp(-dt * 4.8);
+    const speed = camView.dragging ? 14 : wasCine.current ? 3.2 : 6;
+    const a = 1 - Math.exp(-dt * speed);
     camera.position.lerp(target.current, a);
-    look.current.lerp(new Vector3(px * 0.72, 0.2, pz * 0.72 - 0.6), a);
+    look.current.lerp(lookGoal.current, a);
+    if (wasCine.current && camera.position.distanceTo(target.current) < 0.05) wasCine.current = false;
     camera.lookAt(look.current);
   });
   return null;

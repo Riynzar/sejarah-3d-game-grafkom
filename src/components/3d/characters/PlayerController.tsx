@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import type { Group } from 'three';
+import type { Group, Mesh } from 'three';
 import type { CharacterLook, Vec2 } from '../../../data/types';
 import { input } from '../../../store/inputState';
 import { dampAngle, headingOf, resolveCollisions, runtime } from '../../../store/runtime';
@@ -10,6 +10,7 @@ import { MoodEmote } from './MoodEmote';
 import { applyPose } from '../world/pose';
 import { footstep } from '../../../audio/engine';
 import { getActiveRoom } from '../../../store/useGameStore';
+import { camView, facingFromYaw, inputToWorld, useCamMode } from '../../../store/cameraView';
 
 const SPEED = 4.2;
 const RADIUS = 0.32;
@@ -26,6 +27,7 @@ interface Props {
 export function PlayerController({ start, look }: Props) {
   const group = useRef<Group>(null);
   const body = useRef<Group>(null);
+  const ring = useRef<Mesh>(null);
   const stepAcc = useRef(0);
   const resetToken = useGameStore((s) => s.resetToken);
 
@@ -55,6 +57,9 @@ export function PlayerController({ start, look }: Props) {
       mz /= len;
     }
     const magnitude = Math.min(1, len);
+    // Arah input mengikuti sudut kamera (maju = menjauhi kamera / searah pandangan).
+    [mx, mz] = inputToWorld(mx, mz);
+    const fpv = useCamMode.getState().fpv;
 
     applyPose('player', body.current, dt);
     const cineWalking = runtime.walk.has('player');
@@ -68,8 +73,10 @@ export function PlayerController({ start, look }: Props) {
       p.x = nx;
       p.z = nz;
       p.speed = moved / dt;
-      p.facing = dampAngle(p.facing, headingOf(mx, mz), 14, dt);
+      if (!fpv) p.facing = dampAngle(p.facing, headingOf(mx, mz), 14, dt);
     }
+    // Orang pertama: tokoh selalu menghadap arah pandang kamera.
+    if (fpv && !cineWalking) p.facing = dampAngle(p.facing, facingFromYaw(camView.fpvYaw), 20, dt);
 
     // Langkah kaki: satu bunyi setiap ~0.7 unit jarak tempuh
     if (p.speed > 0.6) {
@@ -89,12 +96,15 @@ export function PlayerController({ start, look }: Props) {
       const blinking = runtime.time < runtime.invulnerableUntil;
       g.visible = !blinking || Math.floor(runtime.time * 10) % 2 === 0;
     }
+    // Sembunyikan badan sendiri saat orang pertama (kecuali kamera sinematik sedang aktif).
+    if (body.current) body.current.visible = !fpv || runtime.cine.active;
+    if (ring.current) ring.current.visible = !fpv || runtime.cine.active;
   });
 
   return (
     <group ref={group}>
       {/* Cincin penanda pemain (kuningan) */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]}>
+      <mesh ref={ring} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]}>
         <ringGeometry args={[0.42, 0.52, 24]} />
         <meshBasicMaterial color="#B88A44" transparent opacity={0.85} />
       </mesh>

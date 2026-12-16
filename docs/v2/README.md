@@ -184,3 +184,14 @@ inspectables: [{ id: 'koran', label: 'Koran Asia Raya', position: [5, 0.6],
 | Lobby layar penuh | Diorama 3D memenuhi seluruh layar di belakang menu, kamera lebih jauh supaya pulau terlihat utuh dan tidak terlalu besar (menyesuaikan layar sempit). |
 | Tidak ada karakter balok | Karakter balok lama (BlockChibi) dihapus. Selama model .glb dimuat tokoh belum digambar, jadi tidak ada lagi karakter lama yang muncul lalu bertumpuk dengan model. Model tokoh satu ruangan dimuat bersamaan saat babak dimulai. |
 | Placeholder dihapus | John Doe / Jane Doe dan daftar `PLACEHOLDER_TOKOH` dihapus. Tokoh tanpa model memakai model figuran umum (`pemuda_umum` / `ibu_b`). Script `scripts/buat-john-jane-doe.mjs` tetap ada untuk Edit Skin lengkap (`AVATAR_SHOP`). |
+
+## Pembaruan v2.9 (16 Desember 2026)
+
+| Perubahan | Keterangan |
+| --- | --- |
+| Kamera bisa diputar | Drag mouse atau geser layar di arena untuk memutar kamera mengelilingi tokoh dan mengubah kemiringannya. Arah jalan (WASD / joystick) ikut sudut kamera, jadi "maju" selalu menjauhi kamera. |
+| Zoom | Scroll mouse, cubit dua jari, tombol + / − di sisi kanan layar, atau tombol keyboard `+` / `-`. |
+| Reset kamera | Tombol reset (ikon sasaran) atau `C` mengembalikan sudut, kemiringan dan zoom bawaan. Setiap babak dimulai dengan kamera bawaan. |
+| Pandangan orang pertama | Tombol mata atau `V`. Kamera di mata tokoh, mengikuti arah pandang dan gerak tokoh; drag untuk menoleh. Badan tokoh sendiri disembunyikan. Cutscene tetap memakai kamera sinematik. |
+
+Kode: `src/store/cameraView.ts` (status kamera), `CameraRig` di `RoomArena.tsx`, `src/components/ui/CameraControls.tsx`. Misi mengemudi tetap memakai kamera mobil sendiri.

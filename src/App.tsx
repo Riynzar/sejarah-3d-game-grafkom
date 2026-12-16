@@ -4,6 +4,7 @@ import { RoomArena } from './components/3d/world/RoomArena';
 import { WorldLabelsLayer } from './components/3d/world/WorldLabels';
 import { DraftingPuzzleModal } from './components/ui/DraftingPuzzleModal';
 import { EventCompleteModal } from './components/ui/EventCompleteModal';
+import { CameraControls } from './components/ui/CameraControls';
 import { GameHUD } from './components/ui/GameHUD';
 import { GlobalControlsModal } from './components/ui/GlobalControlsModal';
 import { HistoricalPopup } from './components/ui/HistoricalPopup';
@@ -81,12 +82,14 @@ export function App() {
               dpr={[1, 2]}
               camera={{ fov: 42, near: 0.2, far: 100 }}
               gl={{ antialias: true }}
+              style={{ touchAction: 'none' }}
             >
               <RoomArena key={roomRunId} room={room} />
             </Canvas>
           </CanvasBoundary>
           {!paused && <WorldLabelsLayer />}
           <GameHUD />
+          <CameraControls />
           <MobileControls />
           <MechanicControlHint />
           <HistoricalPopup />

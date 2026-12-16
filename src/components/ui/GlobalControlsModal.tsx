@@ -8,6 +8,10 @@ const keys = [
   ['Spasi / E', 'Berinteraksi'],
   ['F', 'Lempar batu'],
   ['B', 'Buka arsip'],
+  ['Drag mouse', 'Memutar kamera'],
+  ['Scroll / + −', 'Zoom kamera'],
+  ['V', 'Pandangan orang pertama'],
+  ['C', 'Reset kamera'],
 ];
 const touch = [
   ['Joystick', 'Berjalan'],
@@ -15,6 +19,8 @@ const touch = [
   ['Batu', 'Alihkan perhatian'],
   ['Arsip', 'Buka arsip sejarah'],
   ['Jurnal', 'Lihat catatan perjalanan'],
+  ['Geser layar', 'Memutar kamera'],
+  ['Cubit / + −', 'Zoom kamera'],
 ];
 
 export function ControlGuide({ pc, mobile }: {
