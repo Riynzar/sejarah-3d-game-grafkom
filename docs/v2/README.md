@@ -133,3 +133,46 @@ inspectables: [{ id: 'koran', label: 'Koran Asia Raya', position: [5, 0.6],
 // Sapaan saat didekati
 { id: 'sjahrir', name: 'Sutan Sjahrir', barks: ['Hati-hati, Kempeitai bisa lewat kapan saja.'], … }
 ```
+
+## Pembaruan v2.3 (Desember 2026)
+
+| Perbaikan | Keterangan |
+| --- | --- |
+| John Doe & Jane Doe | Tokoh tanpa model asli memakai `john_doe.glb` (laki-laki) / `jane_doe.glb` (perempuan), diwarnai sesuai `look` tokohnya (`PLACEHOLDER_TOKOH` di `characterModels.ts`). Model per-tokoh lama dihapus. Buat ulang dengan `node scripts/buat-john-jane-doe.mjs`. |
+| Potret otomatis | Tokoh tanpa PNG potret (placeholder & avatar pemain) dipotret saat main (`usePortrait`). |
+| Kamera cutscene | Dialog ditata otomatis (`world/framing.ts`): pembicara & lawan bicara saling menghadap, kamera setinggi mata di samping bahu, tidak menembus kepala/benda, sudut atas-bawah dibatasi. Shot manual dirapikan. Tokoh yang bertumpuk didorong menjauh. |
+| Gelembung sapaan | Disembunyikan saat cutscene/dialog supaya tidak menutupi wajah. |
+| Ekspresi potret | Alis/mulut tempelan dihapus (bertabrakan dengan wajah model); ekspresi lewat cahaya warna, simbol, dan gerak. |
+| Audio suara | Satu saluran dialog + saluran sapaan. Rekaman dipakai ulang & dimuat lebih dulu per babak, sapaan tidak memotong dialog, mulut tokoh bergerak selama suara benar-benar diputar, suara berhenti saat cutscene dilewati. |
+| Nama & Edit Skin | Nama diisi sekali saat pertama main. Edit Skin: jenis kelamin, warna kulit, gaya & warna rambut gratis; baju, celana/rok, sepatu, aksesori ditukar bintang (★ terbaik per babak). |
+| Lobby | Tombol Pilih Babak sejajar Mulai Main; Hapus Progres pindah ke Pengaturan (⚙) dengan konfirmasi ketik HAPUS. Diorama Rengasdengklok pagi hari dengan tokoh-tokoh utama. |
+| Tokoh lengkap | Pembicara yang sebelumnya tidak ada di peta (para pemuda, Trimurti, utusan Jepang, Barisan Pelopor) kini hadir; pembicara di luar ruangan diberi potret. |
+
+## Pembaruan v2.4 (13 Desember 2026): model asli untuk 14 tokoh
+
+| Perubahan | Keterangan |
+| --- | --- |
+| Model baru | Sayuti Melik, B.M. Diah, Sudiro, Darwis, Suhud, Wilopo, Cudanco Subeno, Frans Mendur, Jusuf Kunto, S.K. Trimurti, Pemandu Museum, Petugas Hotel, Utusan Jepang, dan Pemuda (figuran) kini memakai model Hunyuan 3D yang sudah di-rig (tulang Badan/Kepala/Lengan/Kaki, mulut bicara, kelopak mata berkedip). Potret dialog di `public/portraits/`. |
+| Properti di tangan | Bambu Suhud tetap tegak (lengan kanannya tidak berayun), katana Subeno & utusan Jepang menempel di pinggang, telepon petugas hotel dan mikrofon Wilopo ikut tangan. |
+| Figuran berwarna beda | `pemuda_b` (kemeja putih, celana abu tua) dan `pemuda_c` (kemeja biru muda, celana zaitun) adalah model pemuda yang sama dengan warna tekstur berbeda. NPC memakai model tokoh lain lewat field `model` (contoh: `model: 'pemuda_b'`). |
+| John/Jane Doe | Daftar `PLACEHOLDER_TOKOH` kini kosong. Tetap dipakai otomatis untuk tokoh baru yang belum punya model. |
+| Biodata | Biodata Wilopo diperbaiki (panitia yang meminjam mikrofon dari toko radio Gunawan bersama Nyonoprawoto). |
+
+## Pembaruan v2.5 (13 Desember 2026): kamera dialog & figuran
+
+| Perubahan | Keterangan |
+| --- | --- |
+| Kamera dialog | Kamera kini selalu ±2.6 m di depan pembicara (diputar 18–50° dari arah lawan bicara), jadi wajah pembicara tampil besar dan tidak lagi kecil di belakang bahu tokoh lain. Posisi yang terlalu dekat dinding/atap/pohon dihindari, dan kepala atau topi lawan bicara tidak boleh menutupi pembicara. |
+| Figuran | Teman sekelas Raka (`teman_l`, `teman_p`), anggota PPKI yang duduk (`tua_a`, `tua_b`), dan hadirin perempuan (`ibu_b`) memakai model Hunyuan yang diwarnai ulang (baju/celana/kain saja, wajah tidak berubah). |
+| Patung museum | Patung Soekarno, Hatta, dan Soebardjo memakai model tokohnya dengan bahan batu (`look.statue`), tidak bergerak dan tidak berkedip. |
+| Tentara patroli | Penjaga di misi menyelinap memakai model tentara Jepang. |
+| Belum | Avatar pemain (Raka) masih memakai John Doe / Jane Doe karena terhubung ke sistem Edit Skin. |
+
+## Pembaruan v2.6–v2.7 (16 Desember 2026)
+
+| Perubahan | Keterangan |
+| --- | --- |
+| Avatar | Edit Skin dimatikan sementara (`AVATAR_SHOP = false` di `src/data/avatar.ts`). Pemain mengisi nama dan memilih avatar laki-laki (Raka) atau perempuan (Rani), model Hunyuan anak SD. |
+| Gabung revamp UI | Tampilan baru dari revamp UI/UX (lobby, dialog, HUD, kuis, laporan akhir) digabung dengan sistem lokal: simpan progres, nama pemain, potret berekspresi, telepon putar, percakapan sinematik. |
+| Daftar babak | Babak yang sudah selesai bisa dimainkan ulang tanpa mengubah titik simpan; selesai main ulang kembali ke lobby. |
+| Pengaturan | "Mulai lagi dari Babak 1" dan "Hapus progres" ada di menu ⚙, tidak di halaman depan. |
