@@ -2,15 +2,18 @@ import { useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Vector3 } from 'three';
 import type { CutsceneStep } from '../../../data/types';
+import { sceneFx } from '../../../audio/engine';
 import { dampAngle, headingOf, runtime } from '../../../store/runtime';
 import { getActiveRoom, useGameStore } from '../../../store/useGameStore';
+import { actorOf, resolveActor, dialogShot, pickListener, sanitizeShot, separateActors, singleShot } from './framing';
+import type { CameraShot } from '../../../data/types';
 
 /** Langkah cutscene yang sedang tampil (dari urutan babak atau dialog di tengah permainan). */
 function currentStep(): { key: string; step: CutsceneStep } | null {
   const s = useGameStore.getState();
   if (s.talk) {
     const step = s.talk.steps[s.talk.index];
-    return step ? { key: `talk-${s.talk.index}-${s.roomRunId}`, step } : null;
+    return step ? { key: `talk-${s.talk.index}-${s.talk.seq}-${s.roomRunId}`, step } : null;
   }
   const phase = s.seqQueue[0];
   if (phase !== 'intro' && phase !== 'outro') return null;
@@ -24,13 +27,56 @@ const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) /
 const tmp = new Vector3();
 const tmpLook = new Vector3();
 
+/** Pembicara (ID tokoh) dari langkah dialog, untuk ekspresi wajah. */
+function speakerActor(step: CutsceneStep): string | undefined {
+  if (step.kind === 'monolog') return 'player';
+  if (step.kind === 'line' || step.kind === 'shot') {
+    if (step.kind === 'shot' && step.monolog) return 'player';
+    return resolveActor(step.speaker, step.npcId) ?? step.npcId;
+  }
+  return undefined;
+}
+
+/** Mulai shot kamera (dengan meluncur halus bila kamera sekarang sudah dekat). */
+function startShot(c: Required<CameraShot>, now: number, camPos: Vector3) {
+  const wasActive = runtime.cine.active;
+  const near = wasActive && Math.hypot(camPos.x - c.from[0], camPos.y - c.from[1], camPos.z - c.from[2]) < 1.4;
+  runtime.cine.active = true;
+  runtime.cine.from = near ? [camPos.x, camPos.y, camPos.z] : c.from;
+  runtime.cine.to = c.to;
+  runtime.cine.look = c.look;
+  runtime.cine.lookTo = c.lookTo;
+  runtime.cine.t0 = now;
+  runtime.cine.dur = c.duration;
+}
+
 /**
- * Sutradara cutscene 3D: mengatur kamera sinematik (bukan pandangan atas)
- * dan menggerakkan tokoh sesuai `actions` pada langkah bertipe `shot`.
+ * Sutradara cutscene 3D: mengatur kamera sinematik (bukan pandangan atas),
+ * menggerakkan tokoh (jalan, pose duduk/berdiri, gestur, ekspresi), membuka pintu/benda lewat flag,
+ * memutar efek suara, dan memotret adegan (efek cekrek kamera).
  */
 export function CinematicDirector() {
-  const { camera } = useThree();
+  const { camera, gl, scene } = useThree();
   const lastKey = useRef('');
+  const snapAt = useRef(0);
+  const snapCaption = useRef('');
+  /** Arah hadap yang dituju tokoh selama dialog (saling berhadapan). */
+  const faceTargets = useRef(new Map<string, number>());
+
+  /** Shot dialog otomatis + atur supaya pembicara dan lawan bicaranya saling menghadap. */
+  function frameDialog(who: string, keepFacing: boolean) {
+    if (!actorOf(who)) return null;
+    const listener = pickListener(who);
+    const S = actorOf(who)!;
+    const L = listener ? actorOf(listener) : undefined;
+    const monolog = currentStep()?.step.kind === 'monolog' || (currentStep()?.step.kind === 'shot' && (currentStep()!.step as { monolog?: boolean }).monolog);
+    if (L && !monolog && !keepFacing) {
+      const free = (id: string) => runtime.pose.get(id) !== 'sit' && runtime.pose.get(id) !== 'lie';
+      if (free(who)) faceTargets.current.set(who, headingOf(L.x - S.x, L.z - S.z));
+      if (listener && free(listener)) faceTargets.current.set(listener, headingOf(S.x - L.x, S.z - L.z));
+    }
+    return monolog || !L ? singleShot(who) : dialogShot(who, listener);
+  }
 
   useFrame((_, rawDt) => {
     const dt = Math.min(rawDt, 0.05);
@@ -39,15 +85,24 @@ export function CinematicDirector() {
 
     if (cur && cur.key !== lastKey.current) {
       lastKey.current = cur.key;
+      // Gestur & ekspresi berlaku per langkah
+      runtime.gesture.clear();
+      runtime.mood.clear();
+      const who = speakerActor(cur.step);
+      const mood = cur.step.kind === 'line' || cur.step.kind === 'shot' ? cur.step.mood : undefined;
+      if (who && mood) runtime.mood.set(who, mood);
+      faceTargets.current.clear();
       if (cur.step.kind === 'shot') {
         const c = cur.step.camera;
-        runtime.cine.active = true;
-        runtime.cine.from = c.from;
-        runtime.cine.to = c.to ?? c.from;
-        runtime.cine.look = c.look;
-        runtime.cine.lookTo = c.lookTo ?? c.look;
-        runtime.cine.t0 = now;
-        runtime.cine.dur = c.duration ?? 2.5;
+        for (const f of cur.step.flags ?? []) {
+          if (f.on) runtime.flags.add(f.flag);
+          else runtime.flags.delete(f.flag);
+        }
+        if (cur.step.sound) sceneFx(cur.step.sound);
+        if (cur.step.snap) {
+          snapAt.current = now + Math.min(1.6, (c.duration ?? 2.5) * 0.7);
+          snapCaption.current = cur.step.snap.caption;
+        }
         for (const a of cur.step.actions ?? []) {
           const st = a.actor === 'player' ? runtime.player : runtime.npcs.get(a.actor);
           if (!st) continue;
@@ -61,8 +116,17 @@ export function CinematicDirector() {
           if (a.pose) runtime.pose.set(a.actor, a.pose);
           if (a.face !== undefined) st.facing = (a.face * Math.PI) / 180;
           if (a.visible !== undefined) st.visible = a.visible;
+          if (a.gesture) runtime.gesture.set(a.actor, a.gesture);
+          if (a.mood) runtime.mood.set(a.actor, a.mood);
         }
-      } else {
+        // Shot berdialog tanpa tokoh berjalan → kamera ditata otomatis (tidak menembus/membelakangi tokoh)
+        const walking = (cur.step.actions ?? []).some((a) => a.moveTo);
+        const auto = cur.step.text && !walking && who ? frameDialog(who, !!cur.step.actions?.some((a) => a.face !== undefined)) : null;
+        startShot(auto ?? sanitizeShot(c), now, camera.position);
+      } else if ((cur.step.kind === 'line' || cur.step.kind === 'monolog') && who && actorOf(who)) {
+        const shot = frameDialog(who, false);
+        if (shot) startShot(shot, now, camera.position);
+      } else if (cur.step.kind === 'latar' || cur.step.kind === 'journal') {
         runtime.cine.active = false;
       }
     } else if (!cur && lastKey.current) {
@@ -84,7 +148,18 @@ export function CinematicDirector() {
       }
       lastKey.current = '';
       runtime.cine.active = false;
+      faceTargets.current.clear();
+      runtime.gesture.clear();
+      runtime.mood.clear();
     }
+
+    // Tokoh saling menghadap saat berdialog
+    faceTargets.current.forEach((ang, id) => {
+      const st = actorOf(id);
+      if (st && !runtime.walk.has(id)) st.facing = dampAngle(st.facing, ang, 6, dt);
+    });
+    // Tokoh tidak boleh bertumpuk (selama cutscene atau saat berjalan otomatis)
+    if (runtime.cine.active || runtime.walk.size > 0) separateActors(dt);
 
     // Tokoh berjalan menuju tujuan cutscene (tetap berjalan walau permainan dijeda)
     runtime.walk.forEach((w, id) => {
@@ -124,7 +199,19 @@ export function CinematicDirector() {
       camera.position.copy(tmp);
       camera.lookAt(tmpLook);
     }
+
+    // Potret adegan: render satu bingkai lalu simpan sebagai gambar (hasil foto)
+    if (snapAt.current > 0 && now >= snapAt.current) {
+      snapAt.current = 0;
+      try {
+        gl.render(scene, camera);
+        const url = gl.domElement.toDataURL('image/jpeg', 0.86);
+        sceneFx('shutter');
+        useGameStore.getState().setPhoto({ url, caption: snapCaption.current });
+      } catch {
+        useGameStore.getState().setPhoto({ url: '', caption: snapCaption.current });
+      }
+    }
   });
   return null;
 }
-
