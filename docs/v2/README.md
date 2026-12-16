@@ -4,12 +4,13 @@ Versi 2 menjalankan rencana di dokumen **Rencana Cutscene & Stage — Rengasdeng
 
 ## Alur permainan
 
-Peristiwa kini terdiri dari **13 bagian**: Prolog, Babak 1–9 (babak 8 dan 9 masing-masing dua bagian), dan Epilog.
+Cerita terdiri dari **14 bagian**. Babak 1, 8, dan 9 masing-masing terbagi dua.
 
 | Bagian | Tempat | Dimainkan | Minigame |
 | --- | --- | --- | --- |
 | Prolog | Museum Perumusan Naskah Proklamasi (masa kini) | Raka | Jelajah museum |
-| 1. Radio Terlarang | Asrama Menteng 31 | Raka | Sadap Radio (`stealth_tune`) |
+| 1 · 1/2 Terbangun di Menteng | Jalan menuju Asrama Menteng 31 | Raka | Hindari patroli dan capai pintu asrama (`reach_point`) |
+| 1 · 2/2 Radio Terlarang | Asrama Menteng 31 | Raka | Sadap Radio (`stealth_tune`) |
 | 2. Rapat Para Pemuda | Lembaga Bakteriologi | Raka | Kurir Alasan (`collect_deliver`) |
 | 3. Malam Panas di Pegangsaan 56 | Rumah Bung Karno | Wikana | Pilih Kalimat (`dialogue_choice`) |
 | 4. Berangkat Sebelum Subuh | Jalan ke Rengasdengklok | Shodancho Singgih | Kawal Senyap (`stealth_escort`) |
@@ -22,7 +23,7 @@ Peristiwa kini terdiri dari **13 bagian**: Prolog, Babak 1–9 (babak 8 dan 9 ma
 | 9 · 2/2 Kibar Merah Putih | Pegangsaan Timur 56 | Latief Hendraningrat | Ritme (`rhythm_action`) |
 | Epilog | Museum (masa kini) | Raka | Hanya cutscene + renungan |
 
-Setiap bagian berjalan dengan urutan yang sama:
+Urutan berikut dapat berbeda sesuai babak. Beberapa bagian tidak memiliki kuis atau minigame.
 
 1. **Transisi** dari babak sebelumnya (jembatan suara, lampu jalan, jam dinding, peta berjalan, layar terbelah, matahari terbenam, pintu, fajar di jendela, foto, atau perjalanan waktu).
 2. **Kartu tempat**: nama, alamat, waktu, pin di peta mini, dan keadaan tempat itu **sekarang**.
@@ -36,7 +37,7 @@ Kalimat bertanda ★ di dialog tercatat dalam sumber sejarah.
 
 ## Fitur baru
 
-- **Nama pemain** diisi di lobby dan menggantikan "Raka" di semua dialog (`{nama}` di data).
+- **Nama pemain** otomatis diatur menjadi Raka saat permainan dimulai dari lobi. Dialog memakai `{nama}` sebagai penanda nama pemain.
 - **Jurnal** (tombol gulungan di HUD): misi saat ini, galeri kartu tempat yang sudah dikunjungi, dan bintang per babak.
 - **Bintang**: 1 untuk selesai, +1 tanpa kesalahan (tidak ketahuan, tidak salah pilih), +1 kuis benar di percobaan pertama. Rekap di layar akhir, bersama daftar tempat yang masih bisa dikunjungi.
 - **Nuansa sepia** untuk adegan tahun 1945; museum masa kini berwarna penuh.
@@ -50,7 +51,7 @@ src/
   data/
     mapPoints.ts                 # posisi pin peta mini
     types.ts                     # + CutsceneStep, PlaceCard, TransitionDef, QuizDef, mekanik baru
-    events/rengasdengklok.ts     # 13 bagian lengkap dengan cutscene & kuis
+    events/rengasdengklok.ts     # 14 bagian beserta adegan, misi, dan kuis
   store/useGameStore.ts          # + playerName, seqQueue (urutan sajian), skor, jurnal
   components/
     3d/mechanics/ModalTriggerMechanic.tsx   # dekati target → buka minigame layar; cutscene_only
@@ -85,7 +86,6 @@ Isi field berikut pada `RoomDef` (semuanya opsional):
 - Model 3D **Raka** dan **Sayuti Melik** (sementara memakai karakter balok).
 - Model figuran: Darwis, Sudiro, Suhud, Wilopo, B.M. Diah, pemandu museum.
 - Cek ulang kondisi gedung Lembaga Bakteriologi sekarang untuk kartu tempat.
-- Musik latar dan suara narator.
 
 Saat pengembangan (`npm run dev`), store bisa diakses dari konsol peramban lewat `window.__game.getState()` untuk melompat babak, misalnya `window.__game.getState().enterRoom(5)`.
 
@@ -103,7 +103,7 @@ Saat pengembangan (`npm run dev`), store bisa diakses dari konsol peramban lewat
 | Babak 1 dipecah dua | 1/2: cutscene kamera 3D Sukarni membangunkan Raka, lalu mengendap ke pintu asrama mengikuti panah kuning. 2/2: nyalakan radio, lalu minigame putar kenop frekuensi (3 stasiun, seperti brankas). |
 | Kamera sinematik | Langkah cutscene `shot` menggerakkan kamera dari samping/rendah dan menggerakkan tokoh (`actions`: jalan, berbaring, berdiri). Babak lain otomatis diberi shot pembuka. |
 | Ilustrasi latar | Ilustrasi siluet dramatis dengan cahaya, kabut, butiran film, dan gerak kamera pelan. |
-| Audio | Musik latar pelan per suasana, suara malam/siang/museum, langkah kaki, desis radio yang makin jelas, dan suara tokoh (Web Speech API, bahasa Indonesia). Tokoh dengan `barks` menyapa saat didekati. |
+| Audio | Musik latar pelan per suasana, suara malam/siang/museum, langkah kaki, desis radio yang makin jelas, dan suara tokoh dari rekaman atau Web Speech API. Tokoh dengan `barks` menyapa saat didekati. |
 
 ### Model placeholder
 
@@ -115,7 +115,7 @@ Daftar tokoh dan warnanya ada di `scripts/placeholder-tokoh.json`. Saat model as
 
 ### Suara tokoh
 
-Suara memakai suara bawaan peramban. Di Windows, suara bahasa Indonesia biasanya tersedia di Edge ("Microsoft Ardi/Gadis Online") atau Chrome ("Google Bahasa Indonesia"). Kalau tidak ada, peramban memakai suara bawaan lain. Tombol suara di HUD mematikan semua audio, termasuk suara tokoh.
+Game memutar [rekaman dialog](../../public/audio/vo/) yang dipetakan di [voiceClips.ts](../../src/audio/voiceClips.ts). Untuk dialog tanpa rekaman, game memakai Web Speech API dan mengutamakan suara bahasa Indonesia jika tersedia. Tombol suara di menu permainan mengatur semua audio, termasuk dialog.
 
 ### Contoh data baru
 

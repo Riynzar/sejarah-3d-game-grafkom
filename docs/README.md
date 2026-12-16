@@ -1,12 +1,8 @@
-# Dokumentasi — Arsip Sejarah 3D
+# Dokumentasi Arsip Sejarah 3D
 
-Dokumentasi game edukasi sejarah 3D untuk mata kuliah Grafika Komputer.
+Lihat [README utama](../README.md) untuk instalasi, kontrol, dan struktur proyek.
 
-| Versi | Isi | Status |
-|---|---|---|
-| [Versi 1](v1/README.md) | Peristiwa Rengasdengklok: 6 stage, karakter balok, arsip sejarah. Berisi penjelasan lengkap, kontrol, struktur repo, screenshot, dan catatan perbaikan | Live di https://sejarahindogame.vercel.app |
-| Versi 2 | Model tokoh 3D, cutscene dan dialog, simpan progres, dan rencana lainnya | Dalam pengerjaan (lihat [catatan perbaikan](v1/README.md#11-catatan-perbaikan)) |
-
-Setiap versi punya folder sendiri (`docs/v1/`, `docs/v2/`, dan seterusnya) berisi `README.md` dan folder `screenshots/`.
-
-- [Versi 2: cerita Raka, cutscene, kartu tempat, 13 babak](v2/README.md)
+| Versi | Isi |
+| --- | --- |
+| [Versi 2](v2/README.md) | Perjalanan Raka dalam 14 bagian, dialog, minigame, jurnal, model karakter, dan audio |
+| [Versi 1](v1/README.md) | Arsip enam tahap permainan awal, karakter balok, tangkapan layar, dan catatan perbaikan |
