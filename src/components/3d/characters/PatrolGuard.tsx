@@ -5,10 +5,12 @@ import type { GuardDef } from '../../../data/types';
 import { angleDiff, dampAngle, dist2D, hasLineOfSight, headingOf, runtime } from '../../../store/runtime';
 import { isGamePaused, useGameStore } from '../../../store/useGameStore';
 import { ChibiCharacter } from './ChibiCharacter';
+import { modelUrl } from '../../../data/characterModels';
 import { WorldLabel } from '../world/WorldLabels';
 import { Box } from '../props/Furniture';
 
 const GUARD_LOOK = {
+  model: modelUrl('utusan_jepang'),
   shirt: '#6E754E',
   pants: '#585E3E',
   hat: 'army_cap',

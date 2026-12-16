@@ -6,6 +6,7 @@ import { input } from '../../../store/inputState';
 import { dampAngle, headingOf, resolveCollisions, runtime } from '../../../store/runtime';
 import { isGamePaused, useGameStore } from '../../../store/useGameStore';
 import { ChibiCharacter } from './ChibiCharacter';
+import { MoodEmote } from './MoodEmote';
 import { applyPose } from '../world/pose';
 import { footstep } from '../../../audio/engine';
 import { getActiveRoom } from '../../../store/useGameStore';
@@ -57,7 +58,7 @@ export function PlayerController({ start, look }: Props) {
 
     applyPose('player', body.current, dt);
     const cineWalking = runtime.walk.has('player');
-    if (cineWalking || runtime.pose.get('player') === 'lie') {
+    if (cineWalking || runtime.pose.get('player') === 'lie' || runtime.pose.get('player') === 'sit') {
       // digerakkan oleh cutscene
     } else if (paused || runtime.lockMovement || magnitude < 0.08) {
       p.speed = Math.max(0, p.speed - dt * 20);
@@ -98,12 +99,8 @@ export function PlayerController({ start, look }: Props) {
         <meshBasicMaterial color="#B88A44" transparent opacity={0.85} />
       </mesh>
       <group ref={body}>
-        <ChibiCharacter
-          look={look}
-          getSpeed={() => runtime.player.speed}
-          getTalking={() => runtime.talking.has('player')}
-          getSleeping={() => runtime.pose.get('player') === 'lie'}
-        />
+        <ChibiCharacter look={look} getSpeed={() => runtime.player.speed} getTalking={() => runtime.talking.has('player')} actorId="player" />
+        <MoodEmote id="player" />
       </group>
     </group>
   );

@@ -1,4 +1,5 @@
 import { Component, Suspense, useRef } from 'react';
+import { runtime } from '../../../store/runtime';
 import type { ReactNode } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { RoundedBox } from '@react-three/drei';
@@ -7,16 +8,19 @@ import type { CharacterLook } from '../../../data/types';
 import { Matte } from '../props/Matte';
 import { PALETTE } from '../props/palette';
 import { ModelChibi } from './ModelChibi';
+import { limbPose } from '../world/pose';
 
 interface Props {
   look: CharacterLook;
-  seated?: boolean;
   /** Fungsi pembaca kecepatan saat ini (dipanggil di dalam useFrame untuk animasi waddle). */
   getSpeed?: () => number;
   /** Aktifkan bobbing idle sedikit lebih ceria (mis. untuk panggung Lobby 3D). */
   showcase?: boolean;
   /** Fungsi pembaca apakah tokoh sedang berbicara (menggerakkan mulut model .glb). */
   getTalking?: () => boolean;
+  /** ID tokoh di runtime (pose duduk, gestur, ekspresi). */
+  actorId?: string;
+  /** Mata terpejam (mis. tokoh sedang pingsan/tidur). */
   getSleeping?: () => boolean;
 }
 
@@ -44,7 +48,7 @@ export function ChibiCharacter(props: Props) {
             getTalking={props.getTalking}
             getSleeping={props.getSleeping}
             showcase={props.showcase}
-            seated={props.seated}
+            actorId={props.actorId}
           />
         </Suspense>
       </ModelErrorBoundary>
@@ -59,12 +63,15 @@ class ModelErrorBoundary extends Component<{ fallback: ReactNode; children: Reac
   static getDerivedStateFromError() {
     return { failed: true };
   }
+  componentDidCatch(err: unknown) {
+    console.error('Model tokoh gagal dimuat, memakai karakter balok:', err);
+  }
   render() {
     return this.state.failed ? this.props.fallback : this.props.children;
   }
 }
 
-function BlockChibi({ look, getSpeed, getSleeping, showcase = false, seated }: Props) {
+function BlockChibi({ look, getSpeed, getSleeping, showcase = false, actorId }: Props) {
   const root = useRef<Group>(null);
   const head = useRef<Group>(null);
   const eyes = useRef<Group>(null);
@@ -83,32 +90,43 @@ function BlockChibi({ look, getSpeed, getSleeping, showcase = false, seated }: P
     phase.current += dt * (3.2 + speed * 2.9);
 
     const swing = Math.sin(phase.current) * 0.85 * moving;
-    if (legL.current) legL.current.rotation.x = seated ? -1.35 : swing;
-    if (legR.current) legR.current.rotation.x = seated ? -1.35 : -swing;
-    if (armL.current) armL.current.rotation.x = -swing * 0.9;
-    if (armR.current) armR.current.rotation.x = swing * 0.9;
+    const lp = actorId ? limbPose(actorId, clock.current, dt) : null;
+    const sit = lp?.sit ?? 0;
+    const aw = lp?.arm ?? 0;
+    if (legL.current) legL.current.rotation.x = swing * (1 - sit) - 1.45 * sit;
+    if (legR.current) legR.current.rotation.x = -swing * (1 - sit) - 1.45 * sit;
+    if (armL.current) {
+      armL.current.rotation.x = -swing * 0.9 * (1 - aw) + (lp ? lp.armLX * aw : 0);
+      armL.current.rotation.z = 0.14 + (lp ? lp.armLZ * aw : 0);
+    }
+    if (armR.current) {
+      armR.current.rotation.x = swing * 0.9 * (1 - aw) + (lp ? lp.armRX * aw : 0);
+      armR.current.rotation.z = -0.14 + (lp ? lp.armRZ * aw : 0);
+    }
 
     if (root.current) {
       const idleAmp = showcase ? 0.045 : 0.022;
       const idleBob = Math.sin(clock.current * (showcase ? 3.0 : 2.2)) * idleAmp * (1 - moving);
       const walkBounce = Math.abs(Math.sin(phase.current)) * 0.1 * moving;
-      root.current.position.y = seated ? 0 : walkBounce + Math.max(0, idleBob);
+      root.current.position.y = walkBounce + Math.max(0, idleBob) * (1 - sit) + (lp?.hop ?? 0);
       // Waddle kiri-kanan lucu saat berjalan
       root.current.rotation.z = Math.sin(phase.current) * 0.085 * moving;
+      root.current.rotation.x = lp?.lean ?? 0;
     }
 
     if (head.current) {
       const tilt = showcase
         ? Math.sin(clock.current * 1.5) * 0.06
         : Math.sin(clock.current * 1.3) * 0.03 * (1 - moving);
-      head.current.rotation.z = tilt;
-      head.current.rotation.x = moving * 0.06;
+      head.current.rotation.z = tilt + (lp?.headZ ?? 0);
+      head.current.rotation.x = moving * 0.06 + (lp?.headX ?? 0);
+      head.current.rotation.y = lp?.headY ?? 0;
     }
 
     // Kedipan mata ringan tiap ~4 detik
     if (eyes.current) {
       const blinkCycle = clock.current % 4.2;
-      const blinking = getSleeping?.() || blinkCycle > 4.06;
+      const blinking = getSleeping?.() || (actorId ? runtime.pose.get(actorId) === 'lie' : false) || blinkCycle > 4.06;
       eyes.current.scale.y = blinking ? 0.14 : 1;
     }
   });
@@ -121,7 +139,7 @@ function BlockChibi({ look, getSpeed, getSleeping, showcase = false, seated }: P
   const hasTie = look.accessory === 'tie' || look.accessory === 'glasses_tie';
 
   return (
-    <group scale={s} position={[0, seated ? 0.46 - 0.17 * s : 0, seated ? 0.07 : 0]}>
+    <group scale={s}>
       <group ref={root}>
         {/* Kaki pendek membulat */}
         <group ref={legL} position={[-0.125, 0.27, 0]}>

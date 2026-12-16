@@ -11,6 +11,20 @@ import { applyPose } from '../world/pose';
 import { withCharacterModel } from '../../../data/characterModels';
 import { WorldLabel } from '../world/WorldLabels';
 import { Matte } from '../props/Matte';
+import { Chair } from '../props/Furniture';
+import { MoodEmote } from './MoodEmote';
+
+/** Kursi otomatis untuk tokoh yang duduk (tetap di tempat walau tokohnya berdiri & berjalan). */
+export function NPCSeat({ def }: { def: NPCDef }) {
+  if (def.pose !== 'sit' || def.noChair) return null;
+  return (
+    <group position={[def.position[0], 0, def.position[1]]} rotation={[0, ((def.facing ?? 0) * Math.PI) / 180, 0]} scale={0.82}>
+      <group position={[0, 0, -0.05]}>
+        <Chair color={def.chairColor} />
+      </group>
+    </group>
+  );
+}
 
 /** Tokoh sejarah low-poly + label nama + indikator interaksi (berlian kuningan). */
 export function HistoricalNPC({ def }: { def: NPCDef }) {
@@ -20,9 +34,11 @@ export function HistoricalNPC({ def }: { def: NPCDef }) {
   const ring = useRef<Mesh>(null);
   const label = useRef<HTMLDivElement>(null);
   const isTarget = useGameStore((s) => s.activeTargets.includes(def.id));
-  const labelOffset = def.seated ? 0.25 : 0;
+  const labelOffset = def.pose === 'sit' ? 0.12 : 0;
   // Sapaan saat pemain mendekat
   const [bubble, setBubble] = useState<string | null>(null);
+  // Gelembung sapaan disembunyikan saat cutscene/dialog supaya tidak menutupi wajah tokoh
+  const paused = useGameStore(isGamePaused);
   const barkState = useRef({ inside: false, next: 0, idx: 0, hideAt: 0 });
 
   useFrame((_, rawDt) => {
@@ -48,18 +64,17 @@ export function HistoricalNPC({ def }: { def: NPCDef }) {
         b.next = runtime.time + 7;
         b.hideAt = runtime.time + Math.max(3, text.length * 0.07);
         setBubble(text);
-        speak(text, speakerId(def.name, def.id) ?? def.id);
-        runtime.talking.add(def.id);
+        speak(text, speakerId(def.name, def.id) ?? def.id, { channel: 'bark', actor: def.id });
       }
       b.inside = inside;
       if (bubble && runtime.time > b.hideAt) {
         setBubble(null);
-        runtime.talking.delete(def.id);
       }
     }
     // Menoleh ke pemain saat didekati (jika tidak sedang berjalan)
     applyPose(def.id, body.current, dt);
-    if (!def.seated && !def.decorative && st.speed < 0.1 && pd < 3.5 && !runtime.cine.active && runtime.pose.get(def.id) !== 'lie') {
+    const seated = runtime.pose.get(def.id) === 'sit' || runtime.pose.get(def.id) === 'lie';
+    if (!def.decorative && st.speed < 0.1 && pd < 3.5 && !runtime.cine.active && !seated) {
       st.facing = dampAngle(st.facing, headingOf(runtime.player.x - st.x, runtime.player.z - st.z), 5, dt);
     }
     g.position.set(st.x, 0, st.z);
@@ -83,12 +98,13 @@ export function HistoricalNPC({ def }: { def: NPCDef }) {
     <group ref={group}>
       <group ref={body}>
         <ChibiCharacter
-          look={withCharacterModel(def.id, def.look)}
-          seated={def.seated}
+          look={withCharacterModel(def.model ?? def.id, def.look, !def.decorative)}
           getSpeed={() => runtime.npcs.get(def.id)?.speed ?? 0}
           getTalking={() => runtime.talking.has(def.id)}
+          actorId={def.id}
         />
       </group>
+      <MoodEmote id={def.id} />
       {isTarget && (
         <>
           <mesh ref={marker} position={[0, 1.85 + labelOffset, 0]} castShadow>
@@ -101,7 +117,7 @@ export function HistoricalNPC({ def }: { def: NPCDef }) {
           </mesh>
         </>
       )}
-      {bubble && (
+      {bubble && !paused && (
         <WorldLabel position={[0, 2.55, 0]} center>
           <div className="max-w-[220px] rounded-2xl border-2 border-ink/80 bg-paper px-3 py-1.5 font-reading text-[12px] leading-snug text-ink shadow-archive animate-riseIn">
             {bubble}
