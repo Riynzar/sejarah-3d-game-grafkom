@@ -35,5 +35,7 @@ export function MechanicRouter({ room }: { room: RoomDef }) {
       return <ExploreMechanic config={m} />;
     case 'reach_point':
       return <ReachPointMechanic config={m} />;
+    case 'drive':
+      return null; // dirender langsung oleh RoomArena (dunia jalan sendiri)
   }
 }

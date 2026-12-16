@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { TransitionDef } from '../../../data/types';
 import { MAP_POINTS, MiniMap } from './MiniMap';
+import { LatarArt } from './LatarArt';
 
 /** Durasi setiap transisi (ms) sebelum kartu tempat muncul. */
 export const TRANSITION_MS = 3400;
@@ -111,21 +112,56 @@ function Visual({ kind }: { kind: TransitionDef['kind'] }) {
       );
     case 'map_route':
       return (
-        <div className="absolute inset-0 flex items-center justify-center bg-[#2b211a] p-6">
-          <MiniMap className="w-full max-w-2xl rounded-2xl shadow-2xl" route={{ from: MAP_POINTS.cikini, to: MAP_POINTS.rengasdengklok }} />
+        <div className="absolute inset-0 overflow-hidden bg-[#2b211a]">
+          <div className="absolute inset-0 opacity-45" style={{ filter: 'sepia(0.5)' }}>
+            <LatarArt art="rice_field" />
+          </div>
+          <div className="relative flex h-full flex-col items-center justify-center gap-3 p-6 pb-40">
+            <div className="story-rise flex items-center gap-3 font-ui text-xs font-extrabold uppercase tracking-[0.2em] text-paper/90">
+              <span className="rounded bg-ink/60 px-2 py-1">Jakarta · 04.00</span>
+              <span>→</span>
+              <span className="rounded bg-maroon/80 px-2 py-1">Rengasdengklok · ±07.00</span>
+            </div>
+            <MiniMap className="w-full max-w-2xl rounded-2xl shadow-2xl" vehicle route={{ from: MAP_POINTS.cikini, to: MAP_POINTS.rengasdengklok }} />
+            <div className="story-fade-in flex gap-6 text-2xl" style={{ animationDelay: '1.4s' }}>
+              <span title="Sawah">🌾</span>
+              <span title="Kerbau">🐃</span>
+              <span title="Sungai Citarum">🌊</span>
+              <span title="Kokok ayam">🐓</span>
+            </div>
+          </div>
         </div>
       );
     case 'split_screen':
       return (
         <div className="absolute inset-0 flex">
-          <div className="relative flex w-1/2 items-center justify-center bg-[#b49b72]">
-            <span className="font-display text-xl font-bold text-ink sm:text-3xl">Rengasdengklok</span>
+          {/* Kiri: Rengasdengklok, tenang di desa */}
+          <div className="relative w-1/2 overflow-hidden border-r-4 border-paper">
+            <LatarArt art="village" still />
+            <div className="absolute inset-x-0 top-6 flex flex-col items-center gap-1">
+              <span className="rounded bg-ink/70 px-3 py-1 font-display text-lg font-bold text-paper sm:text-2xl">Rengasdengklok</span>
+              <span className="story-fade-in rounded bg-paper/85 px-2 py-0.5 font-reading text-[11px] italic text-ink sm:text-sm" style={{ animationDelay: '0.8s' }}>
+                Soekarno–Hatta menunggu di rumah Djiauw
+              </span>
+            </div>
           </div>
-          <div className="relative flex w-1/2 items-center justify-center bg-[#d9c8a6]">
-            <span className="font-display text-xl font-bold text-ink sm:text-3xl">Jakarta</span>
+          {/* Kanan: Jakarta, kursi rapat kosong */}
+          <div className="relative w-1/2 overflow-hidden">
+            <LatarArt art="empty_chairs" still />
+            <div className="absolute inset-x-0 top-6 flex flex-col items-center gap-1">
+              <span className="rounded bg-ink/70 px-3 py-1 font-display text-lg font-bold text-paper sm:text-2xl">Jakarta</span>
+              <span className="story-fade-in rounded bg-paper/85 px-2 py-0.5 font-reading text-[11px] italic text-ink sm:text-sm" style={{ animationDelay: '1.4s' }}>
+                Rapat PPKI pukul 10.00 — kursi ketua kosong
+              </span>
+            </div>
           </div>
-          <div className="story-split-l absolute inset-y-0 left-0 flex w-1/2 items-center justify-center border-r-4 border-paper bg-[#8fa35e]">
-            <span className="font-display text-xl font-bold text-paper sm:text-3xl">Jalan tanah…</span>
+          {/* Jam di tengah: waktu terus berjalan di kedua tempat */}
+          <div className="absolute left-1/2 top-[38%] -translate-x-1/2 -translate-y-1/2">
+            <div className="relative h-28 w-28 rounded-full border-[6px] border-[#5a3e28] bg-[#f1e4c8] shadow-2xl sm:h-36 sm:w-36">
+              <div className="story-hand absolute bottom-1/2 left-1/2 -ml-1 h-[38%] w-2 rounded bg-ink" />
+              <div className="absolute bottom-1/2 left-1/2 -ml-0.5 h-[28%] w-1 origin-bottom rounded bg-maroon" style={{ transform: 'rotate(300deg)' }} />
+              <div className="absolute left-1/2 top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink" />
+            </div>
           </div>
         </div>
       );

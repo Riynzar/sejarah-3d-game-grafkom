@@ -1,20 +1,25 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { CanvasTexture, Color, NearestFilter, RepeatWrapping, SRGBColorSpace, Vector3, type Group, type Mesh } from 'three';
-import type { RoomDef, RoomTheme } from '../../../data/types';
+import { Vector3, type Group, type Mesh } from 'three';
+import type { Partition, RoomDef, RoomTheme } from '../../../data/types';
+import type { AABB } from '../../../store/runtime';
+import { FlagHinge } from '../props/FlagHinge';
+import { makeFloorTexture, makeWallTexture } from './surfaces';
 import { dist2D, resetRuntime, runtime } from '../../../store/runtime';
 import { isGamePaused, useGameStore } from '../../../store/useGameStore';
-import { HistoricalNPC } from '../characters/HistoricalNPC';
+import { HistoricalNPC, NPCSeat } from '../characters/HistoricalNPC';
 import { PatrolGuard } from '../characters/PatrolGuard';
 import { PlayerController } from '../characters/PlayerController';
 import { WorldLabel } from './WorldLabels';
 import { MechanicRouter } from '../mechanics/MechanicRouter';
+import { DriveMechanic } from '../mechanics/DriveMechanic';
 import { CinematicDirector } from './CinematicDirector';
 import { InspectablesLayer } from '../mechanics/InspectablesLayer';
 import { propCollider } from '../props/footprints';
 import { RBox } from '../props/Furniture';
 import { Fence } from '../props/Outdoor';
 import { PropRenderer } from '../props/PropRenderer';
+import { lookFromAvatar } from '../../../data/avatar';
 
 const WALL_H = 2.05;
 const FRONT_H = 0.36;
@@ -40,6 +45,7 @@ function setupRuntime(room: RoomDef) {
     const [px, pz] = room.mechanic.polePosition;
     colliders.push({ minX: px - 0.4, maxX: px + 0.4, minZ: pz - 0.4, maxZ: pz + 0.4, blocksSight: false });
   }
+  for (const part of room.theme.partitions ?? []) colliders.push(...partitionColliders(part));
   const moving = movingNpcIds(room);
   for (const npc of room.npcs) {
     runtime.npcs.set(npc.id, {
@@ -49,6 +55,7 @@ function setupRuntime(room: RoomDef) {
       visible: !npc.hiddenUntilArrival,
       speed: 0,
     });
+    if (npc.pose) runtime.pose.set(npc.id, npc.pose);
     if (!moving.includes(npc.id) && !npc.hiddenUntilArrival) {
       const [x, z] = npc.position;
       colliders.push({ minX: x - 0.32, maxX: x + 0.32, minZ: z - 0.32, maxZ: z + 0.32, blocksSight: false });
@@ -64,6 +71,7 @@ function setupRuntime(room: RoomDef) {
  * lantai kotak-kotak halus, alas diorama membulat, pencahayaan hangat, kamera angled halus.
  */
 export function RoomArena({ room }: { room: RoomDef }) {
+  const avatar = useGameStore((s) => s.avatar);
   useState(() => {
     setupRuntime(room);
     return true;
@@ -71,6 +79,20 @@ export function RoomArena({ room }: { room: RoomDef }) {
 
   const [w, d] = room.size;
   const exit: [number, number] = [0, -d / 2 + 0.75];
+
+  if (room.mechanic.type === 'drive') {
+    return (
+      <>
+        <GameClock />
+        <RoomLighting theme={room.theme} size={[30, 30]} />
+        <CinematicDirector />
+        <DriveMechanic config={room.mechanic} room={room} />
+        {room.npcs.map((n) => (
+          <HistoricalNPC key={n.id} def={n} />
+        ))}
+      </>
+    );
+  }
 
   return (
     <>
@@ -81,21 +103,25 @@ export function RoomArena({ room }: { room: RoomDef }) {
 
       {/* Alas panggung diorama */}
       <DioramaPlinth w={w} d={d} color={room.theme.outdoor ? '#6E5B45' : room.theme.trim} />
-      <CheckerFloor w={w} d={d} color={room.theme.floor} />
+      <StyledFloor w={w} d={d} theme={room.theme} />
 
       {room.theme.outdoor ? <OutdoorShell room={room} /> : <IndoorShell room={room} />}
-      <ExitDoor room={room} outdoor={room.theme.outdoor} />
+      {room.theme.partitions?.map((pt, i) => <PartitionWall key={i} part={pt} theme={room.theme} />)}
+      {!room.theme.hideExitDoor && <ExitDoor room={room} outdoor={room.theme.outdoor} />}
       <ExitTrigger exit={exit} />
 
       <PropRenderer props={room.props} />
       {room.npcs.map((n) => (
         <HistoricalNPC key={n.id} def={n} />
       ))}
+      {room.npcs.map((n) => (
+        <NPCSeat key={`seat-${n.id}`} def={n} />
+      ))}
       {room.guards?.map((g) => <PatrolGuard key={g.id} def={g} />)}
 
       <MechanicRouter room={room} />
       <InspectablesLayer room={room} />
-      <PlayerController start={room.playerStart} look={room.playerLook} />
+      <PlayerController start={room.playerStart} look={room.playerIsRaka ? lookFromAvatar(avatar) : room.playerLook} />
     </>
   );
 }
@@ -146,38 +172,17 @@ function DioramaPlinth({ w, d, color }: { w: number; d: number; color: string })
   );
 }
 
-/** Lantai matte dengan pola kotak-kotak lembut prosedural (1 draw call). */
-function CheckerFloor({ w, d, color }: { w: number; d: number; color: string }) {
-  const tex = useMemo(() => {
-    const canvas = document.createElement('canvas');
-    canvas.width = 2;
-    canvas.height = 2;
-    const ctx = canvas.getContext('2d');
-    if (ctx) {
-      const base = new Color(color);
-      const alt = base.clone().offsetHSL(0, 0, -0.045);
-      ctx.fillStyle = `#${base.getHexString()}`;
-      ctx.fillRect(0, 0, 2, 2);
-      ctx.fillStyle = `#${alt.getHexString()}`;
-      ctx.fillRect(0, 0, 1, 1);
-      ctx.fillRect(1, 1, 1, 1);
-    }
-    const texture = new CanvasTexture(canvas);
-    texture.colorSpace = SRGBColorSpace;
-    texture.magFilter = NearestFilter;
-    texture.minFilter = NearestFilter;
-    texture.wrapS = RepeatWrapping;
-    texture.wrapT = RepeatWrapping;
-    texture.repeat.set(w / 2.2, d / 2.2);
-    return texture;
-  }, [w, d, color]);
-
+/** Lantai bertekstur prosedural sesuai gaya ruangan (papan, tegel, parket, tanah, rumput, dll.). */
+function StyledFloor({ w, d, theme }: { w: number; d: number; theme: RoomTheme }) {
+  const tex = useMemo(
+    () => makeFloorTexture(theme.floorStyle ?? (theme.outdoor ? 'dirt' : 'checker'), theme.floor, theme.floor2, w, d),
+    [theme.floorStyle, theme.floor, theme.floor2, theme.outdoor, w, d],
+  );
   useEffect(() => () => tex.dispose(), [tex]);
-
   return (
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.002, 0]} receiveShadow>
       <planeGeometry args={[w, d]} />
-      <meshStandardMaterial map={tex} roughness={0.88} metalness={0.05} />
+      <meshStandardMaterial map={tex} roughness={theme.floorStyle === 'marble' ? 0.55 : 0.88} metalness={0.05} />
     </mesh>
   );
 }
@@ -238,11 +243,11 @@ function IndoorShell({ room }: { room: RoomDef }) {
   const backSeg = (w - DOOR_W) / 2;
   return (
     <group>
-      <WallSegment x={-(DOOR_W / 2 + backSeg / 2)} z={-d / 2 - WALL_T / 2} len={backSeg} h={WALL_H} wall={wall} trim={trim} />
-      <WallSegment x={DOOR_W / 2 + backSeg / 2} z={-d / 2 - WALL_T / 2} len={backSeg} h={WALL_H} wall={wall} trim={trim} />
+      <WallSegment x={-(DOOR_W / 2 + backSeg / 2)} z={-d / 2 - WALL_T / 2} len={backSeg} h={WALL_H} wall={wall} trim={trim} theme={room.theme} />
+      <WallSegment x={DOOR_W / 2 + backSeg / 2} z={-d / 2 - WALL_T / 2} len={backSeg} h={WALL_H} wall={wall} trim={trim} theme={room.theme} />
       <RBox p={[0, WALL_H - 0.18, -d / 2 - WALL_T / 2]} s={[DOOR_W + 0.1, 0.36, WALL_T]} c={wall} radius={0.05} />
-      <WallSegment x={-w / 2 - WALL_T / 2} z={0} len={sideLen} h={WALL_H} wall={wall} trim={trim} rotate />
-      <WallSegment x={w / 2 + WALL_T / 2} z={0} len={sideLen} h={WALL_H} wall={wall} trim={trim} rotate />
+      <WallSegment x={-w / 2 - WALL_T / 2} z={0} len={sideLen} h={WALL_H} wall={wall} trim={trim} rotate theme={room.theme} />
+      <WallSegment x={w / 2 + WALL_T / 2} z={0} len={sideLen} h={WALL_H} wall={wall} trim={trim} rotate theme={room.theme} />
       {/* Pembatas depan rendah membulat */}
       <RBox p={[0, FRONT_H / 2, d / 2 + WALL_T / 2]} s={[w + WALL_T * 2, FRONT_H, WALL_T]} c={trim} radius={0.07} />
       {/* Jendela minimalis bersih */}
@@ -270,6 +275,7 @@ function WallSegment({
   wall,
   trim,
   rotate,
+  theme,
 }: {
   x: number;
   z: number;
@@ -278,15 +284,103 @@ function WallSegment({
   wall: string;
   trim: string;
   rotate?: boolean;
+  theme?: RoomTheme;
 }) {
   const s: [number, number, number] = rotate ? [WALL_T, h, len] : [len, h, WALL_T];
   const ws: [number, number, number] = rotate ? [WALL_T + 0.05, 0.72, len] : [len, 0.72, WALL_T + 0.05];
   const cap: [number, number, number] = rotate ? [WALL_T + 0.09, 0.09, len] : [len, 0.09, WALL_T + 0.09];
+  const style = theme?.wallStyle ?? 'plaster';
+  const tex = useMemo(
+    () => (style === 'plaster' ? null : makeWallTexture(style, wall, theme?.wall2, len, h)),
+    [style, wall, theme?.wall2, len, h],
+  );
+  useEffect(() => () => tex?.dispose(), [tex]);
+  const wainscotH = style === 'wainscot' || style === 'wood_panel' ? 0 : 0.72;
   return (
     <group position={[x, 0, z]}>
-      <RBox p={[0, h / 2, 0]} s={s} c={wall} radius={0.05} />
-      <RBox p={[0, 0.36, 0]} s={ws} c={trim} radius={0.04} />
+      {tex ? (
+        <mesh position={[0, h / 2, 0]} castShadow receiveShadow>
+          <boxGeometry args={s} />
+          <meshStandardMaterial map={tex} roughness={0.88} metalness={0.04} />
+        </mesh>
+      ) : (
+        <RBox p={[0, h / 2, 0]} s={s} c={wall} radius={0.05} />
+      )}
+      {wainscotH > 0 && <RBox p={[0, 0.36, 0]} s={ws} c={trim} radius={0.04} />}
       <RBox p={[0, h + 0.04, 0]} s={cap} c={trim} radius={0.03} />
+    </group>
+  );
+}
+
+/** Kotak tumbukan sebuah sekat (dengan celah pintu). */
+function partitionSegments(p: Partition): { a: [number, number]; b: [number, number] }[] {
+  const [ax, az] = p.from;
+  const [bx, bz] = p.to;
+  if (p.door === undefined) return [{ a: [ax, az], b: [bx, bz] }];
+  const dw = p.doorWidth ?? 1.3;
+  const len = Math.hypot(bx - ax, bz - az);
+  const t0 = Math.max(0, p.door - dw / 2 / len);
+  const t1 = Math.min(1, p.door + dw / 2 / len);
+  const lerp = (t: number): [number, number] => [ax + (bx - ax) * t, az + (bz - az) * t];
+  const out: { a: [number, number]; b: [number, number] }[] = [];
+  if (t0 > 0.001) out.push({ a: [ax, az], b: lerp(t0) });
+  if (t1 < 0.999) out.push({ a: lerp(t1), b: [bx, bz] });
+  return out;
+}
+
+function partitionColliders(p: Partition): AABB[] {
+  return partitionSegments(p).map(({ a, b }) => ({
+    minX: Math.min(a[0], b[0]) - 0.14,
+    maxX: Math.max(a[0], b[0]) + 0.14,
+    minZ: Math.min(a[1], b[1]) - 0.14,
+    maxZ: Math.max(a[1], b[1]) + 0.14,
+    blocksSight: true,
+  }));
+}
+
+const PART_T = 0.2;
+
+/** Sekat dalam ruangan (dinding tipis), dengan kusen & daun pintu yang bisa terbuka lewat flag. */
+function PartitionWall({ part, theme }: { part: Partition; theme: RoomTheme }) {
+  const alongX = Math.abs(part.to[0] - part.from[0]) >= Math.abs(part.to[1] - part.from[1]);
+  const h = part.height ?? (alongX ? 1.25 : 1.7);
+  const color = part.color ?? theme.wall;
+  const segs = partitionSegments(part);
+  const [ax, az] = part.from;
+  const [bx, bz] = part.to;
+  const len = Math.hypot(bx - ax, bz - az);
+  const dw = part.doorWidth ?? 1.3;
+  const door =
+    part.door !== undefined ? ([ax + (bx - ax) * part.door, az + (bz - az) * part.door] as [number, number]) : null;
+  return (
+    <group>
+      {segs.map(({ a, b }, i) => {
+        const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        if (l < 0.05) return null;
+        const cx = (a[0] + b[0]) / 2;
+        const cz = (a[1] + b[1]) / 2;
+        return (
+          <group key={i} position={[cx, 0, cz]}>
+            <RBox p={[0, h / 2, 0]} s={alongX ? [l, h, PART_T] : [PART_T, h, l]} c={color} radius={0.04} />
+            <RBox p={[0, h + 0.03, 0]} s={alongX ? [l, 0.07, PART_T + 0.06] : [PART_T + 0.06, 0.07, l]} c={theme.trim} radius={0.02} />
+            <RBox p={[0, 0.12, 0]} s={alongX ? [l, 0.24, PART_T + 0.04] : [PART_T + 0.04, 0.24, l]} c={theme.trim} radius={0.02} />
+          </group>
+        );
+      })}
+      {door && len > 0 && (
+        <group position={[door[0], 0, door[1]]} rotation={[0, alongX ? 0 : Math.PI / 2, 0]}>
+          {[-dw / 2, dw / 2].map((x) => (
+            <RBox key={x} p={[x, (h + 0.35) / 2, 0]} s={[0.1, h + 0.35, PART_T + 0.08]} c={theme.trim} radius={0.03} />
+          ))}
+          <RBox p={[0, h + 0.3, 0]} s={[dw + 0.1, 0.1, PART_T + 0.08]} c={theme.trim} radius={0.03} />
+          {part.doorFlag && (
+            <FlagHinge flag={part.doorFlag} position={[-dw / 2 + 0.05, 0, 0]} open={-1.65}>
+              <RBox p={[(dw - 0.1) / 2, (h + 0.25) / 2, 0]} s={[dw - 0.12, h + 0.25, 0.06]} c="#5E3D28" radius={0.03} />
+              <RBox p={[dw - 0.25, (h + 0.25) / 2, 0.05]} s={[0.06, 0.06, 0.04]} c="#B88A44" radius={0.02} />
+            </FlagHinge>
+          )}
+        </group>
+      )}
     </group>
   );
 }
@@ -302,11 +396,30 @@ function OutdoorShell({ room }: { room: RoomDef }) {
     segs.push({ x: -w / 2 - 0.15, z, rot: 90 });
     segs.push({ x: w / 2 + 0.15, z, rot: 90 });
   }
+  const kind = room.theme.fence ?? 'bamboo';
+  if (kind === 'none') return null;
   return (
     <group>
       {segs.map((s, i) => (
         <group key={i} position={[s.x, 0, s.z]} rotation={[0, (s.rot * Math.PI) / 180, 0]}>
-          <Fence />
+          {kind === 'bamboo' ? (
+            <Fence />
+          ) : kind === 'wall' ? (
+            <>
+              <RBox p={[0, 0.5, 0]} s={[3.02, 1.0, 0.26]} c={room.theme.wall} radius={0.04} />
+              <RBox p={[0, 1.04, 0]} s={[3.04, 0.08, 0.32]} c={room.theme.trim} radius={0.03} />
+            </>
+          ) : kind === 'hedge' ? (
+            <RBox p={[0, 0.45, 0]} s={[3.0, 0.9, 0.6]} c="#4E6B3A" radius={0.25} />
+          ) : (
+            <>
+              <RBox p={[0, 0.4, 0]} s={[3, 0.07, 0.06]} c="#6E4B32" radius={0.02} />
+              <RBox p={[0, 0.78, 0]} s={[3, 0.07, 0.06]} c="#6E4B32" radius={0.02} />
+              {[-1.3, -0.65, 0, 0.65, 1.3].map((x) => (
+                <RBox key={x} p={[x, 0.5, 0.04]} s={[0.12, 1.0, 0.05]} c="#8A6444" radius={0.02} />
+              ))}
+            </>
+          )}
         </group>
       ))}
     </group>

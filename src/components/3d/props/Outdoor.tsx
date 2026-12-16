@@ -2,6 +2,7 @@
 import { Matte } from './Matte';
 import { PALETTE } from './palette';
 import { Cyl, RBox } from './Furniture';
+import { FlagHinge } from './FlagHinge';
 
 export function LampPost() {
   return (
@@ -86,14 +87,18 @@ export function Tree() {
 }
 
 /** Rumah mainan era 1945 (bersih & membulat). */
-export function House({ color = PALETTE.plaster }: { color?: string }) {
+export function House({ color = PALETTE.plaster, flag }: { color?: string; flag?: string }) {
   return (
     <group>
       <RBox p={[0, 0.12, 0.2]} s={[5.2, 0.24, 4.3]} c="#B0A28C" radius={0.06} />
       <RBox p={[0, 1.25, -0.25]} s={[4.5, 2.2, 3.1]} c={color} radius={0.1} />
       <RBox p={[0, 0.45, -0.25]} s={[4.56, 0.5, 3.16]} c={PALETTE.brick} radius={0.06} />
       {/* Pintu & jendela */}
-      <RBox p={[0, 1.0, 1.3]} s={[0.84, 1.56, 0.08]} c={PALETTE.teakDark} radius={0.04} />
+      <RBox p={[0, 1.0, 1.27]} s={[0.84, 1.56, 0.04]} c="#2A1E15" radius={0.02} shadow={false} />
+      <FlagHinge flag={flag} position={[-0.42, 0, 1.33]} open={-1.6}>
+        <RBox p={[0.42, 1.0, 0]} s={[0.84, 1.56, 0.08]} c={PALETTE.teakDark} radius={0.04} />
+        <RBox p={[0.72, 1.0, 0.06]} s={[0.07, 0.07, 0.05]} c={PALETTE.brass} radius={0.02} />
+      </FlagHinge>
       <RBox p={[-1.4, 1.4, 1.3]} s={[0.76, 0.76, 0.08]} c="#4B5B5A" radius={0.06} />
       <RBox p={[1.4, 1.4, 1.3]} s={[0.76, 0.76, 0.08]} c="#4B5B5A" radius={0.06} />
       {/* Tiang teras */}
@@ -123,9 +128,14 @@ export function Fence() {
 }
 
 /** Sedan retro 1945 kotak membulat lucu. */
-export function Car({ color = '#334239' }: { color?: string }) {
+export function Car({ color = '#334239', flag }: { color?: string; flag?: string }) {
   return (
     <group>
+      {/* Pintu belakang kiri (sisi +z) yang bisa terbuka saat adegan masuk mobil */}
+      <FlagHinge flag={flag} position={[-0.95, 0, 0.75]} open={1.25}>
+        <RBox p={[0.42, 0.78, 0]} s={[0.84, 0.72, 0.06]} c={color} radius={0.04} />
+        <RBox p={[0.42, 1.04, 0.01]} s={[0.62, 0.24, 0.05]} c="#6A7872" radius={0.03} />
+      </FlagHinge>
       <RBox p={[0, 0.58, 0]} s={[3.2, 0.58, 1.48]} c={color} radius={0.14} />
       <RBox p={[-0.12, 1.06, 0]} s={[1.65, 0.52, 1.28]} c={color} radius={0.14} />
       <RBox p={[-0.12, 1.07, 0.63]} s={[1.38, 0.32, 0.05]} c="#6A7872" radius={0.03} />

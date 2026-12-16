@@ -13,11 +13,14 @@ export function MiniMap({
   pin,
   route,
   className = '',
+  vehicle = false,
 }: {
   pin?: [number, number];
   /** Gambar jalur putus-putus dari titik A ke B (dengan animasi). */
   route?: { from: [number, number]; to: [number, number] };
   className?: string;
+  /** Mobil kecil berjalan di sepanjang jalur. */
+  vehicle?: boolean;
 }) {
   const px = (p: [number, number]) => [p[0] * W, p[1] * H] as const;
   return (
@@ -54,6 +57,18 @@ export function MiniMap({
           strokeDasharray="6 5"
           fill="none"
         />
+      )}
+      {route && vehicle && (
+        <g>
+          <text fontSize="16" textAnchor="middle" dominantBaseline="middle">
+            🚗
+            <animateMotion
+              dur="3s"
+              fill="freeze"
+              path={`M${px(route.from)[0]} ${px(route.from)[1]} C ${W * 0.45} ${H * 0.75}, ${W * 0.62} ${H * 0.6}, ${px(route.to)[0]} ${px(route.to)[1]}`}
+            />
+          </text>
+        </g>
       )}
       {pin && (
         <g transform={`translate(${px(pin)[0]} ${px(pin)[1]})`}>

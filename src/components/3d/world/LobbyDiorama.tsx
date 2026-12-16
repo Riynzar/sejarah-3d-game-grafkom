@@ -1,134 +1,145 @@
-import { useRef } from 'react';
+import { Suspense, useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import type { Group } from 'three';
-import type { HistoricalEvent } from '../../../data/types';
+import type { CharacterLook, HistoricalEvent, PropDef } from '../../../data/types';
+import { withCharacterModel } from '../../../data/characterModels';
+import { lookFromAvatar } from '../../../data/avatar';
+import { useGameStore } from '../../../store/useGameStore';
 import { ChibiCharacter } from '../characters/ChibiCharacter';
-import { Cyl, RBox, TubeRadio } from '../props/Furniture';
+import { RBox } from '../props/Furniture';
 import { Matte } from '../props/Matte';
-import { Crate, Tree } from '../props/Outdoor';
 import { PALETTE } from '../props/palette';
+import { PropRenderer } from '../props/PropRenderer';
 
 /**
- * Background 3D Live Diorama untuk Game Lobby (`HomeHub.tsx`).
- * Memperlihatkan karakter utama chibi 3D berdiri (idle bobbing) di atas pulau diorama
- * mini bertema peristiwa yang sedang dipilih, dengan kamera angled yang bergerak pelan.
+ * Latar 3D lobby: diorama Rengasdengklok pagi hari — rumah Djiauw Kie Siong, sawah, Sungai Citarum,
+ * rumpun bambu, tiang bendera bambu, mobil rombongan — dengan tokoh-tokoh utama berdiri di belakang
+ * tokoh pemain. Kamera berputar pelan.
  */
+
+/** Tokoh utama yang berdiri di diorama (ID model + posisi + arah hadap). */
+const CAST: { id: string; pos: [number, number]; face: number; look: CharacterLook }[] = [
+  { id: 'soekarno', pos: [-0.75, -0.9], face: 10, look: { shirt: '#F4EFE4', pants: '#E6DFCE', hat: 'peci' } },
+  { id: 'hatta', pos: [0.75, -0.9], face: -10, look: { shirt: '#DCD2BC', pants: '#6A5E4E', hat: 'peci' } },
+  { id: 'fatmawati', pos: [-1.9, -0.6], face: 25, look: { shirt: '#E8DCC6', pants: '#6A4E3B', hat: 'kerudung' } },
+  { id: 'sukarni', pos: [1.95, -0.55], face: -25, look: { shirt: '#D0C1A4', pants: '#4A433B', hat: 'headband' } },
+  { id: 'wikana', pos: [2.9, 0.15], face: -40, look: { shirt: '#EFE8D8', pants: '#4E433A', hat: 'headband' } },
+  { id: 'singgih', pos: [-2.95, 0.2], face: 40, look: { shirt: '#5E6B45', pants: '#4B5538', hat: 'peta_cap' } },
+  { id: 'djiaw', pos: [-0.1, -2.0], face: 0, look: { shirt: '#9A8870', pants: '#4F463D', hat: 'none' } },
+];
+
+/** Properti diorama (memakai komponen yang sama dengan arena permainan). */
+const PROPS: PropDef[] = [
+  { type: 'house', position: [0, -3.4], color: '#A9845F' },
+  { type: 'rice_field', position: [-4.3, -2.2] },
+  { type: 'rice_field', position: [4.4, -2.4] },
+  { type: 'bamboo_cluster', position: [-4.7, 0.6] },
+  { type: 'bamboo_cluster', position: [4.9, 0.9] },
+  { type: 'tree', position: [-3.2, -3.6] },
+  { type: 'tree', position: [3.4, -3.8] },
+  { type: 'flag_pole_bamboo', position: [2.6, -1.9] },
+  { type: 'car', position: [-4.6, -0.9], rotation: 70, color: '#334239' },
+  { type: 'bicycle', position: [3.9, 1.6], rotation: -20 },
+  { type: 'gentong', position: [-1.6, -2.6] },
+  { type: 'haystack', position: [-5.0, 2.0] },
+  { type: 'chicken_coop', position: [4.6, -0.4], rotation: -30 },
+  { type: 'well', position: [1.7, -2.9] },
+  { type: 'cart', position: [5.1, 2.6], rotation: -60 },
+];
+
 export function LobbyDiorama({ event }: { event: HistoricalEvent }) {
-  const heroLook = event.rooms[0]?.playerLook ?? {
-    shirt: '#EFE8D8',
-    pants: '#4E433A',
-    hat: 'headband',
-  };
-  const floorTone = event.rooms[event.rooms.length - 1]?.theme.floor ?? '#869463';
-
+  const avatar = useGameStore((s) => s.avatar);
+  void event;
   return (
-    <Canvas shadows dpr={[1, 2]} camera={{ fov: 36, near: 0.2, far: 80, position: [0, 3.6, 6.8] }} gl={{ antialias: true }}>
-      <color attach="background" args={['#F4EFE6']} />
-      <fog attach="fog" args={['#F4EFE6', 14, 30]} />
+    <Canvas shadows dpr={[1, 2]} camera={{ fov: 34, near: 0.2, far: 90, position: [0, 4.2, 10] }} gl={{ antialias: true }}>
+      <color attach="background" args={['#F3DDB3']} />
+      <fog attach="fog" args={['#F0D3A2', 16, 36]} />
 
-      {/* Pencahayaan hangat lembut bergaya diorama mainan */}
-      <hemisphereLight args={['#FFF7E6', '#A08362', 1.2]} />
+      {/* Cahaya pagi keemasan dari samping */}
+      <hemisphereLight args={['#FFE9C4', '#8A6B4A', 1.05]} />
       <directionalLight
-        color="#FFE7BF"
-        intensity={2.1}
-        position={[5.5, 9, 6]}
+        color="#FFD49A"
+        intensity={2.6}
+        position={[-8, 6, 5]}
         castShadow
-        shadow-mapSize={[1024, 1024]}
-        shadow-camera-left={-6}
-        shadow-camera-right={6}
-        shadow-camera-top={6}
-        shadow-camera-bottom={-6}
+        shadow-mapSize={[2048, 2048]}
+        shadow-camera-left={-9}
+        shadow-camera-right={9}
+        shadow-camera-top={9}
+        shadow-camera-bottom={-9}
         shadow-bias={-0.0005}
         shadow-radius={4}
       />
+      <directionalLight color="#C9D8FF" intensity={0.5} position={[6, 4, -6]} />
 
+      <SunDisc />
       <LobbyCamera />
-      <DioramaIsland heroLook={heroLook} floorTone={floorTone} />
+      <Island hero={lookFromAvatar(avatar)} />
     </Canvas>
+  );
+}
+
+function SunDisc() {
+  return (
+    <mesh position={[-14, 5.5, -22]}>
+      <circleGeometry args={[2.4, 40]} />
+      <meshBasicMaterial color="#FFE7B0" fog={false} />
+    </mesh>
   );
 }
 
 function LobbyCamera() {
   useFrame(({ camera, clock }) => {
     const t = clock.getElapsedTime();
-    camera.position.x = Math.sin(t * 0.35) * 1.2;
-    camera.position.y = 3.7 + Math.sin(t * 0.5) * 0.12;
-    camera.position.z = 7.4 + Math.cos(t * 0.35) * 0.3;
-    // Posisikan pulau & bendera di tengah-atas agar tidak tertutup tombol bawah maupun terpotong atas
-    camera.lookAt(0, 0.72, 0);
+    camera.position.x = Math.sin(t * 0.18) * 2.4;
+    camera.position.y = 4.8 + Math.sin(t * 0.4) * 0.15;
+    camera.position.z = 10.2 + Math.cos(t * 0.18) * 0.5;
+    camera.lookAt(0, 0.15, -1.0);
   });
   return null;
 }
 
-function DioramaIsland({
-  heroLook,
-  floorTone,
-}: {
-  heroLook: HistoricalEvent['rooms'][number]['playerLook'];
-  floorTone: string;
-}) {
+function Island({ hero }: { hero: CharacterLook }) {
   const island = useRef<Group>(null);
-  const flag = useRef<Group>(null);
-
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime();
-    if (island.current) {
-      island.current.position.y = Math.sin(t * 1.1) * 0.06;
-      island.current.rotation.y = Math.sin(t * 0.28) * 0.08;
-    }
-    if (flag.current) {
-      flag.current.rotation.y = Math.sin(t * 2.8) * 0.18 + 0.15;
-    }
+    if (island.current) island.current.position.y = Math.sin(t * 0.9) * 0.04;
   });
-
   return (
-    <group ref={island} position={[0, 0, 0]}>
-      {/* Panggung pulau diorama kotak membulat */}
-      <RBox p={[0, -0.35, 0]} s={[5.2, 0.65, 4.6]} c={PALETTE.teak} radius={0.2} />
-      <RBox p={[0, -0.74, 0]} s={[4.7, 0.22, 4.1]} c={PALETTE.teakDark} radius={0.12} shadow={false} />
-      {/* Permukaan atas diorama */}
-      <RBox p={[0, 0.02, 0]} s={[4.95, 0.18, 4.35]} c={floorTone} radius={0.09} />
-      {/* Karpet panggung kecil di bawah karakter */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.12, 0.45]} receiveShadow>
-        <circleGeometry args={[1.05, 28]} />
-        <Matte color="#E8DEC8" roughness={0.92} />
+    <group ref={island}>
+      {/* Alas diorama */}
+      <RBox p={[0, -0.4, -0.5]} s={[12.4, 0.75, 8.6]} c={PALETTE.teak} radius={0.25} />
+      <RBox p={[0, -0.86, -0.5]} s={[11.8, 0.25, 8]} c={PALETTE.teakDark} radius={0.12} shadow={false} />
+      <RBox p={[0, 0.02, -0.5]} s={[12.1, 0.16, 8.3]} c="#8E8A57" radius={0.1} />
+      {/* Jalan tanah menuju rumah */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.11, -0.6]} receiveShadow>
+        <planeGeometry args={[2.4, 6.4]} />
+        <Matte color="#B49B72" roughness={1} />
       </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.125, 0.45]}>
-        <ringGeometry args={[0.92, 1.05, 28]} />
+      {/* Sungai Citarum di depan */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.115, 3.05]}>
+        <planeGeometry args={[12.1, 1.1]} />
+        <meshStandardMaterial color="#7FA3A6" roughness={0.25} metalness={0.1} />
+      </mesh>
+
+      <Suspense fallback={null}>
+        <PropRenderer props={PROPS} />
+        {CAST.map((c) => (
+          <group key={c.id} position={[c.pos[0], 0.1, c.pos[1]]} rotation={[0, (c.face * Math.PI) / 180, 0]} scale={1.05}>
+            <ChibiCharacter look={withCharacterModel(c.id, c.look)} showcase />
+          </group>
+        ))}
+        {/* Tokoh pemain di depan */}
+        <group position={[0, 0.1, 0.5]} scale={1.2}>
+          <ChibiCharacter look={hero} showcase />
+        </group>
+      </Suspense>
+
+      {/* Cincin sorot di bawah tokoh pemain */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.12, 0.5]}>
+        <ringGeometry args={[0.62, 0.74, 32]} />
         <meshBasicMaterial color="#B88A44" />
       </mesh>
-
-      {/* Karakter utama chibi berdiri & bobbing */}
-      <group position={[0, 0.11, 0.45]} scale={1.26}>
-        <ChibiCharacter look={heroLook} showcase />
-      </group>
-
-      {/* Properti ikonik minimalis di sekitar panggung */}
-      <group position={[-1.45, 0.11, -0.45]} rotation={[0, 0.45, 0]} scale={0.9}>
-        <TubeRadio />
-      </group>
-
-      <group position={[-1.75, 0.11, -1.35]} scale={0.68}>
-        <Tree />
-      </group>
-
-      <group position={[1.55, 0.11, 0.7]} rotation={[0, -0.35, 0]} scale={0.72}>
-        <Crate />
-      </group>
-
-      {/* Tiang bambu & Bendera Merah Putih mini berkibar */}
-      <group position={[1.45, 0.11, -0.85]}>
-        <Cyl p={[0, 0.1, 0]} rt={0.26} rb={0.32} h={0.2} c={PALETTE.brick} seg={10} />
-        <Cyl p={[0, 1.28, 0]} rt={0.048} rb={0.062} h={2.4} c={PALETTE.bamboo} seg={8} />
-        <mesh position={[0, 2.52, 0]} castShadow>
-          <sphereGeometry args={[0.075, 8, 8]} />
-          <Matte color={PALETTE.brass} />
-        </mesh>
-        <group ref={flag} position={[0.06, 2.12, 0]}>
-          <RBox p={[0.42, 0.13, 0]} s={[0.82, 0.26, 0.04]} c="#A82424" radius={0.02} />
-          <RBox p={[0.42, -0.13, 0]} s={[0.82, 0.26, 0.04]} c="#FAF6EE" radius={0.02} />
-        </group>
-      </group>
     </group>
   );
 }
