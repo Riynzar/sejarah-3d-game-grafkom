@@ -3,14 +3,17 @@ import { ArrowRight, CheckCircle2, ChevronsRight, Play, Star, XCircle } from 'lu
 import { JournalIcon } from '../ArchiveIcons';
 import type { CutsceneStep, QuizDef, RoomDef } from '../../../data/types';
 import { sfx } from '../../../audio/sfx';
-import { runtime } from '../../../store/runtime';
 import { fmtName, getActiveRoom, useGameStore } from '../../../store/useGameStore';
 import { LatarArt } from './LatarArt';
-import { portraitOf, speakerId } from '../../../data/characterModels';
+import { speakerId } from '../../../data/characterModels';
+import { resolveActor } from '../../3d/world/framing';
 import { speak } from '../../../audio/voice';
 import { GameDialog } from '../GameDialog';
 import { PlaceCardView } from './PlaceCardView';
 import { TRANSITION_MS, TransitionScene } from './TransitionScene';
+import { ExpressivePortrait } from './ExpressivePortrait';
+import { TypewriterVideo } from './TypewriterVideo';
+import { SnapPhoto } from './SnapPhoto';
 
 
 /**
@@ -89,18 +92,6 @@ export function SequenceOverlay() {
 
 /* ------------------------------ Cutscene ------------------------------ */
 
-function useTalking(npcId: string | undefined) {
-  useEffect(() => {
-    if (!npcId) return;
-    runtime.talking.add(npcId);
-    const id = setTimeout(() => runtime.talking.delete(npcId), 2600);
-    return () => {
-      clearTimeout(id);
-      runtime.talking.delete(npcId);
-    };
-  }, [npcId]);
-}
-
 export function CutsceneStepView({
   step,
   index,
@@ -120,20 +111,20 @@ export function CutsceneStepView({
   const name = useGameStore((s) => s.playerName);
   const advance = onAdvance;
   const skip = onSkip;
-  useTalking(
-    step.kind === 'line' || step.kind === 'shot'
-      ? step.npcId ?? (step.kind === 'line' && step.speaker === '{nama}' ? 'player' : step.kind === 'shot' && step.speaker === '{nama}' ? 'player' : undefined)
-      : undefined,
-  );
   // Bacakan teks dengan suara tokoh
   useEffect(() => {
     const n = useGameStore.getState().playerName;
+    // Aktor yang mulutnya bergerak: NPC pembicara, atau pemain untuk {nama}/monolog
+    const actorFor = (speaker: string | undefined, npcId: string | undefined) => resolveActor(speaker, npcId);
     if (step.kind === 'latar') speak(fmtName(step.text, n), 'narrator');
-    else if (step.kind === 'journal') speak(fmtName(step.text, n), 'narrator');
+    else if (step.kind === 'journal') speak(fmtName(`${step.bio ? `${step.bio} ` : ''}${step.text}`, n), 'narrator');
     else if (step.kind === 'monolog') speak(fmtName(step.text, n), 'raka');
-    else if (step.kind === 'line') speak(fmtName(step.text, n), speakerId(step.speaker, step.npcId) ?? 'narrator');
+    else if (step.kind === 'line')
+      speak(fmtName(step.text, n), speakerId(step.speaker, step.npcId) ?? 'narrator', { actor: actorFor(step.speaker, step.npcId) });
     else if (step.kind === 'shot' && step.text)
-      speak(fmtName(step.text, n), step.monolog ? 'raka' : (speakerId(step.speaker ?? '', step.npcId) ?? 'narrator'));
+      speak(fmtName(step.text, n), step.monolog ? 'raka' : (speakerId(step.speaker ?? '', step.npcId) ?? 'narrator'), {
+        actor: step.monolog ? undefined : actorFor(step.speaker, step.npcId),
+      });
   }, [step]);
 
   // Adegan 3D dengan `hold` maju otomatis
@@ -185,6 +176,15 @@ export function CutsceneStepView({
     );
   }
 
+  if (step.kind === 'typewriter') {
+    return (
+      <div className="fixed inset-0 z-50 cursor-pointer bg-[#1a120c]" onClick={advance}>
+        <TypewriterVideo key={index} text={step.text} caption={step.caption} />
+        <div className="absolute inset-x-0 bottom-0 mx-auto w-[min(48rem,94vw)] pb-4">{controls}</div>
+      </div>
+    );
+  }
+
   if (step.kind === 'journal') {
     return (
       <div className="fixed inset-0 z-50 flex cursor-pointer items-center justify-center bg-ink/65 p-4" onClick={advance}>
@@ -193,15 +193,21 @@ export function CutsceneStepView({
             <JournalIcon /> Jurnal {name}
           </div>
           <div className="mt-4 flex items-center gap-4">
-            {portraitOf(speakerId(step.character)) && (
-              <img className="h-20 w-20 object-contain" src={portraitOf(speakerId(step.character))} alt="" />
+            {(step.id ?? speakerId(step.character)) && (
+              <ExpressivePortrait id={step.id ?? speakerId(step.character)} mood="determined" className="h-20 w-20 shrink-0" />
             )}
             <div>
               <div className="font-display text-2xl font-bold text-ink">{step.character}</div>
               <div className="text-base text-sepia">Kamu sekarang memainkan tokoh ini</div>
+              {step.role && <div className="mt-0.5 inline-block rounded-full bg-maroon px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-paper">{step.role}</div>}
             </div>
           </div>
-          <p className="mt-5 font-reading text-lg italic leading-relaxed text-ink">{fmtName(step.text, name)}</p>
+          {step.bio && (
+            <p className="mt-4 rounded-xl border border-sepialine bg-cream/80 px-4 py-3 font-reading text-[15px] leading-relaxed text-ink">
+              {fmtName(step.bio, name)}
+            </p>
+          )}
+          <p className="mt-4 font-reading text-lg italic leading-relaxed text-ink">{fmtName(step.text, name)}</p>
           {controls}
         </div>
       </div>
@@ -213,6 +219,7 @@ export function CutsceneStepView({
     return (
       <div className="fixed inset-0 z-50 cursor-pointer" onClick={advance}>
         <Letterbox />
+        {step.snap && <SnapPhoto />}
         {step.caption && (
           <div className="absolute bottom-20 left-1/2 w-max max-w-[90vw] -translate-x-1/2 rounded-md bg-ink/90 px-3 py-2 text-center font-semibold text-paper">
             {fmtName(step.caption, name)}
@@ -237,21 +244,30 @@ export function CutsceneStepView({
   const lineText = step.kind === 'line' || step.kind === 'monolog' ? step.text : step.kind === 'shot' ? step.text ?? '' : '';
   const lineNpc = step.kind === 'line' || step.kind === 'shot' ? step.npcId : undefined;
   const isMonolog = step.kind === 'monolog' || (step.kind === 'shot' && !!step.monolog);
-  const speaker = isMonolog ? name + ' (dalam hati)' : fmtName(lineSpeaker, name);
-  const recorded = step.kind === 'line' && step.recorded;
+  const speaker = isMonolog ? `${name} (dalam hati)` : fmtName(lineSpeaker, name);
+  const recorded = (step.kind === 'line' || step.kind === 'shot') && step.recorded;
+  const mood = step.kind === 'line' || step.kind === 'shot' ? step.mood : undefined;
   const pid = isMonolog ? 'raka' : speakerId(lineSpeaker, lineNpc);
-  const portrait = portraitOf(pid);
   const isPlayer = isMonolog || lineSpeaker === '{nama}' || pid === 'raka';
   return (
     <div className={`speech-scene ${closeup ? 'with-object' : ''}`} onClick={advance}>
       {isShot && <Letterbox />}
+      {step.kind === 'shot' && step.snap && <SnapPhoto />}
       {closeup && (
         <div className="speech-object" onClick={(e) => e.stopPropagation()}>
           {closeup}
         </div>
       )}
       <div className={`speech-frame ${isPlayer ? 'player-speaking' : ''}`}>
-        {portrait && <img key={pid} src={portrait} alt="" draggable={false} className="speaker-picture" />}
+        {pid && (
+          <ExpressivePortrait
+            key={`p-${pid}-${index}`}
+            id={pid}
+            mood={mood ?? 'neutral'}
+            alt={speaker}
+            className={`speaker-picture absolute ${isMonolog ? 'opacity-80 grayscale-[0.3]' : ''}`}
+          />
+        )}
         <div className="dialogue speech-box">
           <div className="speech-heading">
             <span className="speaker-tag">{speaker || 'Narator'}</span>

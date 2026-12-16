@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Hand, Mountain } from 'lucide-react';
+import { Hand, Mountain, Sparkles } from 'lucide-react';
 import { input, pressTouchAction, pressTouchSecondary } from '../../store/inputState';
 import { getActiveRoom, isGamePaused, useGameStore } from '../../store/useGameStore';
 import { useTouchDevice } from './useTouchDevice';
@@ -12,10 +12,11 @@ export function MobileControls() {
   const paused = useGameStore(isGamePaused);
   if (!isTouch || paused || !room) return null;
 
-  return <TouchControlsPad hasSecondary={room.mechanic.type === 'stealth_escort'} />;
+  const t = room.mechanic.type;
+  return <TouchControlsPad hasSecondary={t === 'stealth_escort' || t === 'drive'} secondaryLabel={t === 'drive' ? 'Lampu' : 'Batu'} />;
 }
 
-function TouchControlsPad({ hasSecondary }: { hasSecondary: boolean }) {
+function TouchControlsPad({ hasSecondary, secondaryLabel }: { hasSecondary: boolean; secondaryLabel: string }) {
   const [knob, setKnob] = useState({ x: 0, y: 0 });
   const [actionDown, setActionDown] = useState(false);
   const pointerId = useRef<number | null>(null);
@@ -95,11 +96,11 @@ function TouchControlsPad({ hasSecondary }: { hasSecondary: boolean }) {
               e.preventDefault();
               pressTouchSecondary();
             }}
-            aria-label="Aksi Sekunder — Lempar Batu"
+            aria-label={`Aksi Sekunder — ${secondaryLabel}`}
             className="flex h-14 w-14 touch-none flex-col items-center justify-center rounded-full border-2 border-brass-dark bg-paper text-ink shadow-archive active:scale-95"
           >
-            <Mountain className="h-4 w-4" />
-            <span className="text-sm font-bold leading-tight">Batu</span>
+            {secondaryLabel === 'Batu' ? <Mountain className="h-4 w-4" /> : <Sparkles className="h-4 w-4" />}
+            <span className="text-sm font-bold leading-tight">{secondaryLabel}</span>
           </button>
         )}
 

@@ -1,8 +1,9 @@
-import { portraitOf, speakerId } from '../../../data/characterModels';
+import { speakerId } from '../../../data/characterModels';
+import { usePortrait } from './usePortrait';
 
 /** Potret bulat kecil pembicara (dipakai di modal minigame). */
 export function Avatar({ speaker, npcId, size = 44 }: { speaker: string; npcId?: string; size?: number }) {
-  const src = portraitOf(speakerId(speaker, npcId));
+  const src = usePortrait(speakerId(speaker, npcId));
   if (!src) return null;
   return (
     <img

@@ -3,6 +3,7 @@ import { Keyboard, Sunrise } from 'lucide-react';
 import { GameDialog } from '../GameDialog';
 import { sfx } from '../../../audio/sfx';
 import { getActiveRoom, useGameStore } from '../../../store/useGameStore';
+import { runtime } from '../../../store/runtime';
 
 /**
  * Minigame "Ketik Kilat" (`typing_spam`):
@@ -28,6 +29,16 @@ export function TypingSpamModal() {
 
   const total = cfg?.text.length ?? 1;
 
+  // Tokoh pemain terlihat mengetik di mesin tik selama minigame terbuka
+  useEffect(() => {
+    if (!open || !cfg) return;
+    runtime.gesture.set('player', 'type');
+    runtime.mood.set('player', 'determined');
+    return () => {
+      runtime.gesture.delete('player');
+      runtime.mood.delete('player');
+    };
+  }, [open, cfg]);
   const cursor = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     cursor.current?.scrollIntoView({ block: 'nearest' });

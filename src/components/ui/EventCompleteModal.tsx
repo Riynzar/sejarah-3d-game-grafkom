@@ -2,6 +2,7 @@ import { ChevronDown, Home, RotateCcw } from 'lucide-react';
 import { GameDialog } from './GameDialog';
 import { Reading } from './HistoricalPopup';
 import { Stars } from './Stars';
+import { FiguresGallery } from './FiguresGallery';
 import { getActiveEvent, maxStars, starsOf, useGameStore } from '../../store/useGameStore';
 
 /** Tempat bersejarah yang masih bisa dikunjungi sekarang. */
@@ -62,6 +63,7 @@ export function EventCompleteModal() {
         <p className="my-5 font-display text-xl italic leading-snug">
           Kamu menemani Wikana di Pegangsaan dan menyaksikan Proklamasi. Bagian mana yang paling kamu ingat?
         </p>
+        <FiguresGallery />
         <h2 className="report-section">Catatan per babak</h2>
         <p className="mb-1 text-sm text-sepia">Pilih bagian untuk membaca kembali kisah dan sumbernya.</p>
         {event.rooms.map((room, i) => (

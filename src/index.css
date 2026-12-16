@@ -40,6 +40,9 @@
   }
   .btn-quiet, .btn-icon { @apply px-2 text-forest enabled:hover:bg-forest-light; }
   .btn-icon { @apply h-11 w-11 shrink-0; }
+  /* Nama lama, dipakai komponen Profil, telepon putar, dan percakapan sinematik. */
+  .btn-chunky { @apply btn-primary; }
+  .btn-round { @apply inline-flex shrink-0 items-center justify-center rounded-full border border-sepialine bg-paper text-forest shadow-archive enabled:hover:border-forest enabled:hover:bg-forest-light; }
   .kbd { @apply inline-flex min-w-9 justify-center rounded-md border border-sepialine border-b-2 bg-parchment px-2 py-1 text-center text-sm font-bold; }
   .eyebrow { @apply text-[15px] font-bold text-maroon; }
   .page-title { @apply font-display text-[1.75rem] font-bold leading-tight text-forest sm:text-3xl; }
@@ -318,6 +321,45 @@
 @keyframes latar-kenburns { from { transform: scale(1.02) translate(0, 0) } to { transform: scale(1.14) translate(-1.5%, -1%) } }
 .latar-kenburns { animation: latar-kenburns 12s ease-out both; transform-origin: 50% 45% }
 
+/* ------------------------------------------------------------------ */
+/* v2.2: ekspresi tokoh, foto, mesin tik, minigame baru                */
+/* ------------------------------------------------------------------ */
+@keyframes mood-angry { 0%,100% { transform: translateX(0) } 20% { transform: translateX(-3px) rotate(-1deg) } 40% { transform: translateX(3px) rotate(1deg) } 60% { transform: translateX(-2px) } 80% { transform: translateX(2px) } }
+@keyframes mood-happy { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-6px) } }
+@keyframes mood-surprised { 0% { transform: translateY(0) scale(1) } 25% { transform: translateY(-12px) scale(1.04) } 50%,100% { transform: translateY(0) scale(1) } }
+@keyframes mood-sad { from { transform: translateY(0) rotate(0) } to { transform: translateY(5px) rotate(-2deg) } }
+@keyframes mood-thinking { 0%,100% { transform: rotate(0) } 50% { transform: rotate(4deg) } }
+@keyframes mood-worried { 0%,100% { transform: rotate(-1.5deg) } 50% { transform: rotate(1.5deg) } }
+@keyframes mood-determined { 0% { transform: scale(1) } 30% { transform: scale(1.05) } 100% { transform: scale(1.02) } }
+@keyframes mood-badge { 0% { transform: scale(0) rotate(-20deg); opacity: 0 } 60% { transform: scale(1.3) rotate(8deg); opacity: 1 } 100% { transform: scale(1) rotate(0) } }
+@keyframes mood-tear { 0% { transform: translateY(0); opacity: 1 } 100% { transform: translateY(8px); opacity: 0 } }
+.mood-anim-angry { animation: mood-angry 0.45s ease-in-out 3 }
+.mood-anim-happy { animation: mood-happy 0.6s ease-in-out 3 }
+.mood-anim-surprised { animation: mood-surprised 0.7s ease-out both }
+.mood-anim-sad { animation: mood-sad 1.2s ease-out both }
+.mood-anim-thinking { animation: mood-thinking 2.4s ease-in-out infinite; transform-origin: 50% 90% }
+.mood-anim-worried { animation: mood-worried 0.9s ease-in-out infinite; transform-origin: 50% 90% }
+.mood-anim-determined { animation: mood-determined 0.6s ease-out both }
+.mood-badge { animation: mood-badge 0.5s cubic-bezier(.2,.8,.2,1) both; filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)) }
+.mood-tear { animation: mood-tear 1.4s ease-in infinite; transform-box: fill-box }
+.mood-emote { font-size: 26px; line-height: 1; font-weight: 900; color: #2b211a; text-shadow: 0 0 3px #fff, 0 0 6px #fff; transition: opacity 200ms }
+.mood-emote[data-mood='happy'] { color: #b88a44 }
+.emote-pop { animation: mood-badge 0.45s cubic-bezier(.2,.8,.2,1) both }
+
+@keyframes photo-develop { 0% { filter: grayscale(1) sepia(0.5) brightness(2.4) contrast(0.6) } 100% { filter: grayscale(1) sepia(0.45) brightness(1) contrast(1.1) } }
+@keyframes photo-drop { 0% { transform: translateY(-40px) rotate(-8deg) scale(1.1); opacity: 0 } 100% { transform: translateY(0) rotate(-3deg) scale(1); opacity: 1 } }
+.photo-develop { animation: photo-develop 2.4s ease-out both }
+.photo-drop { animation: photo-drop 0.7s cubic-bezier(.2,.8,.2,1) both }
+@keyframes flash-once { 0% { opacity: 0 } 6% { opacity: 1 } 100% { opacity: 0 } }
+.flash-once { animation: flash-once 0.9s ease-out both }
+
+@keyframes paper-out { 0% { transform: translateY(0) } 100% { transform: translateY(-62%) } }
+.paper-out { animation: paper-out 1.6s cubic-bezier(.5,0,.3,1) both }
+@keyframes carriage { 0% { transform: translateX(0) } 100% { transform: translateX(-4px) } }
+.caret-blink { animation: story-fade-in 0.5s steps(2) infinite alternate }
+
+@keyframes card-pop { from { opacity: 0; transform: translateX(24px) } to { opacity: 1; transform: none } }
+.card-pop { animation: card-pop 0.4s cubic-bezier(.2,.8,.2,1) both }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -328,3 +370,5 @@
     scroll-behavior: auto !important;
   }
 }
+
+.story-sepia-text { font-family: 'Courier New', ui-monospace, monospace; letter-spacing: 0.02em }
