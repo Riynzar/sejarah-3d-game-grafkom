@@ -55,7 +55,7 @@ Episode acuan gaya: `src/data/events/rengasdengklok.ts`. Baca file itu dan `docs
 
 ## 5. Tokoh
 
-- Tokoh yang sudah punya model `.glb` ada di `CHARACTER_MODELS`. Tokoh baru tanpa model: tambahkan ke `PLACEHOLDER_TOKOH` (`'l'` = John Doe, `'p'` = Jane Doe). Warnanya diambil dari `look` NPC (baju, celana, peci/kerudung/topi, kacamata, dasi).
+- Tokoh yang sudah punya model `.glb` ada di `CHARACTER_MODELS`. Tokoh baru tanpa model otomatis memakai model figuran umum (`pemuda_umum`, atau `ibu_b` bila `look.hat` = `'kerudung'`) sampai modelnya dibuat di Hunyuan dan di-rig. Figuran boleh memakai model tokoh lain lewat field `model`.
 - Setiap tokoh yang berbicara di cutscene sebaiknya hadir sebagai NPC di ruangan itu (supaya kamera bisa menyorotnya). Pembicara di luar ruangan diberi potret lewat `EXTRA_LOOKS` + `EXTRA_SPEAKERS` di `characterModels.ts`.
 - Tambahkan biografi tokoh ke `src/data/figures.ts`.
 

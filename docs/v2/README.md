@@ -176,3 +176,11 @@ inspectables: [{ id: 'koran', label: 'Koran Asia Raya', position: [5, 0.6],
 | Gabung revamp UI | Tampilan baru dari revamp UI/UX (lobby, dialog, HUD, kuis, laporan akhir) digabung dengan sistem lokal: simpan progres, nama pemain, potret berekspresi, telepon putar, percakapan sinematik. |
 | Daftar babak | Babak yang sudah selesai bisa dimainkan ulang tanpa mengubah titik simpan; selesai main ulang kembali ke lobby. |
 | Pengaturan | "Mulai lagi dari Babak 1" dan "Hapus progres" ada di menu ⚙, tidak di halaman depan. |
+
+## Pembaruan v2.8 (16 Desember 2026)
+
+| Perubahan | Keterangan |
+| --- | --- |
+| Lobby layar penuh | Diorama 3D memenuhi seluruh layar di belakang menu, kamera lebih jauh supaya pulau terlihat utuh dan tidak terlalu besar (menyesuaikan layar sempit). |
+| Tidak ada karakter balok | Karakter balok lama (BlockChibi) dihapus. Selama model .glb dimuat tokoh belum digambar, jadi tidak ada lagi karakter lama yang muncul lalu bertumpuk dengan model. Model tokoh satu ruangan dimuat bersamaan saat babak dimulai. |
+| Placeholder dihapus | John Doe / Jane Doe dan daftar `PLACEHOLDER_TOKOH` dihapus. Tokoh tanpa model memakai model figuran umum (`pemuda_umum` / `ibu_b`). Script `scripts/buat-john-jane-doe.mjs` tetap ada untuk Edit Skin lengkap (`AVATAR_SHOP`). |

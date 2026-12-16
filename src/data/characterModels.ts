@@ -1,5 +1,4 @@
 import type { CharacterLook } from './types';
-import { AVATAR_MODEL, avatarFromLook, type Gender } from './avatar';
 
 interface CharacterModel {
   file: string;
@@ -58,35 +57,26 @@ export const CHARACTER_MODELS: Record<string, CharacterModel> = {
 
 const PORTRAIT_BASE = `${import.meta.env.BASE_URL}portraits/`;
 
-/**
- * Tokoh yang BELUM punya model asli → memakai placeholder John Doe (l) / Jane Doe (p),
- * diwarnai sesuai `look` tokohnya. Bila model asli sudah jadi: tambahkan ke CHARACTER_MODELS
- * di atas dan hapus dari daftar ini.
- */
-export const PLACEHOLDER_TOKOH: Record<string, Gender> = {};
-
 /** Potret statis (PNG) hanya ada untuk tokoh dengan model asli. Lainnya dibuat saat main (lihat usePortrait). */
 export function portraitOf(id: string | undefined): string | undefined {
   if (!id || !CHARACTER_MODELS[id]) return undefined;
   return `${PORTRAIT_BASE}${id}.png`;
 }
 
-/** Jenis kelamin placeholder untuk ID tokoh tanpa model (tebakan dari kerudung bila tidak terdaftar). */
-export function placeholderGender(id: string, look?: CharacterLook): Gender {
-  return PLACEHOLDER_TOKOH[id] ?? (look?.hat === 'kerudung' ? 'p' : 'l');
+/** Model figuran umum untuk tokoh yang belum punya model sendiri (perempuan berkerudung / laki-laki). */
+export function fallbackModel(look: CharacterLook): string {
+  const id = look.hat === 'kerudung' ? 'ibu_b' : 'pemuda_umum';
+  return BASE + CHARACTER_MODELS[id].file;
 }
 
 /**
- * Tambahkan model 3D ke `look`: model asli bila ada, jika tidak John/Jane Doe berwarna sesuai `look`.
- * `allowPlaceholder: false` untuk figuran dekoratif yang sengaja tetap karakter balok (patung, kerumunan).
+ * Tambahkan model 3D ke `look`: model tokoh itu bila ada, jika tidak model figuran umum.
  */
-export function withCharacterModel(id: string, look: CharacterLook, allowPlaceholder = true): CharacterLook {
-  if (look.model || look.avatar) return look;
+export function withCharacterModel(id: string, look: CharacterLook): CharacterLook {
+  if (look.model) return look;
   const m = CHARACTER_MODELS[id];
   if (m) return { ...look, model: BASE + m.file, swing: m.swing ?? look.swing, legSwing: m.legSwing ?? look.legSwing };
-  if (!allowPlaceholder) return look;
-  const g = placeholderGender(id, look);
-  return { ...look, model: AVATAR_MODEL[g], avatar: avatarFromLook(look, g), swing: 0.4, legSwing: 0.4 };
+  return { ...look, model: fallbackModel(look) };
 }
 
 /** Nama pembicara di dialog yang tidak sama dengan ID model. */
@@ -113,7 +103,7 @@ const SPEAKER_ALIASES: Record<string, string> = {
 
 /** ID tokoh untuk potret dialog: dari npcId, lalu dari nama pembicara. */
 export function speakerId(speaker: string, npcId?: string): string | undefined {
-  const known = (id: string) => !!(CHARACTER_MODELS[id] || PLACEHOLDER_TOKOH[id]);
+  const known = (id: string) => !!CHARACTER_MODELS[id];
   if (npcId && known(npcId)) return npcId;
   const key = speaker.trim().toLowerCase();
   const alias = SPEAKER_ALIASES[speaker] ?? SPEAKER_ALIASES[key] ?? EXTRA_SPEAKERS[key];
@@ -121,7 +111,7 @@ export function speakerId(speaker: string, npcId?: string): string | undefined {
   return known(key) ? key : undefined;
 }
 
-/** Pembicara yang tidak tampil sebagai NPC di peta, tapi tetap diberi potret John/Jane Doe. */
+/** Pembicara yang tidak tampil sebagai NPC di peta, tapi tetap diberi potret. */
 const EXTRA_SPEAKERS: Record<string, string> = {
   'petugas hotel': 'petugas_hotel',
   'utusan jepang': 'utusan_jepang',
@@ -130,7 +120,7 @@ const EXTRA_SPEAKERS: Record<string, string> = {
   'darwis': 'darwis',
 };
 
-/** Tampilan tokoh yang tidak muncul sebagai NPC (dipakai untuk potret placeholder). */
+/** Tampilan tokoh yang tidak muncul sebagai NPC (dipakai untuk potret). */
 export const EXTRA_LOOKS: Record<string, CharacterLook> = {
   petugas_hotel: { shirt: '#EFEAE0', pants: '#2B2B2B', hat: 'none', accessory: 'tie' },
   utusan_jepang: { shirt: '#6B6A4E', pants: '#55543E', hat: 'army_cap', hatColor: '#6B6A4E' },

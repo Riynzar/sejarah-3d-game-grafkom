@@ -98,7 +98,7 @@ export function HistoricalNPC({ def }: { def: NPCDef }) {
     <group ref={group}>
       <group ref={body}>
         <ChibiCharacter
-          look={withCharacterModel(def.model ?? def.id, def.look, !def.decorative)}
+          look={withCharacterModel(def.model ?? def.id, def.look)}
           getSpeed={() => runtime.npcs.get(def.id)?.speed ?? 0}
           getTalking={() => runtime.talking.has(def.id)}
           actorId={def.id}

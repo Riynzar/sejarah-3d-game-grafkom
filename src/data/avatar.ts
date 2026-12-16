@@ -29,6 +29,7 @@ export interface AvatarConfig {
   accColor: string;
 }
 
+/** Model Edit Skin lengkap (hanya dipakai bila AVATAR_SHOP = true). Buat ulang dengan `node scripts/buat-john-jane-doe.mjs`. */
 export const AVATAR_MODEL: Record<Gender, string> = {
   l: `${import.meta.env.BASE_URL}models/karakter/john_doe.glb`,
   p: `${import.meta.env.BASE_URL}models/karakter/jane_doe.glb`,

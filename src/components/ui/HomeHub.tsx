@@ -64,7 +64,7 @@ export function HomeHub() {
           title="Profil"
         >
           <PlayerBadge size={30} />
-          <span className="flex flex-col items-start leading-tight">
+          <span className="hidden flex-col items-start leading-tight sm:flex">
             <span className="font-display text-sm font-bold text-ink">{name}</span>
             <span className="inline-flex items-center gap-1 text-[11px] font-bold text-brass-dark">
               <Star size={11} className="fill-current" /> {stars} · <Shirt size={11} /> Profil
@@ -103,7 +103,7 @@ export function HomeHub() {
         <p className="mx-auto max-w-sm text-center text-sm leading-snug text-sepia">
           Kamu bermain sebagai {name}, tokoh rekaan. Tokoh dan peristiwa lain diambil dari catatan sejarah.
         </p>
-        <div className="flex items-stretch justify-center gap-2">
+        <div className="flex flex-wrap items-stretch justify-center gap-2">
           <button className="lobby-play" onClick={begin}>
             <Play size={20} fill="currentColor" />
             <span>{startLabel}</span>

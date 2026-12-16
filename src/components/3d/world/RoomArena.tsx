@@ -18,6 +18,8 @@ import { InspectablesLayer } from '../mechanics/InspectablesLayer';
 import { propCollider } from '../props/footprints';
 import { RBox } from '../props/Furniture';
 import { Fence } from '../props/Outdoor';
+import { useGLTF } from '@react-three/drei';
+import { withCharacterModel } from '../../../data/characterModels';
 import { PropRenderer } from '../props/PropRenderer';
 import { lookFromAvatar } from '../../../data/avatar';
 
@@ -74,6 +76,13 @@ export function RoomArena({ room }: { room: RoomDef }) {
   const avatar = useGameStore((s) => s.avatar);
   useState(() => {
     setupRuntime(room);
+    // Muat semua model tokoh ruangan ini sekaligus supaya tokoh muncul bersamaan.
+    for (const n of room.npcs) {
+      const url = withCharacterModel(n.model ?? n.id, n.look).model;
+      if (url) useGLTF.preload(url);
+    }
+    const playerModel = room.playerIsRaka ? lookFromAvatar(avatar).model : room.playerLook.model;
+    if (playerModel) useGLTF.preload(playerModel);
     return true;
   });
 

@@ -51,9 +51,9 @@ export function LobbyDiorama({ event }: { event: HistoricalEvent }) {
   const avatar = useGameStore((s) => s.avatar);
   void event;
   return (
-    <Canvas shadows dpr={[1, 2]} camera={{ fov: 34, near: 0.2, far: 90, position: [0, 4.2, 10] }} gl={{ antialias: true }}>
+    <Canvas shadows dpr={[1, 2]} camera={{ fov: 34, near: 0.2, far: 120, position: [0, 7, 16.5] }} gl={{ antialias: true }}>
       <color attach="background" args={['#F3DDB3']} />
-      <fog attach="fog" args={['#F0D3A2', 16, 36]} />
+      <fog attach="fog" args={['#F0D3A2', 60, 160]} />
 
       {/* Cahaya pagi keemasan dari samping */}
       <hemisphereLight args={['#FFE9C4', '#8A6B4A', 1.05]} />
@@ -88,13 +88,19 @@ function SunDisc() {
   );
 }
 
+/**
+ * Kamera lobby agak jauh supaya seluruh pulau terlihat kecil di tengah layar penuh.
+ * Di layar sempit (ponsel tegak) kamera mundur lagi agar pulau tidak terpotong.
+ */
 function LobbyCamera() {
-  useFrame(({ camera, clock }) => {
+  useFrame(({ camera, clock, size }) => {
     const t = clock.getElapsedTime();
-    camera.position.x = Math.sin(t * 0.18) * 2.4;
-    camera.position.y = 4.8 + Math.sin(t * 0.4) * 0.15;
-    camera.position.z = 10.2 + Math.cos(t * 0.18) * 0.5;
-    camera.lookAt(0, 0.15, -1.0);
+    const aspect = size.width / Math.max(1, size.height);
+    const far = 21 * Math.max(1, Math.pow(1.5 / aspect, 0.55));
+    camera.position.x = Math.sin(t * 0.18) * far * 0.16;
+    camera.position.y = far * 0.42 + Math.sin(t * 0.4) * 0.15;
+    camera.position.z = far + Math.cos(t * 0.18) * 0.5;
+    camera.lookAt(0, -1.6, -0.8);
   });
   return null;
 }

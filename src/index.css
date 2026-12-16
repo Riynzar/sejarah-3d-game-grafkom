@@ -226,22 +226,20 @@
   }
 
   .lobby {
-    @apply grid h-dvh justify-items-center gap-2 overflow-auto bg-parchment;
+    @apply relative grid h-dvh justify-items-center gap-2 overflow-auto bg-parchment;
     grid-template-rows: auto minmax(150px, 1fr) auto;
     padding: max(.75rem, env(safe-area-inset-top)) max(12px, 2vw) max(.5rem, env(safe-area-inset-bottom));
   }
-  .lobby > header { @apply w-full; }
+  .lobby > header { @apply relative z-10 w-full; }
   .lobby-brand, .lobby-tool, .lobby-title {
     @apply border-2 border-b-4 border-sepialine bg-paper shadow-archive;
   }
   .lobby-brand { @apply mr-auto inline-flex items-center gap-2 rounded-2xl px-3 py-2 font-display text-lg font-bold sm:text-xl; }
   .lobby-tool { @apply grid h-12 w-12 shrink-0 place-items-center rounded-full hover:bg-cream; }
-  .lobby-model {
-    @apply w-full min-w-0 self-center;
-    height: min(100%, 62vw);
-    min-height: 0;
-  }
-  .lobby-actions { @apply grid w-full max-w-md gap-3; }
+  /* Diorama 3D memenuhi seluruh layar di belakang menu. */
+  .lobby-model { @apply pointer-events-none fixed inset-0 z-0; }
+  .lobby-model canvas { pointer-events: auto; }
+  .lobby-actions { @apply relative z-10 grid w-full max-w-md gap-3 self-end; grid-row: 3; }
   .lobby-title { @apply grid w-full max-w-sm gap-1 rounded-2xl px-3 py-2 text-center; }
   .lobby-title h1 { @apply font-display text-2xl font-bold leading-tight sm:text-3xl; }
   .lobby-play {
@@ -255,7 +253,7 @@
   @media (max-height: 500px) and (orientation: landscape) {
     .lobby { grid-template: 'header header' auto 'model menu' 1fr / 1fr min(52%, 370px); }
     .lobby > header { grid-area: header; }
-    .lobby-model { grid-area: model; height: min(100%, 28vw); }
+    .lobby-model { grid-area: auto; }
     .lobby-actions { grid-area: menu; align-self: center; gap: 4px; }
     .lobby-actions p { font-size: 13px; }
     .lobby-title { padding-block: 4px; }
