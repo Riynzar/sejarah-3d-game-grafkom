@@ -18,6 +18,7 @@ import { JournalModal } from './components/ui/story/JournalModal';
 import { SequenceOverlay } from './components/ui/story/SequenceOverlay';
 import { TalkOverlay } from './components/ui/story/TalkOverlay';
 import { AudioDirector } from './audio/AudioDirector';
+import { FirstRunProfile, SkinEditor } from './components/ui/SkinEditor';
 import { attachKeyboard, releaseAllInput } from './store/inputState';
 import { getActiveRoom, isGamePaused, useGameStore } from './store/useGameStore';
 
@@ -69,6 +70,8 @@ export function App() {
     <div className="relative h-full w-full overflow-hidden bg-parchment">
       <AudioDirector />
       {screen === 'hub' && <HomeHub />}
+      {screen === 'hub' && <FirstRunProfile />}
+      <SkinEditor />
 
       {screen === 'playing' && room && (
         <div className="relative h-full w-full select-none">

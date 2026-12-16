@@ -4,6 +4,8 @@
  * Murni in-memory — tidak ada persistensi.
  */
 
+import type { Gesture, Mood, Pose } from '../data/types';
+
 export interface AABB {
   minX: number;
   maxX: number;
@@ -57,8 +59,18 @@ export const runtime = {
   },
   /** Tujuan jalan tokoh saat cutscene (berjalan walau permainan dijeda). */
   walk: new Map<string, { x: number; z: number; speed: number }>(),
-  /** Pose tokoh ('lie' = berbaring). */
-  pose: new Map<string, 'lie' | 'stand'>(),
+  /** Pose tokoh ('lie' = berbaring, 'sit' = duduk). */
+  pose: new Map<string, Pose>(),
+  /** Gerakan tangan tokoh yang sedang berlangsung. */
+  gesture: new Map<string, Gesture>(),
+  /** Ekspresi wajah tokoh. */
+  mood: new Map<string, Mood>(),
+  /** Keadaan benda di adegan (pintu terbuka, dsb.). */
+  flags: new Set<string>(),
+  /** Mobil yang sedang dikemudikan (mekanik menyetir). */
+  drive: { active: false, x: 0, z: 0, heading: 0, speed: 0, lights: true },
+  /** Permintaan foto adegan (diproses CinematicDirector setelah kamera siap). */
+  snapRequest: 0,
   /** ID benda lihat yang sedang dalam jangkauan (tombol aksi dipakai untuk melihatnya). */
   inspectNear: null as string | null,
   /** Status mini-game ritme (dibaca oleh RhythmMeter di DOM). */
@@ -82,6 +94,11 @@ export function resetRuntime() {
   runtime.cine.active = false;
   runtime.walk = new Map();
   runtime.pose = new Map();
+  runtime.gesture = new Map();
+  runtime.mood = new Map();
+  runtime.flags = new Set();
+  runtime.drive = { active: false, x: 0, z: 0, heading: 0, speed: 0, lights: true };
+  runtime.snapRequest = 0;
   runtime.invulnerableUntil = 0;
   runtime.rhythm = { active: false, marker: 0, zoneStart: 0.4, zoneWidth: 0.2, flash: 0, flashGood: true };
 }

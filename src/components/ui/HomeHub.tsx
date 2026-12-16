@@ -1,16 +1,17 @@
 import { useState } from 'react';
 import {
   ScrollText, CheckCircle2, ChevronLeft, ChevronRight, Circle, HelpCircle, LockKeyhole,
-  Map, Play, RotateCcw, Volume2, VolumeX,
+  Map, Play, Settings, Shirt, Star, Volume2, VolumeX,
 } from 'lucide-react';
+import { PlayerBadge, SettingsMenu } from './SkinEditor';
 import { EVENTS_REGISTRY } from '../../data/eventsRegistry';
-import { useGameStore } from '../../store/useGameStore';
+import { starBalance, useGameStore } from '../../store/useGameStore';
 import { LobbyDiorama } from '../3d/world/LobbyDiorama';
 import { GameDialog } from './GameDialog';
 import { GlobalControlsModal } from './GlobalControlsModal';
 import { Stars } from './Stars';
 
-type Panel = 'guide' | 'play' | 'journey' | 'restart';
+type Panel = 'guide' | 'play' | 'journey' | 'settings';
 
 export function HomeHub() {
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -20,15 +21,20 @@ export function HomeHub() {
   const muted = useGameStore((s) => s.muted);
   const toggleMute = useGameStore((s) => s.toggleMute);
   const clearedRooms = useGameStore((s) => s.clearedRooms);
-  const save = useGameStore((s) => s.save);
-  const completedScores = useGameStore((s) => s.completedScores);
+  const saves = useGameStore((s) => s.saves);
   const replayRoom = useGameStore((s) => s.replayRoom);
+  const resetProgress = useGameStore((s) => s.resetProgress);
+  const name = useGameStore((s) => s.playerName);
+  const openSkin = useGameStore((s) => s.openSkin);
+  const stars = useGameStore(starBalance);
   const event = EVENTS_REGISTRY[selectedIndex];
   if (!event) return null;
 
   const cleared = clearedRooms[event.slug] ?? [];
-  const saved = save?.slug === event.slug && event.rooms[save.roomIndex] ? save : null;
+  const sv = saves[event.slug];
+  const saved = sv && !sv.completed && sv.roomIndex > 0 && event.rooms[sv.roomIndex] ? sv : null;
   const current = saved?.roomIndex ?? 0;
+  const hasAnyProgress = Object.keys(saves).length > 0 || Object.keys(clearedRooms).length > 0;
   const startLabel = saved ? 'Lanjutkan' : 'Mulai bermain';
   const close = () => setPanel(null);
   const cycle = (delta: number) => setSelectedIndex((selectedIndex + delta + EVENTS_REGISTRY.length) % EVENTS_REGISTRY.length);
@@ -36,10 +42,8 @@ export function HomeHub() {
   function play(restart = false) {
     const game = useGameStore.getState();
     if (game.showGlobalControls) game.closeGlobalControls();
-    game.setPlayerName('Raka');
-    if (restart) game.newGame(event.slug);
-    else if (saved) game.resumeGame();
-    else game.startEvent(event.slug);
+    if (restart || !saved) game.startEvent(event.slug);
+    else game.continueEvent(event.slug);
   }
 
   function begin() {
@@ -54,11 +58,27 @@ export function HomeHub() {
           <ScrollText size={30} className="rounded-lg bg-maroon p-1.5 text-paper" />
           SEJARAH 3D
         </div>
+        <button
+          className="ml-auto flex items-center gap-2 rounded-xl border border-sepialine bg-paper/95 px-2.5 py-1 hover:border-maroon"
+          onClick={openSkin}
+          title="Profil"
+        >
+          <PlayerBadge size={30} />
+          <span className="flex flex-col items-start leading-tight">
+            <span className="font-display text-sm font-bold text-ink">{name}</span>
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-brass-dark">
+              <Star size={11} className="fill-current" /> {stars} · <Shirt size={11} /> Profil
+            </span>
+          </span>
+        </button>
         <button className="lobby-tool" onClick={() => { openGuide(); setPanel('guide'); }} aria-label="Cara bermain" title="Cara bermain">
           <HelpCircle size={22} />
         </button>
         <button className="lobby-tool" onClick={toggleMute} aria-label={muted ? 'Aktifkan suara' : 'Bisukan suara'}>
           {muted ? <VolumeX size={21} /> : <Volume2 size={21} />}
+        </button>
+        <button className="lobby-tool" onClick={() => setPanel('settings')} aria-label="Pengaturan" title="Pengaturan">
+          <Settings size={21} />
         </button>
       </header>
 
@@ -81,48 +101,43 @@ export function HomeHub() {
           )}
         </div>
         <p className="mx-auto max-w-sm text-center text-sm leading-snug text-sepia">
-          Kamu bermain sebagai Raka, tokoh rekaan. Tokoh dan peristiwa lain diambil dari catatan sejarah.
+          Kamu bermain sebagai {name}, tokoh rekaan. Tokoh dan peristiwa lain diambil dari catatan sejarah.
         </p>
-        <button className="lobby-play" onClick={begin}>
-          <Play size={20} fill="currentColor" />
-          <span>{startLabel}</span>
-          {saved && <span className="text-sm font-semibold">{event.rooms[current].babak}</span>}
-        </button>
-        <div className="flex items-center justify-center gap-1">
-          <button className="btn-quiet text-sm text-ink" onClick={() => setPanel('journey')}>
-            <Map size={17} /> Daftar babak
+        <div className="flex items-stretch justify-center gap-2">
+          <button className="lobby-play" onClick={begin}>
+            <Play size={20} fill="currentColor" />
+            <span>{startLabel}</span>
+            {saved && <span className="text-sm font-semibold">{event.rooms[current].babak}</span>}
           </button>
-          {saved && <button className="btn-quiet text-sm text-ink" onClick={() => setPanel('restart')}><RotateCcw size={16} /> Mulai dari awal</button>}
+          <button className="btn-secondary shrink-0 px-4" onClick={() => setPanel('journey')}>
+            <Map size={18} /> Daftar babak
+          </button>
         </div>
       </nav>
 
       {(panel === 'guide' || panel === 'play') && (
         <GlobalControlsModal onDismiss={close} onPlay={panel === 'play' ? () => play() : undefined} />
       )}
-      {panel === 'restart' && (
-        <GameDialog title="konfirmasi" className="max-w-sm" onClose={close}>
-          <div className="dialog-body">
-            <h2 className="page-title pr-10">Mulai dari awal?</h2>
-            <p className="mt-2">Simpanan perjalanan ini akan dihapus. Hasil perjalanan yang sudah tamat tetap tersimpan.</p>
-            <div className="mt-5 flex flex-wrap gap-2">
-              <button className="btn-secondary grow" onClick={close}>Batal</button>
-              <button className="btn-primary grow bg-danger hover:bg-maroon-dark" onClick={() => play(true)}>Hapus dan mulai</button>
-            </div>
-          </div>
-        </GameDialog>
+      {panel === 'settings' && (
+        <SettingsMenu
+          hasProgress={hasAnyProgress}
+          onReset={() => { resetProgress(); close(); }}
+          onRestart={saved ? () => { close(); play(true); } : undefined}
+          onClose={close}
+        />
       )}
       {panel === 'journey' && (
         <GameDialog title="daftar babak" onClose={close} className="max-w-lg">
           <header className="dialog-header">
             <h2 className="page-title">Daftar babak</h2>
             <p className="text-sepia">{cleared.length} dari {event.rooms.length} bagian selesai</p>
-            <p className="mt-1 text-sm text-sepia">Main ulang satu bagian tanpa mengubah simpanan atau bintangmu.</p>
+            <p className="mt-1 text-sm text-sepia">Main ulang satu bagian tanpa mengubah titik simpanmu. Bintang terbaik tetap dihitung.</p>
           </header>
           <ol className="dialog-body divide-y divide-sepialine">
             {event.rooms.map((room, i) => {
               const done = cleared.includes(i);
               const active = current === i;
-              const score = saved?.scores[i] ?? completedScores[event.slug]?.[i];
+              const score = sv?.scores?.[i];
               return (
                 <li key={room.id} className="flex items-center gap-3 py-3" aria-current={active ? 'step' : undefined}>
                   {done ? <CheckCircle2 className="shrink-0 text-success" /> : active ?

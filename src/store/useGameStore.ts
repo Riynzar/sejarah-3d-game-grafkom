@@ -1,14 +1,18 @@
 /**
- * Zustand store — tanpa backend. Sebagian kecil progres disimpan di localStorage peramban
- * (lihat `persist` di bawah): titik simpan awal babak, babak yang selesai, petunjuk kontrol
- * yang sudah dilihat, dan pengaturan suara. Sisanya tetap di memori.
+ * Zustand store. Progres (babak terakhir, skor, tas, nama, mekanik yang sudah dikenal)
+ * disimpan otomatis di penyimpanan peramban lewat ./save.ts, jadi bisa dilanjutkan setelah tab ditutup.
  */
 import { create } from 'zustand';
-import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
 import { getEventBySlug } from '../data/eventsRegistry';
 import type { Closeup, CutsceneStep, HistoricalEvent, InvItem, RoomDef } from '../data/types';
 import { sfx, setMuted } from '../audio/sfx';
+import { stopSpeaking } from '../audio/voice';
 import { runtime } from './runtime';
+import { clearSave, loadSave, writeSave, type EventSave } from './save';
+import { SHOP, type AvatarConfig } from '../data/avatar';
+
+const initialSave = loadSave();
+setMuted(initialSave.muted);
 
 function runtimeTalkingReset() {
   runtime.talking.clear();
@@ -43,16 +47,6 @@ export function fmtName(text: string, name: string) {
 }
 export type RoomPhase = 'playing' | 'cleared';
 
-/** Tanpa pending berarti awal misi. Antrean kosong berarti tinggal membaca arsip. */
-export interface SaveSlot {
-  pending?: SeqPhase[];
-  quizAttempted?: boolean;
-  slug: string;
-  roomIndex: number;
-  inventory: InvItem[];
-  scores: Record<number, RoomScore>;
-  savedAt: number;
-}
 export type ToastTone = 'info' | 'danger' | 'success';
 
 export interface Toast {
@@ -92,7 +86,11 @@ interface GameState {
   /** Tas: barang yang terbawa antar-babak. */
   inventory: InvItem[];
   /** Dialog/close-up yang sedang tampil di tengah permainan. */
-  talk: { steps: CutsceneStep[]; index: number; closeup?: Closeup } | null;
+  talk: { steps: CutsceneStep[]; index: number; closeup?: Closeup; seq: number; onDone?: () => void } | null;
+  /** Hasil foto adegan (efek cekrek kamera). */
+  photo: { url: string; caption: string } | null;
+  setPhoto: (p: { url: string; caption: string } | null) => void;
+
   /** Benda yang sudah dilihat di babak ini. */
   inspected: string[];
   /** Ajakan interaksi benda lihat (prioritas di atas interactPrompt). */
@@ -103,11 +101,6 @@ interface GameState {
   muted: boolean;
   /** Indeks room yang sudah diselesaikan (per peristiwa). Disimpan di localStorage. */
   clearedRooms: Record<string, number[]>;
-  /** Titik simpan untuk tombol Lanjutkan (null = tidak ada permainan yang belum selesai). */
-  save: SaveSlot | null;
-  completedScores: Record<string, Record<number, RoomScore>>;
-  replay: boolean;
-  replayRoom: (slug: string, index: number) => void;
 
   /** Nama pemain (menggantikan "Raka" di semua dialog). */
   playerName: string;
@@ -116,12 +109,28 @@ interface GameState {
   /** Indeks langkah cutscene (intro/outro) yang sedang tampil. */
   stepIndex: number;
   journalOpen: boolean;
+  /** Progres tersimpan per peristiwa (untuk tombol "Lanjutkan"). */
+  saves: Record<string, EventSave>;
   /** Skor per babak untuk peristiwa aktif. */
   scores: Record<number, RoomScore>;
   /** Kesalahan pada percobaan babak saat ini. */
   mistakes: number;
 
   setPlayerName: (name: string) => void;
+  /** Nama sudah diisi (layar nama pertama kali tidak muncul lagi). */
+  nameSet: boolean;
+  avatar: AvatarConfig;
+  /** Barang kustomisasi yang dimiliki ("slot:id"). */
+  owned: string[];
+  bestStars: Record<string, Record<number, number>>;
+  starsSpent: number;
+  skinOpen: boolean;
+  openSkin: () => void;
+  closeSkin: () => void;
+  /** Simpan nama & avatar dari Edit Skin / layar nama pertama. */
+  saveProfile: (name: string, avatar: AvatarConfig) => void;
+  /** Beli barang dengan bintang. Mengembalikan false bila bintang kurang. */
+  buyItem: (key: string) => boolean;
   advanceSequence: () => void;
   skipCutscene: () => void;
   answerQuiz: (correct: boolean) => void;
@@ -140,11 +149,16 @@ interface GameState {
   solvePuzzle: () => void;
 
   startEvent: (slug: string) => void;
-  /** Lanjutkan dari awal misi atau tahap penutup yang belum selesai. */
-  resumeGame: () => void;
-  /** Hapus progres peristiwa ini lalu mulai dari babak pertama. */
-  newGame: (slug: string) => void;
-  enterRoom: (index: number, opts?: { skipIntro?: boolean; pending?: SeqPhase[] }) => void;
+  /** Lanjutkan peristiwa dari babak yang tersimpan. */
+  continueEvent: (slug: string) => void;
+  /** Lompat ke babak yang sudah pernah diselesaikan. */
+  jumpToRoom: (slug: string, index: number) => void;
+  /** Sedang main ulang satu babak dari Daftar Babak: simpanan tidak berubah, selesai → kembali ke lobby. */
+  replay: boolean;
+  replayRoom: (slug: string, index: number) => void;
+  /** Hapus semua progres tersimpan. */
+  resetProgress: () => void;
+  enterRoom: (index: number, opts?: { skipIntro?: boolean }) => void;
   restartRoom: () => void;
   clearRoom: () => void;
   nextRoom: () => void;
@@ -153,7 +167,7 @@ interface GameState {
 
   setProgress: (value: number, note?: string) => void;
   setCarrying: (items: InvItem[]) => void;
-  openTalk: (steps: CutsceneStep[], closeup?: Closeup) => void;
+  openTalk: (steps: CutsceneStep[], closeup?: Closeup, onDone?: () => void) => void;
   advanceTalk: () => void;
   closeTalk: () => void;
   markInspected: (id: string) => void;
@@ -164,37 +178,11 @@ interface GameState {
   toggleMute: () => void;
 }
 
-/** localStorage yang tidak melempar error (mode privat, kuota penuh, dsb.): gagal = tidak tersimpan. */
-const safeStorage: StateStorage = {
-  getItem: (k) => {
-    try {
-      return localStorage.getItem(k);
-    } catch {
-      return null;
-    }
-  },
-  setItem: (k, v) => {
-    try {
-      localStorage.setItem(k, v);
-    } catch {
-      /* abaikan */
-    }
-  },
-  removeItem: (k) => {
-    try {
-      localStorage.removeItem(k);
-    } catch {
-      /* abaikan */
-    }
-  },
-};
-
 let toastSeq = 0;
+let talkSeq = 0;
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
 
-export const useGameStore = create<GameState>()(
-  persist(
-    (set, get) => ({
+export const useGameStore = create<GameState>((set, get) => ({
   screen: 'hub',
   eventSlug: null,
   roomIndex: 0,
@@ -208,25 +196,49 @@ export const useGameStore = create<GameState>()(
   readingOpen: false,
   readingAuto: false,
   puzzle: { open: false, solvedToken: 0 },
-  seenMechanics: [],
+  seenMechanics: initialSave.seenMechanics,
 
   progress: 0,
   progressNote: '',
   carrying: [],
   inventory: [],
   talk: null,
+  photo: null,
+  setPhoto: (photo) => set({ photo }),
   inspected: [],
   inspectPrompt: null,
   interactPrompt: null,
   activeTargets: [],
   toast: null,
-  muted: false,
-  clearedRooms: {},
-  save: null,
-  completedScores: {},
-  replay: false,
+  muted: initialSave.muted,
+  clearedRooms: initialSave.clearedRooms,
+  saves: initialSave.events,
 
-  playerName: 'Raka',
+  playerName: initialSave.playerName,
+  nameSet: initialSave.nameSet,
+  avatar: initialSave.avatar,
+  owned: initialSave.owned,
+  bestStars: initialSave.bestStars,
+  starsSpent: initialSave.starsSpent,
+  skinOpen: false,
+  replay: false,
+  openSkin: () => set({ skinOpen: true }),
+  closeSkin: () => set({ skinOpen: false }),
+  saveProfile: (name, avatar) => {
+    get().setPlayerName(name);
+    set({ nameSet: true, avatar });
+    persist(get);
+  },
+  buyItem: (key) => {
+    const s = get();
+    if (s.owned.includes(key)) return true;
+    const item = SHOP.find((i) => `${i.slot}:${i.id}` === key);
+    if (!item || starBalance(s) < item.price) return false;
+    set({ owned: [...s.owned, key], starsSpent: s.starsSpent + item.price });
+    persist(get);
+    sfx.success();
+    return true;
+  },
   seqQueue: [],
   stepIndex: 0,
   journalOpen: false,
@@ -236,6 +248,7 @@ export const useGameStore = create<GameState>()(
   setPlayerName: (name) => {
     const clean = name.replace(/[^\p{L}\p{N} .'-]/gu, '').trim().slice(0, 16);
     set({ playerName: clean || 'Raka' });
+    persist(get);
   },
 
   advanceSequence: () => {
@@ -245,7 +258,7 @@ export const useGameStore = create<GameState>()(
     if (!room || !phase) return;
     const steps = phase === 'intro' ? room.intro : phase === 'outro' ? room.outro : undefined;
     if (steps && s.stepIndex < steps.length - 1) {
-      set({ stepIndex: s.stepIndex + 1 });
+      set({ stepIndex: s.stepIndex + 1, photo: null });
       return;
     }
     finishPhase(set, get);
@@ -254,15 +267,19 @@ export const useGameStore = create<GameState>()(
   skipCutscene: () => {
     const s = get();
     const phase = s.seqQueue[0];
-    if (phase === 'intro' || phase === 'outro') finishPhase(set, get);
+    if (phase === 'intro' || phase === 'outro') {
+      stopSpeaking();
+      finishPhase(set, get);
+    }
   },
 
   answerQuiz: (correct) => {
     const s = get();
-    if (!s.replay && s.save?.quizAttempted) return;
     const prev = s.scores[s.roomIndex] ?? { quiz: false, mistakes: s.mistakes };
-    const scores = { ...s.scores, [s.roomIndex]: { ...prev, quiz: correct } };
-    set({ scores, save: s.replay || !s.save ? s.save : { ...s.save, scores, quizAttempted: true } });
+    set({ scores: { ...s.scores, [s.roomIndex]: { ...prev, quiz: correct } } });
+    recordStars(set, get);
+    if (get().replay) persist(get);
+    else saveEvent(set, get, {});
   },
 
   addMistake: () => set((s) => ({ mistakes: s.mistakes + 1 })),
@@ -280,6 +297,7 @@ export const useGameStore = create<GameState>()(
           ? [...s.seenMechanics, room.controlHint.mechanicId]
           : s.seenMechanics,
     }));
+    persist(get);
   },
   openReading: () => set({ readingOpen: true, readingAuto: false }),
   closeReading: () => set({ readingOpen: false, readingAuto: false }),
@@ -296,34 +314,41 @@ export const useGameStore = create<GameState>()(
 
   startEvent: (slug) => {
     if (!getEventBySlug(slug)) return;
-    set({ eventSlug: slug, screen: 'playing', scores: {}, inventory: [], replay: false });
+    const { [slug]: _old, ...others } = get().saves;
+    set({ eventSlug: slug, screen: 'playing', scores: {}, inventory: [], saves: others, replay: false });
     get().enterRoom(0);
   },
 
-  resumeGame: () => {
-    const sv = get().save;
-    const event = sv ? getEventBySlug(sv.slug) : undefined;
-    if (!sv || !event || !event.rooms[sv.roomIndex]) {
-      set({ save: null });
-      return;
-    }
-    set({ eventSlug: sv.slug, screen: 'playing', inventory: sv.inventory, scores: sv.scores, replay: false });
-    get().enterRoom(sv.roomIndex, { pending: sv.pending });
-  },
-
-  replayRoom: (slug, index) => {
+  continueEvent: (slug) => {
     const event = getEventBySlug(slug);
-    if (!event?.rooms[index] || !get().clearedRooms[slug]?.includes(index)) return;
-    const inventory = event.rooms.slice(0, index).reduce<InvItem[]>(inventoryAfter, []);
-    set({ eventSlug: slug, screen: 'playing', inventory, scores: {}, replay: true, showGlobalControls: false });
+    const sv = get().saves[slug];
+    if (!event || !sv || sv.completed) return get().startEvent(slug);
+    const index = Math.max(0, Math.min(event.rooms.length - 1, sv.roomIndex));
+    set({ eventSlug: slug, screen: 'playing', scores: sv.scores ?? {}, inventory: inventoryBefore(event, index), replay: false });
     get().enterRoom(index);
   },
 
-  newGame: (slug) => {
-    const { [slug]: _dropped, ...rest } = get().clearedRooms;
-    void _dropped;
-    set({ save: null, clearedRooms: rest });
-    get().startEvent(slug);
+  jumpToRoom: (slug, index) => get().replayRoom(slug, index),
+
+  replayRoom: (slug, index) => {
+    const event = getEventBySlug(slug);
+    const s = get();
+    if (!event || !event.rooms[index] || !(s.clearedRooms[slug] ?? []).includes(index)) return;
+    set({
+      eventSlug: slug,
+      screen: 'playing',
+      scores: s.saves[slug]?.scores ?? {},
+      inventory: inventoryBefore(event, index),
+      replay: true,
+      showGlobalControls: false,
+    });
+    get().enterRoom(index);
+  },
+
+  resetProgress: () => {
+    clearSave();
+    set({ saves: {}, clearedRooms: {}, seenMechanics: [], scores: {}, inventory: [] });
+    persist(get);
   },
 
   enterRoom: (index, opts) => {
@@ -331,43 +356,41 @@ export const useGameStore = create<GameState>()(
     if (!event) return;
     const room = event.rooms[index];
     if (!room) return;
-    const cleared = opts?.pending !== undefined;
-    const queue: SeqPhase[] = opts?.pending ?? [];
-    if (!cleared && !opts?.skipIntro) {
+    const queue: SeqPhase[] = [];
+    if (!opts?.skipIntro) {
       if (room.transitionIn) queue.push('transition');
       if (room.place) queue.push('card');
       if (room.intro?.length) queue.push('intro');
     }
-    if (!cleared && room.mission) queue.push('mission');
+    if (room.mission) queue.push('mission');
     set((s) => ({
       seqQueue: queue,
       stepIndex: 0,
       journalOpen: false,
-      mistakes: cleared ? s.scores[index]?.mistakes ?? 0 : 0,
+      mistakes: 0,
       roomIndex: index,
-      roomPhase: cleared ? 'cleared' : 'playing',
+      roomPhase: 'playing',
       roomRunId: s.roomRunId + 1,
       resetToken: 0,
       showMechanicHint:
-        !cleared && queue.length === 0 && room.mechanic.type !== 'cutscene_only' && !s.seenMechanics.includes(room.controlHint.mechanicId),
-      readingOpen: cleared && queue.length === 0,
-      readingAuto: cleared && queue.length === 0,
+        queue.length === 0 && room.mechanic.type !== 'cutscene_only' && !s.seenMechanics.includes(room.controlHint.mechanicId),
+      readingOpen: false,
+      readingAuto: false,
       puzzle: { open: false, solvedToken: 0 },
-      progress: cleared ? 1 : 0,
+      progress: 0,
       progressNote: '',
       carrying: [],
       talk: null,
+      photo: null,
       inspected: [],
       inspectPrompt: null,
       interactPrompt: null,
       activeTargets: [],
       toast: null,
     }));
-    const now = get();
-    if (now.eventSlug && !now.replay && !cleared)
-      set({
-        save: { slug: now.eventSlug, roomIndex: index, inventory: now.inventory, scores: now.scores, savedAt: Date.now() },
-      });
+    if (get().replay) return;
+    const prevSave = get().saves[get().eventSlug ?? ''];
+    saveEvent(set, get, { roomIndex: Math.max(prevSave?.roomIndex ?? 0, index) });
   },
 
   restartRoom: () => get().enterRoom(get().roomIndex, { skipIntro: true }),
@@ -382,8 +405,8 @@ export const useGameStore = create<GameState>()(
     const queue: SeqPhase[] = [];
     if (room?.outro?.length) queue.push('outro');
     if (room?.quiz) queue.push('quiz');
-    const inventory = room ? inventoryAfter(s.inventory, room) : s.inventory;
-    const scores = { ...s.scores, [s.roomIndex]: { quiz: false, mistakes: s.mistakes } };
+    let inventory = s.inventory.filter((it) => !room?.consumes?.includes(it.id));
+    for (const g of room?.grants ?? []) if (!inventory.some((it) => it.id === g.id)) inventory = [...inventory, g];
     set({
       inventory,
       carrying: [],
@@ -395,8 +418,7 @@ export const useGameStore = create<GameState>()(
       activeTargets: [],
       seqQueue: queue,
       stepIndex: 0,
-      scores,
-      save: s.replay ? s.save : { slug, roomIndex: s.roomIndex, inventory, scores, pending: queue, savedAt: Date.now() },
+      scores: { ...s.scores, [s.roomIndex]: { quiz: false, mistakes: s.mistakes } },
       readingOpen: queue.length === 0,
       readingAuto: queue.length === 0,
       puzzle: { ...s.puzzle, open: false },
@@ -405,6 +427,14 @@ export const useGameStore = create<GameState>()(
         [slug]: prev.includes(s.roomIndex) ? prev : [...prev, s.roomIndex],
       },
     });
+    recordStars(set, get);
+    // Titik simpan: babak ini tuntas, "Lanjutkan" membuka babak berikutnya
+    const total = getActiveEvent(s)?.rooms.length ?? 0;
+    // Mengulang babak lama (lewat "Pilih Babak") tidak memundurkan titik "Lanjutkan".
+    const prevSave = s.saves[slug];
+    if (s.replay) return persist(get);
+    if (s.roomIndex + 1 >= total) saveEvent(set, get, { completed: true });
+    else saveEvent(set, get, { roomIndex: Math.max(prevSave?.roomIndex ?? 0, s.roomIndex + 1) });
   },
 
   nextRoom: () => {
@@ -413,10 +443,7 @@ export const useGameStore = create<GameState>()(
     const event = getActiveEvent(s);
     if (!event) return;
     if (s.roomIndex >= event.rooms.length - 1) {
-      set({
-        screen: 'complete', save: null, readingOpen: false, readingAuto: false, interactPrompt: null,
-        completedScores: { ...s.completedScores, [event.slug]: s.scores },
-      });
+      set({ screen: 'complete', readingOpen: false, readingAuto: false, interactPrompt: null });
     } else {
       get().enterRoom(s.roomIndex + 1);
     }
@@ -448,9 +475,13 @@ export const useGameStore = create<GameState>()(
       progressNote: note ?? s.progressNote,
     })),
   setCarrying: (items) => set({ carrying: items }),
-  openTalk: (steps, closeup) => {
-    if (steps.length === 0 && !closeup) return;
-    set({ talk: { steps, index: 0, closeup }, inspectPrompt: null });
+  openTalk: (steps, closeup, onDone) => {
+    if (steps.length === 0 && !closeup) {
+      onDone?.();
+      return;
+    }
+    talkSeq += 1;
+    set({ talk: { steps, index: 0, closeup, seq: talkSeq, onDone }, inspectPrompt: null });
   },
   advanceTalk: () => {
     const t = get().talk;
@@ -459,8 +490,11 @@ export const useGameStore = create<GameState>()(
     else get().closeTalk();
   },
   closeTalk: () => {
+    stopSpeaking();
     runtimeTalkingReset();
-    set({ talk: null });
+    const done = get().talk?.onDone;
+    set({ talk: null, photo: null });
+    done?.();
   },
   markInspected: (id) => {
     const s = get();
@@ -487,32 +521,72 @@ export const useGameStore = create<GameState>()(
     const muted = !get().muted;
     setMuted(muted);
     set({ muted });
+    persist(get);
   },
-    }),
-    {
-      name: 'sejarah3d-save',
-      version: 1,
-      storage: createJSONStorage(() => safeStorage),
-      partialize: (s) => ({
-        save: s.save, completedScores: s.completedScores, clearedRooms: s.clearedRooms,
-        seenMechanics: s.seenMechanics, muted: s.muted,
-      }),
-      onRehydrateStorage: () => (state) => {
-        if (state?.muted) setMuted(true);
-      },
-    },
-  ),
-);
+}));
 
 
 type SetFn = (partial: Partial<GameState> | ((s: GameState) => Partial<GameState>)) => void;
 
-function inventoryAfter(items: InvItem[], room: RoomDef) {
-  const result = items.filter((it) => !room.consumes?.includes(it.id));
-  for (const item of room.grants ?? []) {
-    if (!result.some((it) => it.id === item.id)) result.push(item);
+/** Tulis keadaan yang perlu disimpan ke penyimpanan peramban. */
+function persist(get: () => GameState) {
+  const s = get();
+  writeSave({
+    version: 1,
+    playerName: s.playerName,
+    muted: s.muted,
+    seenMechanics: s.seenMechanics,
+    clearedRooms: s.clearedRooms,
+    events: s.saves,
+    nameSet: s.nameSet,
+    avatar: s.avatar,
+    owned: s.owned,
+    bestStars: s.bestStars,
+    starsSpent: s.starsSpent,
+  });
+}
+
+/** Simpan bintang terbaik babak yang sedang dimainkan. */
+function recordStars(set: SetFn, get: () => GameState) {
+  const s = get();
+  if (!s.eventSlug) return;
+  const now = starsOf(s.scores[s.roomIndex]);
+  const per = s.bestStars[s.eventSlug] ?? {};
+  if ((per[s.roomIndex] ?? 0) >= now) return;
+  set({ bestStars: { ...s.bestStars, [s.eventSlug]: { ...per, [s.roomIndex]: now } } });
+}
+
+/** Total bintang terkumpul (terbaik per babak) dikurangi yang sudah dibelanjakan. */
+export function starBalance(s: Pick<GameState, 'bestStars' | 'starsSpent'>) {
+  let total = 0;
+  for (const per of Object.values(s.bestStars)) for (const v of Object.values(per)) total += v;
+  return Math.max(0, total - s.starsSpent);
+}
+
+/** Isi tas saat memasuki babak `index`: semua barang dari babak sebelumnya yang belum terpakai. */
+function inventoryBefore(event: HistoricalEvent, index: number): InvItem[] {
+  let inv: InvItem[] = [];
+  for (const room of event.rooms.slice(0, index)) {
+    inv = inv.filter((it) => !room.consumes?.includes(it.id));
+    for (const g of room.grants ?? []) if (!inv.some((it) => it.id === g.id)) inv = [...inv, g];
   }
-  return result;
+  return inv;
+}
+
+/** Perbarui progres tersimpan peristiwa aktif (skor & tas diambil dari keadaan sekarang). */
+function saveEvent(set: SetFn, get: () => GameState, patch: Partial<EventSave>) {
+  const s = get();
+  if (!s.eventSlug) return;
+  const prev = s.saves[s.eventSlug];
+  const next: EventSave = {
+    roomIndex: patch.roomIndex ?? prev?.roomIndex ?? s.roomIndex,
+    completed: patch.completed ?? prev?.completed ?? false,
+    scores: s.scores,
+    inventory: s.inventory,
+    updatedAt: Date.now(),
+  };
+  set({ saves: { ...s.saves, [s.eventSlug]: next } });
+  persist(get);
 }
 
 /** Tutup fase sajian saat ini dan lanjut ke fase berikutnya (atau mulai bermain / buka arsip). */
@@ -520,14 +594,14 @@ function finishPhase(set: SetFn, get: () => GameState) {
   const s = get();
   const room = getActiveRoom(s);
   const rest = s.seqQueue.slice(1);
-  const save = s.roomPhase === 'cleared' && !s.replay && s.save ? { ...s.save, pending: rest } : s.save;
   runtimeTalkingReset();
+  set({ photo: null });
   if (rest.length > 0) {
-    set({ save, seqQueue: rest, stepIndex: 0 });
+    set({ seqQueue: rest, stepIndex: 0 });
     return;
   }
   if (s.roomPhase === 'cleared') {
-    set({ save, seqQueue: [], stepIndex: 0, readingOpen: true, readingAuto: true });
+    set({ seqQueue: [], stepIndex: 0, readingOpen: true, readingAuto: true });
   } else {
     set({
       seqQueue: [],
