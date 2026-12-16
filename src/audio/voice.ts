@@ -1,5 +1,6 @@
 import { Howl } from 'howler';
 import { VOICE_CLIPS } from './voiceClips';
+import { runtime } from '../store/runtime';
 
 /**
  * Suara tokoh: utamanya rekaman ElevenLabs di public/audio/vo/ (lihat voiceClips.ts).
@@ -75,65 +76,190 @@ export function setVoiceEnabled(on: boolean) {
   if (!on) stopSpeaking();
 }
 
-let currentClip: Howl | null = null;
+/* ------------------------------------------------------------------ */
+/* Pemutar suara: satu saluran dialog + satu saluran sapaan (bark)    */
+/* ------------------------------------------------------------------ */
 
-function stopClip() {
-  if (currentClip) {
-    currentClip.stop();
-    currentClip.unload();
-    currentClip = null;
+export type VoiceChannel = 'dialog' | 'bark';
+
+export interface SpeakOptions {
+  volume?: number;
+  /** false = jangan potong suara lain (dipakai sapaan). */
+  interrupt?: boolean;
+  /** 'bark' = sapaan saat didekati: tidak memotong dialog, dan dilewati bila dialog sedang diputar. */
+  channel?: VoiceChannel;
+  /** ID tokoh di runtime ('player' / ID NPC) yang mulutnya digerakkan selama suara diputar. */
+  actor?: string;
+}
+
+/** Rekaman yang sudah dimuat (dipakai ulang, tidak dibuat & dibuang tiap kalimat). */
+const clipCache = new Map<string, Howl>();
+const MAX_CACHE = 60;
+
+function clipFor(id: string): Howl {
+  let h = clipCache.get(id);
+  if (h) {
+    clipCache.delete(id);
+    clipCache.set(id, h); // urutan LRU
+    return h;
   }
+  h = new Howl({ src: [`${import.meta.env.BASE_URL}audio/vo/${id}.mp3`], preload: true, html5: false });
+  clipCache.set(id, h);
+  if (clipCache.size > MAX_CACHE) {
+    const [oldId, old] = clipCache.entries().next().value as [string, Howl];
+    if (old !== current?.howl) {
+      old.unload();
+      clipCache.delete(oldId);
+    }
+  }
+  return h;
+}
+
+/** Muat lebih dulu rekaman untuk kalimat-kalimat yang akan diputar (mis. cutscene babak ini). */
+export function prefetchVoices(lines: { text: string; who: string }[]) {
+  for (const l of lines) {
+    const id = VOICE_CLIPS[`${l.who}|${clean(l.text)}`];
+    if (id) clipFor(id);
+  }
+}
+
+interface Playing {
+  channel: VoiceChannel;
+  howl?: Howl;
+  soundId?: number;
+  actor?: string;
+  token: number;
+  timer?: ReturnType<typeof setTimeout>;
+}
+let current: Playing | null = null;
+let token = 0;
+let last = { key: '', at: 0 };
+
+function clean(text: string) {
+  return text.replace(/[“”"*★]/g, '').replace(/\s+/g, ' ').trim();
+}
+
+function setTalking(actor: string | undefined, on: boolean) {
+  if (!actor) return;
+  if (on) runtime.talking.add(actor);
+  else runtime.talking.delete(actor);
+}
+
+function finish(p: Playing | null) {
+  if (!p) return;
+  if (p.timer) clearTimeout(p.timer);
+  setTalking(p.actor, false);
+  if (current === p) current = null;
 }
 
 export function stopSpeaking() {
-  stopClip();
+  const p = current;
+  current = null;
+  token += 1;
+  if (p?.howl && p.soundId !== undefined) p.howl.stop(p.soundId);
+  finish(p);
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel();
 }
 
-/** Putar rekaman ElevenLabs bila ada untuk baris ini. Mengembalikan false bila tidak ada. */
-function playClip(clean: string, who: string, opts: { volume?: number; interrupt?: boolean }): boolean {
-  const id = VOICE_CLIPS[`${who}|${clean}`];
-  if (!id) return false;
-  if (opts.interrupt !== false) stopSpeaking();
-  const clip = new Howl({
-    src: [`${import.meta.env.BASE_URL}audio/vo/${id}.mp3`],
-    volume: opts.volume ?? 1,
-    html5: false,
-    onend: () => {
-      if (currentClip === clip) {
-        clip.unload();
-        currentClip = null;
-      }
-    },
-  });
-  currentClip = clip;
-  clip.play();
-  return true;
+/** Apakah dialog (bukan sapaan) sedang diputar. */
+export function isDialogPlaying() {
+  return current?.channel === 'dialog';
 }
 
-/** Bacakan teks dengan suara tokoh `who` (ID tokoh, 'narrator', atau 'radio'). */
-export function speak(text: string, who = 'narrator', opts: { volume?: number; interrupt?: boolean } = {}) {
-  if (muted || !enabled || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-  const clean = text.replace(/[“”"*★]/g, '').replace(/\s+/g, ' ').trim();
-  if (!clean) return;
-  if (playClip(clean, who, opts)) return;
-  const synth = window.speechSynthesis;
-  if (opts.interrupt !== false) synth.cancel();
-  const u = new SpeechSynthesisUtterance(clean);
-  if (who === 'radio') {
-    u.lang = 'en-GB';
-    u.voice = pickVoice('en', false) ?? null;
-    u.pitch = 0.8;
-    u.rate = 0.9;
-  } else {
-    const p = PROFILES[who] ?? PROFILES.narrator;
-    u.lang = 'id-ID';
-    const v = pickVoice('id', !!p.female);
-    if (v) u.voice = v;
-    // Suara perempuan bawaan dipakai untuk semua bila hanya ada satu suara: atur nada agar tetap beda
-    u.pitch = Math.max(0.1, Math.min(2, p.pitch));
-    u.rate = p.rate;
+/** Perkiraan lama bicara (untuk animasi mulut bila suara dimatikan / tidak tersedia). */
+function estimateMs(text: string) {
+  return Math.min(9000, 900 + text.length * 55);
+}
+
+/**
+ * Bacakan teks dengan suara tokoh `who` (ID tokoh, 'narrator', atau 'radio').
+ * Rekaman ElevenLabs dipakai bila ada; jika tidak, suara peramban (Web Speech API).
+ * Mulut tokoh `opts.actor` bergerak tepat selama suara diputar.
+ */
+export function speak(text: string, who = 'narrator', opts: SpeakOptions = {}) {
+  const c = clean(text);
+  if (!c) return;
+  const channel = opts.channel ?? 'dialog';
+  const key = `${channel}|${who}|${c}`;
+  const nowMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  // Efek React bisa terpanggil dua kali (StrictMode): abaikan permintaan kembar yang berdekatan
+  if (last.key === key && nowMs - last.at < 500) return;
+  last = { key, at: nowMs };
+
+  if (channel === 'bark' && current) return; // sapaan tidak memotong suara lain
+  stopSpeaking();
+  const myToken = ++token;
+  const p: Playing = { channel, actor: opts.actor, token: myToken };
+  current = p;
+  setTalking(p.actor, true);
+
+  const silent = muted || !enabled || typeof window === 'undefined';
+  if (silent) {
+    p.timer = setTimeout(() => finish(p), estimateMs(c));
+    return;
   }
-  u.volume = opts.volume ?? 1;
-  synth.speak(u);
+  const vol = (opts.volume ?? 1) * (channel === 'bark' ? 0.8 : 1);
+
+  const id = VOICE_CLIPS[`${who}|${c}`];
+  if (id) {
+    const h = clipFor(id);
+    p.howl = h;
+    const start = () => {
+      if (current !== p || p.token !== token) return;
+      h.volume(vol);
+      p.soundId = h.play();
+      h.once('end', () => finish(p), p.soundId);
+      h.once('stop', () => finish(p), p.soundId);
+    };
+    if (h.state() === 'loaded') start();
+    else {
+      h.once('load', start);
+      h.once('loaderror', () => {
+        if (current === p) speakTts(c, who, vol, p);
+      });
+      if (h.state() === 'unloaded') h.load();
+    }
+    // Jaga-jaga bila event 'end' tidak datang (tab di latar, dsb.)
+    p.timer = setTimeout(() => finish(p), estimateMs(c) + 6000);
+    return;
+  }
+  speakTts(c, who, vol, p);
+}
+
+/** Suara peramban. Kalimat panjang dipecah per kalimat (Chrome memotong ucapan > ±15 detik). */
+function speakTts(c: string, who: string, vol: number, p: Playing) {
+  if (!('speechSynthesis' in window)) {
+    p.timer = setTimeout(() => finish(p), estimateMs(c));
+    return;
+  }
+  const synth = window.speechSynthesis;
+  const parts = c.match(/[^.!?…]+[.!?…]*\s*/g)?.map((x) => x.trim()).filter(Boolean) ?? [c];
+  const make = (part: string) => {
+    const u = new SpeechSynthesisUtterance(part);
+    if (who === 'radio') {
+      u.lang = 'en-GB';
+      u.voice = pickVoice('en', false) ?? null;
+      u.pitch = 0.8;
+      u.rate = 0.9;
+    } else {
+      const pr = PROFILES[who] ?? PROFILES.narrator;
+      u.lang = 'id-ID';
+      const v = pickVoice('id', !!pr.female);
+      if (v) u.voice = v;
+      u.pitch = Math.max(0.1, Math.min(2, pr.pitch));
+      u.rate = pr.rate;
+    }
+    u.volume = vol;
+    return u;
+  };
+  const us = parts.map(make);
+  const lastU = us[us.length - 1];
+  lastU.onend = () => finish(p);
+  lastU.onerror = () => finish(p);
+  // Chrome kadang mengabaikan speak() tepat setelah cancel(): beri jeda singkat
+  setTimeout(() => {
+    if (current !== p) return;
+    us.forEach((u) => synth.speak(u));
+  }, 60);
+  p.timer = setTimeout(() => finish(p), estimateMs(c) * 1.6 + 4000);
 }

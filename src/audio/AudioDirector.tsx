@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
 import { getActiveRoom, useGameStore } from '../store/useGameStore';
 import { initAudio, setAmbience, stopRadio, type AmbienceKind, type Mood } from './engine';
-import { stopSpeaking } from './voice';
+import { prefetchVoices, stopSpeaking } from './voice';
+import { speakerId } from '../data/characterModels';
 import type { RoomDef } from '../data/types';
 
 function ambienceOf(room: RoomDef): AmbienceKind {
@@ -43,6 +44,17 @@ export function AudioDirector() {
       return;
     }
     setAmbience(ambienceOf(room), moodOf(room));
+    // Muat rekaman suara cutscene babak ini lebih dulu supaya tidak tersendat
+    const name = useGameStore.getState().playerName;
+    const lines: { text: string; who: string }[] = [];
+    for (const st of [...(room.intro ?? []), ...(room.outro ?? [])]) {
+      if (st.kind === 'latar') lines.push({ text: st.text, who: 'narrator' });
+      else if (st.kind === 'monolog') lines.push({ text: st.text, who: 'raka' });
+      else if (st.kind === 'line') lines.push({ text: st.text, who: speakerId(st.speaker, st.npcId) ?? 'narrator' });
+      else if (st.kind === 'shot' && st.text)
+        lines.push({ text: st.text, who: st.monolog ? 'raka' : (speakerId(st.speaker ?? '', st.npcId) ?? 'narrator') });
+    }
+    prefetchVoices(lines.map((l) => ({ ...l, text: l.text.split('{nama}').join(name) })));
   }, [screen, room, roomRunId]);
 
   return null;

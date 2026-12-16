@@ -375,3 +375,91 @@ export function stopRadio() {
   radio?.stop();
   radio = null;
 }
+
+/* ------------------------------ Efek adegan ------------------------------ */
+
+export type SceneFx = 'door' | 'car' | 'shutter' | 'thud' | 'paper' | 'crowd' | 'key' | 'bell' | 'dial' | 'ring' | 'crash' | 'engine_rev';
+
+function burst(t0: number, dur: number, freq: number, q: number, gain: number, type: BiquadFilterType = 'bandpass') {
+  const src = noiseSource();
+  const f = ctx!.createBiquadFilter();
+  f.type = type;
+  f.frequency.value = freq;
+  f.Q.value = q;
+  const g = ctx!.createGain();
+  g.gain.setValueAtTime(0, t0);
+  g.gain.linearRampToValueAtTime(gain, t0 + 0.005);
+  g.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
+  src.connect(f).connect(g).connect(fxBus);
+  src.start(t0);
+  src.stop(t0 + dur + 0.05);
+}
+
+function tone(t0: number, dur: number, freq: number, gain: number, type: OscillatorType = 'sine', to?: number) {
+  const o = ctx!.createOscillator();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, t0);
+  if (to) o.frequency.exponentialRampToValueAtTime(to, t0 + dur);
+  const g = ctx!.createGain();
+  g.gain.setValueAtTime(0, t0);
+  g.gain.linearRampToValueAtTime(gain, t0 + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
+  o.connect(g).connect(fxBus);
+  o.start(t0);
+  o.stop(t0 + dur + 0.05);
+}
+
+/** Bunyi efek adegan yang disintesis (pintu, mobil, cekrek kamera, mesin tik, telepon). */
+export function sceneFx(kind: SceneFx) {
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  switch (kind) {
+    case 'door':
+      tone(t, 0.6, 180, 0.12, 'sawtooth', 120);
+      burst(t + 0.55, 0.18, 260, 1.2, 0.5, 'lowpass');
+      break;
+    case 'car':
+    case 'engine_rev':
+      tone(t, 1.6, 55, 0.22, 'sawtooth', kind === 'engine_rev' ? 110 : 70);
+      tone(t, 1.6, 82, 0.1, 'square', kind === 'engine_rev' ? 150 : 90);
+      burst(t, 1.4, 160, 0.8, 0.18, 'lowpass');
+      break;
+    case 'shutter':
+      burst(t, 0.05, 3200, 2, 0.7);
+      burst(t + 0.09, 0.06, 2200, 2, 0.6);
+      tone(t + 0.12, 0.25, 1800, 0.05, 'sine', 900);
+      break;
+    case 'thud':
+      tone(t, 0.25, 110, 0.5, 'triangle', 60);
+      break;
+    case 'paper':
+      burst(t, 0.35, 4200, 0.7, 0.25, 'highpass');
+      break;
+    case 'crowd':
+      burst(t, 2.2, 700, 0.4, 0.2);
+      burst(t + 0.3, 2.0, 1100, 0.5, 0.12);
+      break;
+    case 'key':
+      burst(t, 0.035, 2600, 3, 0.55);
+      tone(t, 0.04, 140, 0.25, 'triangle');
+      break;
+    case 'bell':
+      tone(t, 0.9, 2100, 0.18, 'sine');
+      tone(t, 0.9, 3150, 0.08, 'sine');
+      break;
+    case 'dial':
+      burst(t, 0.02, 3000, 4, 0.35);
+      break;
+    case 'ring':
+      for (let i = 0; i < 2; i++) {
+        tone(t + i * 0.42, 0.34, 440, 0.12, 'sine');
+        tone(t + i * 0.42, 0.34, 480, 0.12, 'sine');
+      }
+      break;
+    case 'crash':
+      burst(t, 0.5, 600, 0.6, 0.8, 'lowpass');
+      burst(t + 0.02, 0.3, 2400, 1, 0.4);
+      tone(t, 0.3, 90, 0.4, 'triangle', 50);
+      break;
+  }
+}
