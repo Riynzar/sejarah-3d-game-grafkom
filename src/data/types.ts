@@ -25,12 +25,26 @@ export interface ActorAction {
   /** Berjalan ke posisi ini. */
   moveTo?: Vec2;
   speed?: number;
-  /** Langsung berbaring atau bangun dengan animasi. */
-  pose?: 'lie' | 'stand';
+  /** Pose tubuh: berbaring, duduk, atau berdiri (perubahan dianimasikan). */
+  pose?: Pose;
+  /** Gerakan tangan/tubuh singkat (menunjuk, mengepal, menarik, mengetik, dsb.). */
+  gesture?: Gesture;
+  /** Ekspresi wajah tokoh (emote di atas kepala + gerak kepala). */
+  mood?: Mood;
   /** Arah hadap (derajat, 0 = menghadap +z / ke kamera). */
   face?: number;
   /** Sembunyikan / tampilkan tokoh. */
   visible?: boolean;
+}
+
+export type Pose = 'lie' | 'stand' | 'sit';
+export type Gesture = 'none' | 'point' | 'fist' | 'grab' | 'give' | 'type' | 'wave' | 'nod' | 'shake' | 'bow' | 'write' | 'camera';
+export type Mood = 'neutral' | 'happy' | 'angry' | 'surprised' | 'sad' | 'thinking' | 'worried' | 'determined';
+
+/** Aksi pada benda di adegan (pintu, mobil, kertas, dsb.) — dibaca lewat runtime.flags. */
+export interface SceneFlag {
+  flag: string;
+  on: boolean;
 }
 
 export type TimeOfDay = 'night' | 'dawn' | 'day' | 'dusk';
@@ -41,6 +55,8 @@ export type AccessoryStyle = 'glasses' | 'tie' | 'glasses_tie' | 'none';
 
 /** Palet & aksesoris karakter Cute Blocky Chibi (toy-like). */
 export interface CharacterLook {
+  /** Tampil sebagai patung batu: warna seragam, tidak bergerak, tidak berkedip. */
+  statue?: boolean;
   shirt: string;
   pants: string;
   skin?: string;
@@ -58,6 +74,8 @@ export interface CharacterLook {
   swing?: number;
   /** Besar ayunan kaki untuk model .glb (radian, default sama dengan swing). */
   legSwing?: number;
+  /** Avatar John/Jane Doe (rambut, baju, warna). Diisi otomatis untuk tokoh tanpa model asli & pemain. */
+  avatar?: import('./avatar').AvatarConfig;
 }
 
 export interface NPCDef {
@@ -70,13 +88,18 @@ export interface NPCDef {
   position: Vec2;
   /** Arah hadap dalam derajat (0 = menghadap kamera / +z). */
   facing?: number;
-  /** Duduk menghadap arah kursi selama berada di ruangan ini. */
-  seated?: boolean;
   look: CharacterLook;
   /** NPC dekoratif tidak memiliki interaksi dan tidak menampilkan label. */
   decorative?: boolean;
+  /** Pakai model 3D tokoh lain (mis. figuran memakai model pemuda), bila berbeda dari `id`. */
+  model?: string;
   /** Jika true, NPC tidak muncul sampai dipicu mekanik (mis. kedatangan Soebardjo). */
   hiddenUntilArrival?: boolean;
+  /** Pose awal. 'sit' = duduk di kursi (kursi otomatis dipasang kecuali `noChair`). */
+  pose?: Pose;
+  noChair?: boolean;
+  /** Warna kursi otomatis. */
+  chairColor?: string;
 }
 
 export interface GuardDef {
@@ -115,7 +138,48 @@ export type PropType =
   | 'bed'
   | 'microphone'
   | 'gate'
-  | 'paper_stack';
+  | 'paper_stack'
+  | 'sofa'
+  | 'armchair'
+  | 'coffee_table'
+  | 'bookshelf'
+  | 'wall_clock'
+  | 'frame'
+  | 'sideboard'
+  | 'piano'
+  | 'stairs'
+  | 'bench'
+  | 'bale'
+  | 'altar'
+  | 'gentong'
+  | 'sack'
+  | 'stove'
+  | 'vitrine'
+  | 'stanchion'
+  | 'info_panel'
+  | 'notice_board'
+  | 'microscope'
+  | 'sink'
+  | 'podium'
+  | 'phone_table'
+  | 'filing_cabinet'
+  | 'hat_rack'
+  | 'wastebasket'
+  | 'standing_lamp'
+  | 'bicycle'
+  | 'well'
+  | 'chicken_coop'
+  | 'haystack'
+  | 'cart'
+  | 'veranda'
+  | 'door'
+  | 'window_wall'
+  | 'flag_pole_bamboo'
+  | 'radio_set'
+  | 'lantern'
+  | 'rice_field'
+  | 'shop_front'
+  | 'banner';
 
 export interface PropDef {
   type: PropType;
@@ -127,6 +191,29 @@ export interface PropDef {
   color?: string;
   /** Matikan collider (untuk properti dekoratif yang bisa dilewati). */
   noCollide?: boolean;
+  /** Warna kedua (kain, jok, aksen). */
+  color2?: string;
+  /** Teks (papan info, spanduk). */
+  text?: string;
+  /** Nama flag runtime yang menggerakkan properti (mis. pintu terbuka). */
+  flag?: string;
+}
+
+export type FloorStyle = 'checker' | 'planks' | 'parquet' | 'tegel' | 'terracotta' | 'marble' | 'lab_tile' | 'dirt' | 'grass' | 'road' | 'cobble';
+export type WallStyle = 'plaster' | 'wainscot' | 'wallpaper' | 'wood_panel' | 'gedek' | 'tile' | 'museum';
+
+/** Sekat/dinding dalam ruangan (lurus sejajar sumbu x atau z), opsional dengan pintu. */
+export interface Partition {
+  from: Vec2;
+  to: Vec2;
+  /** Posisi tengah pintu (0..1 sepanjang sekat). */
+  door?: number;
+  doorWidth?: number;
+  /** Flag runtime untuk membuka daun pintu sekat. */
+  doorFlag?: string;
+  /** Tinggi sekat (default setinggi dinding). */
+  height?: number;
+  color?: string;
 }
 
 export interface RoomTheme {
@@ -138,6 +225,17 @@ export interface RoomTheme {
   trim: string;
   /** Posisi lampu pijar hangat (untuk adegan malam/dalam ruangan). */
   lamps?: Vec2[];
+  floorStyle?: FloorStyle;
+  /** Warna kedua pola lantai (tegel, jalan, dsb.). */
+  floor2?: string;
+  wallStyle?: WallStyle;
+  /** Warna kedua dinding (lambris, motif kertas dinding). */
+  wall2?: string;
+  /** Pagar luar ruangan: kayu, bambu, tembok, atau tanpa pagar. */
+  fence?: 'wood' | 'bamboo' | 'wall' | 'hedge' | 'none';
+  partitions?: Partition[];
+  /** Sembunyikan pintu keluar bawaan (misal ruangan memakai pintu sendiri). */
+  hideExitDoor?: boolean;
 }
 
 /* ------------------------------------------------------------------ */
@@ -294,12 +392,15 @@ export interface ChoiceOption {
   /** Tanggapan setelah pilihan dipilih. */
   reply: string;
   replySpeaker: string;
+  /** Ekspresi penjawab (default: senang bila tepat, marah bila tidak). */
+  replyMood?: Mood;
 }
 
 export interface ChoiceRound {
   /** Kalimat lawan bicara sebelum pemain memilih. */
   speaker: string;
   line: string;
+  mood?: Mood;
   options: ChoiceOption[];
 }
 
@@ -317,7 +418,10 @@ export interface DialogueChoiceConfig {
 export interface SwitchboardLine {
   id: string;
   label: string;
+  /** Nomor telepon (angka saja, diputar di piringan). */
   number: string;
+  /** Keterangan di buku telepon. */
+  note?: string;
 }
 
 export interface SwitchboardStep {
@@ -328,7 +432,7 @@ export interface SwitchboardStep {
   reply: string;
 }
 
-/** Papan operator telepon: sambungkan kabel ke nomor yang tepat. */
+/** Telepon putar: cari nomor di buku telepon lalu putar piringannya. */
 export interface SwitchboardConfig {
   type: 'switchboard';
   target: ApproachTarget;
@@ -359,6 +463,29 @@ export interface TypingSpamConfig {
   progressLabel: string;
 }
 
+export type DriveObstacleKind = 'pothole' | 'cart' | 'buffalo' | 'checkpoint' | 'truck' | 'barrier';
+
+export interface DriveObstacle {
+  kind: DriveObstacleKind;
+  /** Jarak dari titik awal (meter jalan). */
+  at: number;
+  /** Lajur -1 (kiri), 0 (tengah), 1 (kanan). Checkpoint mengabaikan lajur. */
+  lane?: number;
+}
+
+/** Menyetir mobil rombongan: hindari rintangan & sorot lampu pos jaga sampai tujuan. */
+export interface DriveConfig {
+  type: 'drive';
+  /** Panjang perjalanan (meter jalan). */
+  length: number;
+  obstacles: DriveObstacle[];
+  /** Jumlah benturan maksimal sebelum mengulang. */
+  maxHits: number;
+  progressLabel: string;
+  /** Nama tujuan di ujung jalan. */
+  destination: string;
+}
+
 /** Ruangan tanpa minigame (mis. epilog): selesai setelah cutscene pembuka. */
 export interface CutsceneOnlyConfig {
   type: 'cutscene_only';
@@ -376,7 +503,8 @@ export type MechanicConfig =
   | TypingSpamConfig
   | CutsceneOnlyConfig
   | ExploreConfig
-  | ReachPointConfig;
+  | ReachPointConfig
+  | DriveConfig;
 
 export type MechanicType = MechanicConfig['type'];
 
@@ -415,9 +543,25 @@ export interface HistoricalReading {
  */
 export type CutsceneStep =
   | { kind: 'latar'; text: string; art?: LatarArt; caption?: string }
-  | { kind: 'line'; speaker: string; text: string; npcId?: string; recorded?: boolean }
+  | { kind: 'line'; speaker: string; text: string; npcId?: string; recorded?: boolean; mood?: Mood }
   | { kind: 'monolog'; text: string }
-  | { kind: 'journal'; character: string; text: string }
+  | {
+      kind: 'journal';
+      character: string;
+      text: string;
+      /** ID potret tokoh. */
+      id?: string;
+      /** Golongan / peran singkat, mis. "Golongan Tua · Anggota PPKI". */
+      role?: string;
+      /** Latar belakang singkat tokoh yang dimainkan. */
+      bio?: string;
+    }
+  | {
+      /** "Video" mesin tik: teks diketik huruf demi huruf lalu kertas keluar dari mesin. */
+      kind: 'typewriter';
+      text: string;
+      caption?: string;
+    }
   | {
       /** Adegan 3D dengan kamera sinematik (bukan dari atas). Bisa berisi dialog atau hanya gambar. */
       kind: 'shot';
@@ -432,6 +576,14 @@ export type CutsceneStep =
       caption?: string;
       /** Maju otomatis setelah sekian detik (untuk adegan tanpa teks). */
       hold?: number;
+      recorded?: boolean;
+      mood?: Mood;
+      /** Bunyi efek saat adegan dimulai. */
+      sound?: 'door' | 'car' | 'shutter' | 'thud' | 'paper' | 'crowd';
+      /** Ambil foto adegan (efek cekrek) dan tampilkan hasilnya. */
+      snap?: { caption: string };
+      /** Ubah keadaan benda (pintu terbuka, kertas dipegang, dsb.). */
+      flags?: SceneFlag[];
     };
 
 /** Ilustrasi sederhana untuk cutscene latar (digambar dengan CSS/SVG). */
